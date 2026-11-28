@@ -955,6 +955,31 @@
       min-height: 44px;
     }
 
+    /* 旧页工具按钮：窄屏两列，别被 flex 压成逐字竖排 */
+    #opf-shell .opf-page .opf-char-tools .opf-btn {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 0;
+      white-space: normal;
+      word-break: keep-all;
+    }
+
+    /* 旧页「字段名 + 控件」行：窄屏整行铺开 */
+    #opf-shell .opf-page .opf-step-ref-row {
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    #opf-shell .opf-page .opf-step-ref-row > .opf-opt {
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+
+    #opf-shell .opf-page .opf-step-ref-row > .opf-ref-input,
+    #opf-shell .opf-page .opf-step-ref-row > .opf-num {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
     #opf-shell .opf-page .opf-ref-input,
     #opf-shell .opf-page .opf-char-input,
     #opf-shell .opf-page .opf-num {

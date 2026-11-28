@@ -55,7 +55,7 @@
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-columns: 274px minmax(0, 1fr);
+    grid-template-columns: 318px minmax(0, 1fr);
     width: 100%;
     height: 100%;
     overflow: hidden;
@@ -64,10 +64,16 @@
   #opf-shell .opf-rail {
     display: flex;
     flex-direction: column;
-    padding: 20px 14px 24px 18px;
-    gap: 22px;
+    padding: 24px 18px 28px 22px;
+    gap: 24px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--opf-accent) transparent;
   }
+
+  #opf-shell .opf-rail::-webkit-scrollbar { width: 8px; }
+  #opf-shell .opf-rail::-webkit-scrollbar-thumb { background: var(--opf-accent); }
 
   #opf-shell .opf-canvas {
     min-width: 0;

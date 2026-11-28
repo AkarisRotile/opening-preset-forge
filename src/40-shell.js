@@ -380,6 +380,28 @@ function opfNavButton(id, label, word, num, isSub) {
   b.addEventListener("click", function () { switchPage(id); });
   return b;
 }
+// 左侧 rail：桌面竖向滚轮 / 手机横排时把竖向滚轮映射成横向滑动。
+// 只在确实能滚动时 preventDefault，避免把页面滚动锁死在 rail 上。
+function opfBindRailWheel(rail) {
+  if (!rail || rail.__opfWheel) return;
+  rail.__opfWheel = 1;
+  try {
+    rail.addEventListener("wheel", function (ev) {
+      var horizontal = rail.scrollWidth > rail.clientWidth + 1 && rail.scrollHeight <= rail.clientHeight + 1;
+      if (horizontal) {
+        var beforeX = rail.scrollLeft;
+        rail.scrollLeft += (ev.deltaY || 0) + (ev.deltaX || 0);
+        if (rail.scrollLeft !== beforeX) ev.preventDefault();
+        return;
+      }
+      if (rail.scrollHeight <= rail.clientHeight + 1) return;
+      var before = rail.scrollTop;
+      rail.scrollTop += ev.deltaY || 0;
+      if (rail.scrollTop !== before) ev.preventDefault();
+    }, { passive: false });
+  } catch (e) { opfErr("rail wheel", e); }
+}
+
 function buildShell(){
   if (getEl("opf-shell")) return;
   opfInjectStyles();
@@ -434,6 +456,7 @@ function buildShell(){
   var proj = opfEl("div", "");
   proj.id = "opf-projlist";
   rail.appendChild(proj);
+  opfBindRailWheel(rail);
   stage.appendChild(rail);
 
   var canvas = opfEl("main", "opf-canvas");
