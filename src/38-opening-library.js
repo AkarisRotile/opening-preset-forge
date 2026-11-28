@@ -11,7 +11,7 @@
 // 为什么注入必须放在代码里而不只是写提示词：模型不听话是常态，提示词只能减少乱写；
 // 只有「合并时按同名整体替换」才能保证用户手写的内容一个字都不变。
 // ============================================================================
-var LIB_KEY = NS + '_openinglib_v1';
+var LIB_KEY = OPF_KEY_OPENINGLIB;   // 受管键：真源在 12-storage 的 OPF_STORE.managedKeys
 var LIB_GROUPS = [
   { key: 'skills',     label: '技能', phase: 'skill',    single: false },
   { key: 'equipments', label: '装备', phase: 'equip',    single: false },

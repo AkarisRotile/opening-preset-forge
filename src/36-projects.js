@@ -9,8 +9,10 @@
 //  · 每个类型各有一份列表与一个「当前工程」，切类型不会互相顶掉。
 //  · 持久化用 localStorage（单键整体存取），带体积告警但不拦。
 // ============================================================================
-var LS_PROJ_KEY = NS + "_projects_v1";
-var PROJ_MAX = 4.0 * 1024 * 1024;          // 序列化上限（字节），超了只告警
+var LS_PROJ_KEY = OPF_KEY_PROJECTS;        // 受管键：真源在 12-storage 的 OPF_STORE.managedKeys
+var PROJ_MAX = 4.0 * 1024 * 1024;          // 降级 ls 模式的序列化上限（字节），超了只告警
+var PROJ_MAX_IDB = 32 * 1024 * 1024;       // idb 模式放宽到内存保护阈值（P1-⑤）
+function projLimit() { return OPF_STORE.mode === 'idb' ? PROJ_MAX_IDB : PROJ_MAX; }
 var PROJ_TYPES = ["preset", "char", "destiny"];
 var PROJ_TYPE_LABEL = { preset: "开局预设", char: "二创角色", destiny: "命定系统" };
 
@@ -37,9 +39,11 @@ function projGroup(type) {
   return s[type];
 }
 function projPersist() {
+  // P1-⑤ 未就绪闸门：IDB 恢复完成前不落盘，避免把空状态写回旧草稿
+  if (!opfStoreReady()) return;
   try {
     var txt = JSON.stringify(projState());
-    if (txt.length > PROJ_MAX) opfLog("工程缓存偏大：" + Math.round(txt.length / 1024) + "KB（localStorage 可能吃紧）");
+    if (txt.length > projLimit()) opfLog("工程缓存偏大：" + Math.round(txt.length / 1024) + "KB（接近内存保护阈值）");
     lsSet(LS_PROJ_KEY, projState());
   } catch (e) { opfErr("projPersist", e); }
 }
@@ -269,6 +273,7 @@ function projRestoreActive() {
   try { renderProjList(); } catch (e) {}
 }
 function projTick() {
+  if (!opfStoreReady()) return;   // P1-⑤：存储恢复完成前不自动保存
   try {
     var t = currentPage();
     if (!isCreateType(t)) return;
@@ -284,6 +289,7 @@ function projTick() {
   } catch (e) { opfErr("projTick", e); }
 }
 function projAutosaveStart() {
+  if (!opfStoreReady()) return;   // P1-⑤：未就绪不启动轮询，等 boot 里 init 完成后再调
   if (projAutosaveStart._t) return;
   projAutosaveStart._t = setInterval(projTick, 2500);
 }

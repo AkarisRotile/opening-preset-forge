@@ -343,10 +343,12 @@ function switchPage(id, force){
 function currentPage(){ return getSettings().activePage || "preset"; }
 
 // ---------------- 本地缓存（localStorage，跨会话保留） ----------------
-var LS_WORLD_KEY = NS + "_worldcache_v1";
-var LS_CHAR_KEY = NS + "_chardraft_v1";
-var WORLD_CACHE_MAX = 4.5 * 1024 * 1024; // 缓存 JSON 序列化上限（字节）
-function lsGet(k){ try { if (typeof localStorage !== "undefined") { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } } catch (e) {} return null; }
+var LS_WORLD_KEY = OPF_KEY_WORLDCACHE;   // 受管键：真源在 12-storage 的 OPF_STORE.managedKeys
+var LS_CHAR_KEY = NS + "_chardraft_v1";  // 非受管（Commit ② 才迁）
+var WORLD_CACHE_MAX = 4.5 * 1024 * 1024; // 降级 ls 模式下的缓存 JSON 序列化上限（字节）
+var WORLD_CACHE_MAX_IDB = 32 * 1024 * 1024; // idb 模式放宽到内存保护阈值（P1-⑤）
+function worldCacheLimit() { return OPF_STORE.mode === 'idb' ? WORLD_CACHE_MAX_IDB : WORLD_CACHE_MAX; }
+function lsRawGet(k){ try { if (typeof localStorage !== "undefined") { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } } catch (e) {} return null; }
 // 本地存储写入失败：不再静默（P1-②）。除自备库外的 12 个调用点都走这里。
 // 配额满/被禁用时改动其实没保存，必须让用户看见；高频保存（400~600ms 防抖一次）不能弹窗刷屏，
 // 所以按 20s 窗口节流：窗口外立即提示，窗口内攒到窗口结束合并提示一次，恢复后取消待提示。
@@ -377,7 +379,7 @@ function lsSetFailed(k, e) {
   if (wait <= 0) lsWarnFlush();                       // 窗口外：立刻提示
   else if (!__lsWarn.timer) __lsWarn.timer = setTimeout(lsWarnFlush, wait); // 窗口内：窗口结束合并提示
 }
-function lsSet(k, v){
+function lsRawSet(k, v){
   try {
     if (typeof localStorage === "undefined") { lsSetFailed(k, new Error('localStorage 不可用')); return false; }
     localStorage.setItem(k, JSON.stringify(v));
@@ -388,6 +390,10 @@ function lsSet(k, v){
     return true;
   } catch (e) { lsSetFailed(k, e); return false; }
 }
+// P1-⑤：受管大键走统一存储层（同步镜像 + 异步 IDB），其余键保持原 localStorage 行为
+function lsGet(k){ return opfStoreIsManaged(k) ? opfStoreGet(k) : lsRawGet(k); }
+function lsSet(k, v){ return opfStoreIsManaged(k) ? opfStoreSet(k, v) : lsRawSet(k, v); }
+function lsDel(k){ return opfStoreIsManaged(k) ? opfStoreDel(k) : (function () { try { if (typeof localStorage !== "undefined") localStorage.removeItem(k); } catch (e) {} return true; })(); }
 function worldCacheGet(){ var c = lsGet(LS_WORLD_KEY); if (!c || typeof c !== "object") c = { books: {} }; if (!c.books || typeof c.books !== "object") c.books = {}; return c; }
 function worldCacheGetSel(fileName, srcKey){
   var c = worldCacheGet(); var b = null;
@@ -405,21 +411,24 @@ function worldCacheSave(fileName, srcKey, fresh){
   var sel = fresh.filter(function (e) { return e.sel; }).map(function (e) { return e.comment; });
   c.books[bKey] = { srcKey: srcKey, name: fileName || bKey, entries: entries, sel: sel, savedAt: Date.now() };
   var txt = JSON.stringify(c);
-  if (txt.length > WORLD_CACHE_MAX) {
+  var cap = worldCacheLimit();
+  if (txt.length > cap) {
     for (var k in c.books) {
       var b = c.books[k];
       b.entries.forEach(function (en) { if (b.sel.indexOf(en.comment) < 0) { en.content = ""; en.trimmed = true; } });
     }
     txt = JSON.stringify(c);
-    if (txt.length > WORLD_CACHE_MAX) {
+    if (txt.length > cap) {
       var keys = Object.keys(c.books).sort(function (x, y) { return (c.books[x].savedAt || 0) - (c.books[y].savedAt || 0); });
-      while (keys.length && JSON.stringify(c).length > WORLD_CACHE_MAX) { delete c.books[keys.shift()]; }
+      while (keys.length && JSON.stringify(c).length > cap) { delete c.books[keys.shift()]; }
     }
     toast("世界书缓存过大：已精简未勾选条目内容（勾选条目完整保留，可重新导入文件刷新）", "warning");
   }
   lsSet(LS_WORLD_KEY, c);
 }
 function worldCachePersistSel(){
+  // P1-⑤ 未就绪闸门：IDB 恢复完成前不落盘，否则会把空/旧状态写回去
+  if (!opfStoreReady()) return;
   if (worldCachePersistSel._t) clearTimeout(worldCachePersistSel._t);
   worldCachePersistSel._t = setTimeout(function () {
     var c = worldCacheGet(); var wb = ST.wb || { entries: [] };
