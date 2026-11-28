@@ -9,13 +9,14 @@ meta:
   code_name: openingPresetForge
   base_version: "1.26.2"
   date: "2026-11-28"
+  updated: "2026-11-28 P1-① 完成（commit 2f5d0af）并补录 UI 审阅 4 条发现到 P2；P1-② 起在 P1 阶段内继续"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
     tests: tools/run-tests.mjs 统一入口
   constraints:
     - 保持零第三方运行依赖（测例与构建脚本可用 Node 内置能力）
-    - 渐进式重构，依赖 31 个离线测例 + 7 个验收脚本护航
+    - 渐进式重构，依赖 33 个离线测例 + 7 个验收脚本护航（P1-②/P1-③ 各新增 1 个回归测例）
     - 不推倒重写；分发物仍是单文件 index.js
 
 review_decision:
@@ -77,6 +78,37 @@ supplements:
       - ANTI_SLOP_RULES 前 8 条是 GLOBAL 的重复原文，背景阶段与交火两步又各拼一份
     action: 合并为单一分节文风块（通用规范 + 知情边界），各页只引用一次；顺带做提示词外置
 
+  - id: ui_skin_root_and_token_prefix
+    target_phase: P2
+    priority: 高
+    facts:
+      - 95-ui-skin 里有两份全局 :root（95:9，字符偏移约 476 与 98,606），第二份覆盖第一份
+      - 变量名过泛（--line / --tx / --red / --gold）且挂在全局 :root，可能与酒馆或其它扩展撞名
+      - base 内另有 36 个重复选择器（#opf-shell #opf-actions 出现 4 次），是预览稿多次合并残留
+    action:
+      - 合并两份 :root，删除预览稿残留注释与重复选择器
+      - 所有 CSS 变量挂到 #opf-shell 作用域，并统一加 --opf- 前缀
+
+  - id: ui_button_observer_throttle
+    target_phase: P2
+    priority: 中高
+    facts:
+      - 95:466-476 的 MutationObserver 每 60ms 扫 #opf-shell 全部 button，并永久改写按钮文案（95:131-141）
+      - 流式输出每来一段都会触发，属高频开销
+    action:
+      - P2 收窄为建壳/切页时跑一次，或只处理带标记的按钮
+
+  - id: ui_chat_bubble_style
+    target_phase: P2
+    action:
+      - 给 .opf-shx-msg / .opf-shx-who / .opf-shx-text 补气泡与分隔样式（当前桌面与手机都是裸 div，97:110-113 只限了宽高）
+
+  - id: ui_mobile_clock_writing_mode
+    target_phase: P2
+    action:
+      - 手机端重置 clock 主题的 writing-mode:vertical-rl（95:9；96/97 目前 0 条 opf-theme-* 规则）
+      - 动手前先用 tools/ui-preview 出 3 主题 × 桌面/手机 6 张基线
+
 roadmap:
   - phase: P0
     name: 基建统一与文档去漂移
@@ -96,8 +128,9 @@ roadmap:
 
   - phase: P1
     name: 高危止血
+    status: 进行中（P1-① 已完成）
     tasks:
-      - 正则预览 sandbox iframe + CSP（最高优先，单点 XSS 面）
+      - 正则预览 sandbox iframe + CSP（最高优先，单点 XSS 面）—— 已完成 2026-11-28（commit 2f5d0af）；img-src 暂只放 data:，预览高度上限等后续动 CSS 时补 max-height:70vh
       - lsSet 失败显式提示；统一 IndexedDB + 迁移并释放旧键
       - TaskContext/runId 替换全局 stopReq
       - 15-transport 拆分 + 传输配置独立键
@@ -110,6 +143,10 @@ roadmap:
       - 99-boot 惰性初始化
       - @layer 全量入层（base/shell/page/skin/mobile），皮肤只覆盖 token；目标体积待基线实测
       - 世界书按优先级整条剔除 + 预算条与标红
+      - UI 审阅补录：95-ui-skin 两份全局 :root 合并、删预览稿残留与重复选择器；CSS 变量全部挂到 #opf-shell 下并统一 --opf- 前缀（防与酒馆/其它扩展撞名）
+      - UI 审阅补录：95:466-476 的 60ms MutationObserver 按钮重写器（流式输出高频触发）收窄为建壳/切页触发
+      - UI 审阅补录：聊天页气泡样式（.opf-shx-msg / .opf-shx-who / .opf-shx-text 在 95/96/97 均无外观规则）
+      - UI 审阅补录：手机端 clock 主题重置 writing-mode（95:9 的 vertical-rl 在手机未复位）
 
   - phase: P3
     name: 巨块拆分与收口

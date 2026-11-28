@@ -6164,7 +6164,47 @@ var LS_WORLD_KEY = NS + "_worldcache_v1";
 var LS_CHAR_KEY = NS + "_chardraft_v1";
 var WORLD_CACHE_MAX = 4.5 * 1024 * 1024; // 缓存 JSON 序列化上限（字节）
 function lsGet(k){ try { if (typeof localStorage !== "undefined") { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } } catch (e) {} return null; }
-function lsSet(k, v){ try { if (typeof localStorage !== "undefined") { localStorage.setItem(k, JSON.stringify(v)); return true; } } catch (e) { opfErr("lsSet", k, e); return false; } }
+// 本地存储写入失败：不再静默（P1-②）。除自备库外的 12 个调用点都走这里。
+// 配额满/被禁用时改动其实没保存，必须让用户看见；高频保存（400~600ms 防抖一次）不能弹窗刷屏，
+// 所以按 20s 窗口节流：窗口外立即提示，窗口内攒到窗口结束合并提示一次，恢复后取消待提示。
+var LS_WARN_GAP = 20000;
+var __lsWarn = { lastAt: 0, pending: 0, timer: null, quota: false };
+function lsQuotaLike(e) {
+  if (!e) return false;
+  var name = String(e.name || '');
+  var code = Number(e.code);
+  if (name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED') return true;
+  if (code === 22 || code === 1014) return true;
+  return /quota|storage.*(full|exceeded)|存储.*(满|不足)/i.test(String(e.message || e));
+}
+function lsWarnFlush() {
+  __lsWarn.timer = null;
+  var n = __lsWarn.pending;
+  if (!n) return;
+  __lsWarn.pending = 0;
+  __lsWarn.lastAt = Date.now();
+  var why = __lsWarn.quota ? '浏览器本地存储可能已满' : '本地存储不可用（可能被浏览器禁用）';
+  toast('本地存储写入失败：' + why + '，当前改动未保存' + (n > 1 ? '（近 20 秒内共失败 ' + n + ' 次）' : '') + '。请先导出备份，或清理站点/其它扩展的本地数据后重试；否则关掉页面后这份改动会丢失。', 'error');
+}
+function lsSetFailed(k, e) {
+  __lsWarn.pending++;
+  __lsWarn.quota = lsQuotaLike(e);
+  opfErr('lsSet failed', k, e);
+  var wait = LS_WARN_GAP - (Date.now() - __lsWarn.lastAt);
+  if (wait <= 0) lsWarnFlush();                       // 窗口外：立刻提示
+  else if (!__lsWarn.timer) __lsWarn.timer = setTimeout(lsWarnFlush, wait); // 窗口内：窗口结束合并提示
+}
+function lsSet(k, v){
+  try {
+    if (typeof localStorage === "undefined") { lsSetFailed(k, new Error('localStorage 不可用')); return false; }
+    localStorage.setItem(k, JSON.stringify(v));
+    if (__lsWarn.pending) {                             // 又写成功了：撤销攒着的失败提示
+      if (__lsWarn.timer) { clearTimeout(__lsWarn.timer); __lsWarn.timer = null; }
+      __lsWarn.pending = 0;
+    }
+    return true;
+  } catch (e) { lsSetFailed(k, e); return false; }
+}
 function worldCacheGet(){ var c = lsGet(LS_WORLD_KEY); if (!c || typeof c !== "object") c = { books: {} }; if (!c.books || typeof c.books !== "object") c.books = {}; return c; }
 function worldCacheGetSel(fileName, srcKey){
   var c = worldCacheGet(); var b = null;
