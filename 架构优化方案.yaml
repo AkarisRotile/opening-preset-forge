@@ -9,7 +9,7 @@ meta:
   code_name: openingPresetForge
   base_version: "1.26.2"
   date: "2026-11-28"
-  updated: "2026-11-28 P1-① 完成（commit 2f5d0af）并补录 UI 审阅 4 条发现到 P2；P1-② 起在 P1 阶段内继续"
+  updated: "2026-11-28 P1-①~④ 完成（P1-④ 为本轮提交，未升版本号）；P1-⑤（IDB 迁移）方案待确认后开工"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
@@ -57,9 +57,12 @@ hidden_risks:
 supplements:
   - id: restore_transport_decoupling
     target_phase: P1
+    status: 已完成（P1-④，本轮提交）
     action:
       - 拆出 15-transport.js 供 10-base 显式依赖，消除对 76-regex-main 函数提升的隐式依赖
       - 传输配置独立键 openingPresetForge_transport_v1，带旧 regexdraft 键回退迁移
+      - 迁移写入成功后清理旧 regexdraft 键里的 cfg，避免清草稿连带清 API 配置与双份明文密钥
+      - TaskContext 的 AbortController.signal 显式透传到 fetch/SSE；测例见 tools/test-transport-split.mjs
   - id: sandbox_iframe_hardening
     target_phase: P1
     action:
@@ -68,9 +71,11 @@ supplements:
       - 预览容器固定最小高度 + resize: vertical，不靠 postMessage 自适应
   - id: idb_migration_quota_release
     target_phase: P1
+    status: 方案阶段（P1-⑤，待确认；老 3 个 IDB 不搬迁，只迁 localStorage 大键）
     action:
-      - 迁入 IDB 并校验读回完整后，主动 removeItem 旧大键（worldcache/projects/openinglib）
-      - localStorage 只留迁移版本标记，确保配额真正释放
+      - 迁入统一 IDB openingPresetForge_db 并校验读回完整后，主动 removeItem 旧大键（worldcache/projects/openinglib）
+      - localStorage 只留极小的迁移版本标记，确保配额真正释放
+      - 异步恢复完成前禁止自动保存写回空状态（projTick / worldCachePersistSel 等需加 hydrate 闸门）
   - id: prompt_style_dedup
     target_phase: P2
     facts:
@@ -128,12 +133,13 @@ roadmap:
 
   - phase: P1
     name: 高危止血
-    status: 进行中（P1-① 已完成）
+    status: 进行中（P1-①~④ 已完成；P1-⑤ 方案待确认）
     tasks:
       - 正则预览 sandbox iframe + CSP（最高优先，单点 XSS 面）—— 已完成 2026-11-28（commit 2f5d0af）；img-src 暂只放 data:，预览高度上限等后续动 CSS 时补 max-height:70vh
-      - lsSet 失败显式提示；统一 IndexedDB + 迁移并释放旧键
-      - TaskContext/runId 替换全局 stopReq
-      - 15-transport 拆分 + 传输配置独立键
+      - lsSet 失败显式提示 —— 已完成 P1-②（commit b409655，20s 节流合并提示）
+      - TaskContext/runId 替换全局 stopReq —— 已完成 P1-③（commit 02bf57b）
+      - 15-transport 拆分 + 传输配置独立键 —— 已完成 P1-④（本轮提交，不升版本号；测例 test-transport-split.mjs）
+      - 统一 IndexedDB + 迁移并释放旧键 —— P1-⑤：已出方案，等确认后开工（不搬 atelier/stwtrash/shixian 三个老 IDB）
       - 逐字确认 /api/worldinfo/delete 兜底（已带请求头，仅回归验证）
 
   - phase: P2

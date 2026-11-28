@@ -175,6 +175,7 @@ var ST = {
   stopWaiters: [],     // 在途非流式请求的"停止开关"（手动停止时 reject 它们，立即结束等待）
   task: null,          // 当前任务上下文（TaskContext：runId + AbortController + aborted）
   activeRunId: 0,      // 当前持锁任务的 runId；0 = 无任务
+  txLoaded: false,     // 传输配置是否已从独立键恢复（15-transport：rxTransportRestore）
   msgs: null,          // 当前分步会话的消息数组
   results: {},         // phaseId -> 文本
   status: {},          // phaseId -> 'wait'|'run'|'ok'|'err'
@@ -684,29 +685,28 @@ function releaseStopWaiters() {
 // ⑤ 页已实现两档真流式（经酒馆服务端转发 / 浏览器直连），实测能绕开：字节持续在流，
 // Cloudflare 就不会判定源站失联。本层让 ①③⑧ 的分段写也能用上同一套传输。
 //
-// 配置口径：**全插件共用一套**（就是 ⑤ 页那份 ST.rx.cfg，见 rx/cfg 持久化）。
-// 这里只做「读取 + 委派」，不复制实现——传输核心（rxReadSse/rxServerStream/rxDirectStream/
-// rxStreamCall）仍在 76-regex-main.js，靠函数声明提升在运行时可用。
+// 配置口径：**全插件共用一套**（ST.rx.cfg），持久化在独立键 openingPresetForge_transport_v1。
+// 依赖方向：10-base 只做「读取 + 委派」，实现全部在 15-transport.js（本分块不再跨到 76 去
+// 借函数声明）。rxCfg/rxStreamCall/rxTransportUsable/rxTransportWhy 都不在本文件定义。
 function genCfg() {
-  try { if (typeof rxCfg === 'function') return rxCfg(); } catch (e) { opfErr('genCfg', e); }
+  // rxCfg 由 15-transport.js 提供（含独立键恢复/旧键迁移）
+  try { return rxCfg(); } catch (e) { opfErr('genCfg', e); }
   return { transport: 'st' };
 }
 // 流式档是否「已配置且可用」：transport 仍是 st（或配置不全）时返回 false，行为与从前完全一致。
 function genStreamReady(cfg) {
   cfg = cfg || genCfg();
   if (!cfg || !cfg.transport || cfg.transport === 'st') return false;
-  try { if (typeof rxTransportUsable === 'function') return !!rxTransportUsable(cfg); } catch (e) { opfErr('genStreamReady', e); }
+  // 可用性判定同样在 15-transport.js（rxTransportUsable）
+  try { return !!rxTransportUsable(cfg); } catch (e) { opfErr('genStreamReady', e); }
   return false;
 }
 // 委派到 ⑤ 的流式调度器；⑤ 模块缺失时退化为主 API（绝不静默失败）
 function genStreamCall(msgs, onNote, opts) {
-  if (typeof rxStreamCall === 'function') {
-    // ⑤ 页在「配置不完整」时会把它置 true 做本次降级。走到这里说明配置已经可用，
-    // 若不清掉，一次失败的 ⑤ 生成会让后续 ①③⑧ 的分段写静默退回非流式。
-    try { if (typeof rxForceSt !== 'undefined') rxForceSt = false; } catch (e) {}
-    return rxStreamCall(msgs, onNote, opts);
-  }
-  return callModel(msgs).then(function (t) { return { text: String(t), stalled: false }; });
+  // 实现在 15-transport.js（显式依赖）。⑤ 页在「配置不完整」时会把 rxForceSt 置 true 做本次降级，
+  // 走到这里说明配置已经可用；若不清掉，一次失败的 ⑤ 生成会让后续 ①③⑧ 的分段写静默退回非流式。
+  try { if (typeof rxForceSt !== 'undefined') rxForceSt = false; } catch (e) {}
+  return rxStreamCall(msgs, onNote, opts);
 }
 function genTransportLabel() {
   var cfg = genCfg();
@@ -722,7 +722,7 @@ function renderTxStatus() {
   var t = cfg.transport || 'st';
   var label = genTransportLabel();
   var why = '';
-  if (t !== 'st') { try { if (typeof rxTransportWhy === 'function') why = rxTransportWhy(cfg); } catch (e) {} }
+  if (t !== 'st') { try { why = rxTransportWhy(cfg); } catch (e) {} }
   el.textContent = '传输：' + label + (why ? '（⚠ ' + why + '）' : '');
   el.className = 'opf-tx-status' + (t === 'st' ? ' opf-tx-st' : ' opf-tx-stream');
   el.title = '全插件共用同一套生成传输，配置入口在 ⚙ 设置页。点此前往配置。';

@@ -36,7 +36,11 @@ function bindRxPage() {  rxInit();
   });
   var bindCfg = function (id, key) {
     var el = getEl(id); if (!el) return;
-    el.addEventListener('change', function () { rxCfg()[key] = this.value; rxSyncTransportUi(); rxCacheSave(); });
+    el.addEventListener('change', function () {
+      var c = rxCfg(); c[key] = this.value;
+      rxTransportSave(c);          // 传输配置写独立键（与正则草稿解耦）
+      rxSyncTransportUi(); rxCacheSave();
+    });
   };
   bindCfg('opf-rx-transport', 'transport');
   bindCfg('opf-rx-source', 'source');
@@ -761,217 +765,6 @@ function rxDiagError(err) {
   if (/aborted|Cancelled|停止/i.test(m)) return '已中止。';
   return m.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
-// ---------- 三种传输：酒馆主 API / 经酒馆服务端转发+流式 / 浏览器直连+流式 ----------
-// 「经服务端转发」是类反向代理场景的正解：反代地址、密钥、Gemini 协议转换、CORS 全由酒馆服务端处理
-// 依据：ST 1.18.0 src/endpoints/backends/chat-completions.js
-//   router.post('/generate') → case MAKERSUITE: sendMakerSuiteRequest(...)
-//   responseType = stream ? 'streamGenerateContent' : 'generateContent'  → 追加 &alt=sse
-//   convertGooglePrompt(request.body.messages, …)；apiKey = reverse_proxy ? proxy_password : readSecret(...)
-function rxCfg() {
-  rxInit();
-  ST.rx.cfg = ST.rx.cfg || {
-    transport: 'st', source: 'makersuite', model: '', reverseProxy: '', proxyPassword: '',
-    directProtocol: 'openai', baseUrl: '', apiKey: '', chatModel: '', customModels: []
-  };
-  var c = ST.rx.cfg;
-  if (!c.transport) c.transport = 'st';
-  if (!c.source) c.source = 'makersuite';
-  if (!c.directProtocol) c.directProtocol = 'openai';
-  if (!Array.isArray(c.customModels)) c.customModels = [];
-  if (!c.reverseProxy && !c.baseUrl) { try { var sh = shxCfg(); c.baseUrl = sh.baseUrl || ''; c.apiKey = sh.apiKey || ''; } catch (e) {} }
-  return c;
-}
-// 传输是否可用（不可用时生成会降级到主 API，但绝不静默改写用户配置）
-function rxTransportUsable(cfg) {
-  cfg = cfg || rxCfg();
-  if (cfg.transport === 'st') return true;
-  if (cfg.transport === 'server') return !!(cfg.reverseProxy && cfg.model);
-  if (cfg.transport === 'direct') return !!(cfg.baseUrl && (cfg.chatModel || cfg.model));
-  return true;
-}
-function rxTransportWhy(cfg) {
-  cfg = cfg || rxCfg();
-  if (cfg.transport === 'server') {
-    if (!cfg.reverseProxy) return '还缺「中转/反代地址」';
-    if (!cfg.model) return '还缺「模型名」——可点「🔌 获取模型列表」，或直接手填（填过会记住）';
-  }
-  if (cfg.transport === 'direct') {
-    if (!cfg.baseUrl) return '还缺「直连地址」';
-    if (!cfg.chatModel && !cfg.model) return '还缺「模型名」';
-  }
-  return '';
-}
-function rxHeaders() { var h = { 'Content-Type': 'application/json' }; var k = String(rxCfg().proxyPassword || '').trim(); if (k) h['Authorization'] = 'Bearer ' + k; return h; }
-// 通用 SSE 读取：同时兼容 OpenAI 形状与 Google 原生形状
-// opts: { idleMs: 无新字节多久判定停顿, maxMs: 绝对上限, maxChars: 收满即停（硬顶防跑飞）}
-function rxSseText(obj) {
-  if (!obj) return '';
-  var ch = obj.choices && obj.choices[0];
-  if (ch) {
-    var d = ch.delta || ch.message;
-    if (d && typeof d.content === 'string') return d.content;
-    if (ch.text) return ch.text;
-  }
-  var cand = obj.candidates && obj.candidates[0];
-  if (cand && cand.content && Array.isArray(cand.content.parts)) {
-    return cand.content.parts.map(function (p) { return (p && typeof p.text === 'string') ? p.text : ''; }).join('');
-  }
-  return '';
-}
-async function rxReadSse(resp, onDelta, opts) {
-  var o = opts || {};
-  var idleMs = Number(o.idleMs) || 20000;      // 20 秒没有新字节 → 判定停顿
-  var maxMs = Number(o.maxMs) || 240000;       // 4 分钟绝对上限
-  var maxChars = Number(o.maxChars) || 0;
-  if (!resp.body || !resp.body.getReader) throw new Error('当前环境不支持流式读取（ReadableStream 不可用）');
-  var reader = resp.body.getReader(), dec = new TextDecoder(), buf = '', full = '';
-  var lastByte = Date.now(), stalled = false, aborted = false;
-  var kill = function () { stalled = true; try { reader.cancel().catch(function () {}); } catch (e) {} };
-  var tIdle = setTimeout(function () { if (Date.now() - lastByte >= idleMs) kill(); }, idleMs + 300);
-  var tMax = setTimeout(kill, maxMs);
-  // 手动停止：外部 abort 时立刻取消读取，不必等下一块数据或下一个 idle 周期
-  var sig = o.signal;
-  var onAbort = function () { aborted = true; kill(); };
-  if (sig) {
-    if (sig.aborted) onAbort();
-    else if (typeof sig.addEventListener === 'function') sig.addEventListener('abort', onAbort);
-  }
-  try {
-    while (true) {
-      var chunk;
-      try { chunk = await reader.read(); }
-      catch (e) { stalled = true; break; }
-      if (chunk.done) break;
-      lastByte = Date.now();
-      buf += dec.decode(chunk.value, { stream: true });
-      var lines = buf.split('\n');
-      buf = lines.pop();
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].trim();
-        if (!line || line.indexOf('data:') !== 0) continue;
-        var payload = line.slice(5).trim();
-        if (!payload || payload === '[DONE]') continue;
-        try {
-          var t = rxSseText(JSON.parse(payload));
-          if (t) { full += t; if (onDelta) onDelta(t, full.length); }
-        } catch (e) { /* 心跳或非 JSON 行 */ }
-      }
-      if (maxChars && full.length >= maxChars) { kill(); break; }   // 收够就停，防模型跑飞
-      if (aborted) break;
-    }
-  } finally {
-    clearTimeout(tIdle); clearTimeout(tMax);
-    if (sig && typeof sig.removeEventListener === 'function') sig.removeEventListener('abort', onAbort);
-  }
-  // 尾缓冲（没有换行结尾的最后一段）也要处理
-  if (buf.trim()) {
-    var last = buf.trim();
-    if (last.indexOf('data:') === 0 && last.slice(5).trim() !== '[DONE]') {
-      try { var t2 = rxSseText(JSON.parse(last.slice(5).trim())); if (t2) { full += t2; if (onDelta) onDelta(t2, full.length); } } catch (e) {}
-    }
-  }
-  return { text: full, stalled: stalled, aborted: aborted };
-}
-// ① 经酒馆服务端转发（推荐：兼容类反向代理、无 CORS 问题、Google 协议由 ST 转换）
-async function rxServerStream(messages, onDelta, opts) {
-  var o = opts || {};
-  var cfg = rxCfg();
-  if (!cfg.model) throw new Error('未填写模型名（可点「🔌 获取模型列表」自动拉取）');
-  if (!cfg.reverseProxy) throw new Error('未填写中转/反代地址');
-  var origin = (typeof window !== 'undefined' && window.location) ? window.location.origin : '';
-  var h = { 'Content-Type': 'application/json' };
-  try {
-    var c = getCtx();
-    if (c && typeof c.getRequestHeaders === 'function') { var rh = c.getRequestHeaders(); for (var k in rh) h[k] = rh[k]; }
-  } catch (e) { /* 拿不到 CSRF 头时仍尝试 */ }
-  var body = {
-    chat_completion_source: cfg.source || 'makersuite',
-    reverse_proxy: cfg.reverseProxy,
-    proxy_password: cfg.proxyPassword || '',
-    model: cfg.model,
-    messages: messages.map(function (m) { return { role: m.role, content: m.content }; }),
-    use_sysprompt: true,
-    stream: true,
-    max_tokens: Number(o.maxTokens) || GEN_MAX_OUTPUT_TOKENS,   // 调用方没给就用默认上限（六万）
-    temperature: 0.85
-  };
-  var r = await fetch(origin + '/api/backends/chat-completions/generate', { method: 'POST', headers: h, body: JSON.stringify(body), signal: o.signal });
-  if (!r.ok) {
-    var txt = '';
-    try { txt = (await r.text()).slice(0, 300); } catch (e) {}
-    throw new Error('酒馆服务端转发失败 HTTP ' + r.status + ' ' + txt);
-  }
-  return rxReadSse(r, onDelta, { idleMs: o.idleMs, maxMs: o.maxMs, maxChars: o.maxChars, signal: o.signal });
-}
-// ② 浏览器直连（OpenAI 兼容 / Google 原生）
-function rxGeminiBody(messages) {
-  var sys = messages.filter(function (m) { return m.role === 'system'; }).map(function (m) { return m.content; }).join('\n\n');
-  var contents = messages.filter(function (m) { return m.role !== 'system'; }).map(function (m) {
-    return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] };
-  });
-  var body = { contents: contents, generationConfig: { maxOutputTokens: GEN_MAX_OUTPUT_TOKENS, temperature: 0.85 } };
-  if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-  return body;
-}
-async function rxDirectStream(messages, onDelta, opts) {
-  var o = opts || {};
-  var cfg = rxCfg();
-  var base = String(cfg.baseUrl || '').trim().replace(/\/+$/, '');
-  if (!base) throw new Error('未填写直连地址');
-  var model = cfg.chatModel || cfg.model;
-  if (!model) throw new Error('未填写直连聊天模型');
-  var key = String(cfg.apiKey || '').trim();
-  var url, body, headers = { 'Content-Type': 'application/json' };
-  if (cfg.directProtocol === 'gemini') {
-    url = base + '/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse' + (key ? '&key=' + encodeURIComponent(key) : '');
-    body = rxGeminiBody(messages);
-    if (o.maxTokens) body.generationConfig = body.generationConfig || {}; body.generationConfig.maxOutputTokens = Number(o.maxTokens);
-    if (key) headers['x-goog-api-key'] = key;
-  } else {
-    url = base + '/chat/completions';
-    body = { model: model, messages: messages, stream: true, temperature: 0.85 };
-    if (o.maxTokens) body.max_tokens = Number(o.maxTokens);
-    if (key) headers['Authorization'] = 'Bearer ' + key;
-  }
-  var r = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: o.signal });
-  if (!r.ok) { var t = ''; try { t = (await r.text()).slice(0, 300); } catch (e) {} throw new Error('HTTP ' + r.status + ' ' + t); }
-  return rxReadSse(r, onDelta, { idleMs: o.idleMs, maxMs: o.maxMs, maxChars: o.maxChars, signal: o.signal });
-}
-function rxStreamCall(messages, onNote, opts) {
-  var cfg = rxCfg();
-  var o = opts || {};
-  if (rxForceSt || cfg.transport === 'st') {
-    // 主 API：零配置，跟随酒馆当前模型与采样；用 responseLength 按段预算硬顶输出长度
-    // EJS 预处理/后处理已由 callModel 统一承担，这条分支不要再转一次（否则会双重转义）
-    var ro = o.maxTokens ? { responseLength: Number(o.maxTokens) } : null;
-    return callModel(messages, ro).then(function (t) { return { text: String(t), stalled: false }; });
-  }
-  // 自建传输（经酒馆服务端转发 / 浏览器直连）不经过 callModel：EJS 要在这里自己护一遍，
-  // 否则提示词里嵌的 <% %> 会被上游或宿主管线吃掉，模型拿到的是残缺稿子。
-  var prep = opfEjsPrepareMessages(messages);
-  var ejsCount = prep.count;
-  messages = prep.msgs;
-  var t0 = Date.now();
-  var lastShown = 0;
-  var onDelta = function (t, len) {
-    var now = Date.now();
-    if (onNote && (len - lastShown >= 700 || now - t0 - 5000 * (Math.floor((now - t0) / 5000)) >= 0 && len !== lastShown)) {
-      // 每 700 字符或每 5 秒刷一次（含"持续生成中"），避免长时间看起来像卡死
-      lastShown = len;
-      onNote('流式接收中… ' + len + ' 字符（' + Math.round((now - t0) / 1000) + 's' + (o.phase ? '｜' + o.phase : '') + '）');
-    }
-  };
-  // 定时兜底刷新：即使没有新字节也每 5 秒报一次时间
-  var timer = setInterval(function () {
-    if (onNote) onNote('流式接收中… ' + lastShown + ' 字符（' + Math.round((Date.now() - t0) / 1000) + 's' + (o.phase ? '｜' + o.phase : '') + '，仍在等待…）');
-  }, 5000);
-  var p = (cfg.transport === 'server' ? rxServerStream(messages, onDelta, o) : rxDirectStream(messages, onDelta, o));
-  return p.then(function (res) {
-    clearInterval(timer);
-    if (res && typeof res.text === 'string') res.text = opfEjsRestore(res.text, { count: ejsCount, label: o.phase || '正则工坊' });
-    return res;
-  }, function (e) { clearInterval(timer); throw e; });
-}
 // 从酒馆自己的设置里读反代地址与代理密码（省得手打）
 // DOM id 依据 ST 1.18.0 public/scripts/openai.js L363/L372 与 public/index.html L2978/L2994：
 //   reverse_proxy: ['#openai_reverse_proxy', 'reverse_proxy', …]
@@ -993,7 +786,7 @@ function rxPullFromTavern() {
   var tEl = getEl('opf-rx-transport'); if (tEl) tEl.value = 'server';
   var rEl = getEl('opf-rx-reverse'); if (rEl) rEl.value = cfg.reverseProxy || '';
   var pEl = getEl('opf-rx-proxypass'); if (pEl) pEl.value = cfg.proxyPassword || '';
-  rxSyncTransportUi(); rxCacheSave();
+  rxTransportSave(cfg); rxSyncTransportUi(); rxCacheSave();
   toast('已从酒馆读取：' + got.join('、') + '｜正在自动获取模型列表…');
   return true;
 }
@@ -1110,6 +903,7 @@ function rxFillModelList(list) {
     var prefer = list.filter(function (x) { return /gemini-2\.5-pro|gemini-2\.5-flash|gemini-2\.0-flash|gemini-pro/i.test(x); })[0] || list[0];
     inp.value = prefer;
     rxCfg().model = prefer;
+    rxTransportSave();
     rxCacheSave();
   }
 }
@@ -1140,6 +934,7 @@ function rxPickModel(id) {
   if (!s) return;
   var inp = getEl('opf-rx-model'); if (inp) inp.value = s;
   rxCfg().model = s;
+  rxTransportSave();
   rxCacheSave();
   var st = getEl('opf-set-status') || getEl('opf-rx-statusline');
   if (st) st.textContent = '已选模型：' + s + (rxTransportUsable() ? '（传输配置完整，可生成）' : '（' + rxTransportWhy() + '）');
@@ -1155,6 +950,7 @@ function rxRememberModel(name) {
   cfg.customModels.push(s);
   var dl = getEl('opf-rx-modellist');
   if (dl) { var o = document.createElement('option'); o.value = s; dl.appendChild(o); }
+  rxTransportSave(cfg);
   rxCacheSave();
 }
 async function rxDoFetchModels(btn) {
@@ -1198,7 +994,6 @@ async function rxPing() {
 }
 // ---------- 并发工具与实时预览（流式传输下大幅缩短总时长）----------
 var RX_PARALLEL = 3;   // 并发段数上限（中转限流时自动少发）
-var rxForceSt = false; // 本次生成强制走酒馆主 API（配置不完整时的降级，不影响用户设置）
 async function rxMapLimit(items, limit, fn) {
   var results = new Array(items.length);
   var cursor = 0;
@@ -1685,30 +1480,30 @@ function rxCacheSave() {
   if (rxCacheSave._t) clearTimeout(rxCacheSave._t);
   rxCacheSave._t = setTimeout(function () {
     if (!ST.rx) return;
-    // cfg 也要存：它是**全插件共用的生成传输**（①③⑧ 的分段写同样读它），
-    // 从前只存草稿不存 cfg，刷新酒馆后反代地址/模型名就没了，共用配置会形同虚设。
-    lsSet(LS_RX_KEY, { core: ST.rx.core, coreName: ST.rx.coreName, items: ST.rx.items, cfg: ST.rx.cfg });
-    // 配置任何一处变了（传输/地址/密钥/模型/直连项）都从这里过——顺手刷新顶栏「传输：X」chip，
+    // 这里只存**正则草稿**（P1-④ 起）。传输配置（地址/密钥/协议/模型名）走独立键
+    // openingPresetForge_transport_v1，由 rxCfg/rxTransportSave 维护——清空草稿不会连带清掉 API 配置。
+    lsSet(LS_RX_KEY, { core: ST.rx.core, coreName: ST.rx.coreName, items: ST.rx.items });
+    // 配置任何一处变了（传输/地址/密钥/模型/直连项）都会顺手刷新顶栏「传输：X」chip，
     // 免得出现"设置页选真流式、顶栏还写酒馆主 API"这种两边不一致。
     try { renderTxStatus(); } catch (e) { opfErr('rxCacheSave -> renderTxStatus', e); }
   }, 500);
 }
 function rxCacheRestore() {
   rxInit();
+  // ① 传输配置：独立键恢复（含旧 regexdraft_v1 的自动迁移），与草稿是否存在无关。
+  //    页面比这里先建好，UI 还停在默认值上——把恢复出来的配置回填到设置页控件。
+  try {
+    rxTransportRestore();
+    [['opf-rx-transport', 'transport'], ['opf-rx-source', 'source'], ['opf-rx-reverse', 'reverseProxy'],
+     ['opf-rx-proxypass', 'proxyPassword'], ['opf-rx-model', 'model'], ['opf-rx-proto', 'directProtocol'],
+     ['opf-rx-base', 'baseUrl'], ['opf-rx-key', 'apiKey'], ['opf-rx-chatmodel', 'chatModel']].forEach(function (pair) {
+      var el = getEl(pair[0]); if (el) el.value = ST.rx.cfg[pair[1]] || '';
+    });
+    rxSyncTransportUi();
+  } catch (e) { opfErr('rxCacheRestore cfg->ui', e); }
+  // ② 正则草稿：旧键里只该剩 core/coreName/items；带 cfg 的旧数据由上面的迁移处理
   var c = lsGet(LS_RX_KEY); if (!c || typeof c !== 'object') return;
   ST.rx.core = c.core || ''; ST.rx.coreName = c.coreName || ''; ST.rx.items = c.items || [];
-  if (c.cfg && typeof c.cfg === 'object') {
-    ST.rx.cfg = c.cfg;
-    // 页面比这里先建好，UI 还停在默认值上——把恢复出来的配置回填到 ⑤ 页控件
-    try {
-      [['opf-rx-transport', 'transport'], ['opf-rx-source', 'source'], ['opf-rx-reverse', 'reverseProxy'],
-       ['opf-rx-proxypass', 'proxyPassword'], ['opf-rx-model', 'model'], ['opf-rx-proto', 'directProtocol'],
-       ['opf-rx-base', 'baseUrl'], ['opf-rx-key', 'apiKey'], ['opf-rx-chatmodel', 'chatModel']].forEach(function (pair) {
-        var el = getEl(pair[0]); if (el) el.value = ST.rx.cfg[pair[1]] || '';
-      });
-      rxSyncTransportUi();
-    } catch (e) { opfErr('rxCacheRestore cfg->ui', e); }
-  }
   var el = getEl('opf-rx-core'); if (el && !el.value) el.value = ST.rx.core;
   if (ST.rx.core) { try { rxDoParseSilent(); } catch (e) { opfErr('rxDoParseSilent', e); } }
   try { rxRenderItems(); } catch (e) { opfErr('rxRenderItems', e); }
