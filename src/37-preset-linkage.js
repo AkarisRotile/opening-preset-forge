@@ -139,6 +139,7 @@ async function runPresetLinkage() {
     opfFinishTask(task);
     if (runB) runB.disabled = false;
     renderRunButtons();
+    try { opfRenderCassetteChips(); } catch (e) {}
   }
 }
 
@@ -153,6 +154,7 @@ function undoPresetLinkage() {
   renderSteps();
   var undoB = getEl('opf-lk-undo'); if (undoB) undoB.disabled = true;
   var stEl = getEl('opf-lk-status'); if (stEl) stEl.textContent = '已撤销交火改动（' + n + ' 栏还原）。';
+  try { opfRenderCassetteChips(); } catch (e) {}
   toast(n ? '已撤销交火改动：还原 ' + n + ' 栏' : '没有需要还原的栏目');
 }
 

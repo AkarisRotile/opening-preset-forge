@@ -291,4 +291,10 @@
     background: #000000;
     color: #ffffff;
   }
+
+  /* 旧页 hero 副标题在红/黄底上要用浅色，否则读不出来 */
+  #opf-shell.opf-theme-astral .opf-page .opf-hero-sub {
+    color: #ffffff;
+    text-shadow: 0 1px 0 #000000;
+  }
 }

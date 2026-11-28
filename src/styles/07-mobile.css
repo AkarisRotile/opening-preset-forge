@@ -95,7 +95,32 @@
     #opf-shell .opf-canvas { order: 1; height: auto; min-height: 0; padding: 16px 14px 28px; gap: 18px; }
     #opf-shell .opf-split-list { grid-template-columns: 1fr; }
     #opf-shell .opf-list { max-height: 320px; }
-    #opf-shell .opf-hero-num { font-size: 36px; }
+
+    /* ① 页 A 母版：高级设定标题和 chips 在窄屏各占整行，避免标题被挤成竖排 */
+    #opf-shell .opf-cassette > summary { flex-wrap: wrap; }
+    #opf-shell .opf-cassette-title { flex: 1 1 100%; }
+    #opf-shell .opf-chips { width: 100%; }
+
+    /* 移动端导出兜底按钮（桌面由 08 隐藏） */
+    #opf-shell #opf-m-export,
+    #opf-shell #opf-m-export2 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 42px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--opf-border);
+      background: var(--opf-sheet-alt);
+      color: var(--opf-text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #opf-shell .opf-hero-title-wrap { align-items: flex-start; }
+    #opf-shell .opf-hero-num { font-size: 30px; line-height: 1; }
     #opf-shell .opf-hero-title { font-size: 24px; transform: none; }
     #opf-shell .opf-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #opf-shell .opf-node,
@@ -191,7 +216,28 @@
     #opf-shell.opf-layout-mobile .opf-canvas { order: 1; height: auto; min-height: 0; padding: 16px 14px 28px; gap: 18px; }
     #opf-shell.opf-layout-mobile .opf-split-list { grid-template-columns: 1fr; }
     #opf-shell.opf-layout-mobile .opf-list { max-height: 320px; }
-    #opf-shell.opf-layout-mobile .opf-hero-num { font-size: 36px; }
+    #opf-shell.opf-layout-mobile .opf-cassette > summary { flex-wrap: wrap; }
+    #opf-shell.opf-layout-mobile .opf-cassette-title { flex: 1 1 100%; }
+    #opf-shell.opf-layout-mobile .opf-chips { width: 100%; }
+    #opf-shell.opf-layout-mobile #opf-m-export,
+    #opf-shell.opf-layout-mobile #opf-m-export2 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 42px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--opf-border);
+      background: var(--opf-sheet-alt);
+      color: var(--opf-text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #opf-shell.opf-layout-mobile .opf-hero-title-wrap { align-items: flex-start; }
+    #opf-shell.opf-layout-mobile .opf-hero-num { font-size: 30px; line-height: 1; }
     #opf-shell.opf-layout-mobile .opf-hero-title { font-size: 24px; transform: none; }
     #opf-shell.opf-layout-mobile .opf-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #opf-shell.opf-layout-mobile .opf-node,

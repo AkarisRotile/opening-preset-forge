@@ -172,6 +172,8 @@ function opfInstallMobileToolbar() {
   var actions = getEl("opf-actions");
   var page = getEl("opf-page-preset");
   if (!actions || !page) return;
+  // v2.0-B1：① 页已改成 A 母版，主操作条常驻左纸面，不再搬到页首
+  try { if (page.querySelector && page.querySelector(".opf-track")) return; } catch (e) {}
   var mobile = opfLayoutIsMobile();
   if (!opfInstallMobileToolbar._bound && typeof window !== "undefined") {
     opfInstallMobileToolbar._bound = true;

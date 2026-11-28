@@ -1,7 +1,7 @@
 //@module 30-preset-ui — ① 开局预设：页面 UI + 分步管线 + 每步精修 + 重新汇总
 // v2.0-A 过渡：旧页样式退入 opf-legacy（OPF_CSS / EXTRA_CSS / 拖拽样式，规则原文与顺序不动）
 var OPF_CSS = "@layer opf-legacy{" + "#opf-root,#opf-launcher{box-sizing:border-box;font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;letter-spacing:.3px}#opf-root *,#opf-launcher *{box-sizing:border-box}#opf-launcher{position:fixed;right:6px;top:42%;z-index:2147480001;width:38px;height:38px;border-radius:12px 6px 6px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#ffd9de;background:linear-gradient(160deg,rgba(74,10,20,.92),rgba(24,3,8,.88));border:1px solid rgba(255,106,122,.28);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35);font-size:18px;transition:transform .18s ease,box-shadow .18s ease;user-select:none}#opf-launcher:hover{transform:scale(1.08);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35),0 0 24px rgba(255,77,94,.5)}#opf-launcher .opf-la-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#39d353;border:1px solid rgba(0,0,0,.5);display:none}#opf-launcher.running .opf-la-dot{display:block;animation:opfPulse 1s infinite}@keyframes opfPulse{0%,100%{opacity:1}50%{opacity:.25}}#opf-root{position:fixed;z-index:2147480000;width:392px;max-width:calc(100vw - 18px);max-height:min(760px,92vh);display:flex;flex-direction:column;border-radius:14px;color:#fdeef0;overflow:hidden;background:linear-gradient(180deg,rgba(46,6,14,.92) 0%,rgba(30,4,10,.90) 45%,rgba(16,2,6,.94) 100%);border:1px solid rgba(255,122,138,.34);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.55),inset 0 0 42px rgba(255,60,80,.05),0 0 22px rgba(255,77,94,.22);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:opacity .16s ease,transform .16s ease}#opf-root::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,#ff4d5e 18%,#ffd9a8 50%,#c8102e 82%,transparent);box-shadow:0 0 12px rgba(255,90,100,.8);opacity:.9}#opf-root.opf-hidden{opacity:0;pointer-events:none;transform:translateY(6px) scale(.98)}#opf-head{display:flex;align-items:center;gap:6px;padding:8px 10px 7px 12px;cursor:move;user-select:none;background:linear-gradient(90deg,rgba(255,200,210,.10),rgba(200,16,46,.06) 55%,rgba(255,200,210,.04));border-bottom:1px solid rgba(255,122,138,.18)}#opf-title{font-weight:700;font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd9de;text-shadow:0 0 8px rgba(255,77,94,.65)}#opf-title .s{color:#ffb7be;font-size:11px;font-weight:500;margin-left:6px}.opf-ico-btn{border:1px solid transparent;background:rgba(255,255,255,.04);color:#ff8a95;border-radius:7px;cursor:pointer;width:24px;height:22px;font-size:12px;line-height:1;transition:all .14s ease}.opf-ico-btn:hover{background:rgba(255,77,94,.18);color:#fff;border-color:rgba(255,106,122,.28);box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}#opf-body{overflow-y:auto;display:flex;flex-direction:column;min-height:0}#opf-meta{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 12px;font-size:11px;color:rgba(255,230,234,.72);background:rgba(255,255,255,.02);border-bottom:1px dashed rgba(255,122,138,.16)}#opf-meta .tag{padding:1px 6px;border-radius:20px;font-size:10px;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.25);color:#ffc9ce}#opf-meta .tag.ok{color:#a5f0c0;border-color:rgba(120,255,170,.35);background:rgba(60,160,90,.14)}#opf-meta .tag.err{color:#ffd0a3;border-color:rgba(255,170,90,.4);background:rgba(200,110,40,.14)}.opf-sec{padding:8px 12px 6px}.opf-sec-label{font-size:10px;letter-spacing:2px;color:rgba(255,170,180,.62);margin-bottom:6px;text-transform:uppercase;display:flex;align-items:center;gap:6px}.opf-sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,120,135,.35),transparent)}#opf-demand{width:100%;resize:vertical;min-height:44px;max-height:120px;border-radius:9px;padding:7px 9px;color:#ffeef1;font-size:12px;line-height:1.5;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none;transition:border-color .15s ease,box-shadow .15s ease}#opf-demand:focus{border-color:rgba(255,110,125,.6);box-shadow:0 0 10px rgba(255,77,94,.25)}#opf-demand::placeholder{color:rgba(255,210,216,.35)}.opf-opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 12px 6px}.opf-opt{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:rgba(255,226,230,.78);cursor:pointer}.opf-opt input{accent-color:#ff4d5e;cursor:pointer}.opf-num{width:54px;background:rgba(10,2,5,.55);color:#ffeef1;border:1px solid rgba(255,122,138,.25);border-radius:6px;padding:2px 5px;font-size:11px}#opf-pname{width:150px;background:rgba(10,2,5,.55);color:#ffeef1;border:1px solid rgba(255,122,138,.25);border-radius:6px;padding:2px 6px;font-size:11px}.opf-steps{padding:2px 12px 6px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:290px}.opf-step{border-radius:10px;border:1px solid rgba(255,122,138,.18);background:rgba(255,235,238,.035);transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}.opf-step[data-st=run]{background:rgba(255,90,105,.10);border-color:rgba(255,120,135,.5);box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}.opf-step[data-st=ok]{background:rgba(120,230,160,.05);border-color:rgba(140,255,180,.25)}.opf-step[data-st=err]{border-color:rgba(255,150,90,.55)}.opf-step-head{display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:pointer}.opf-idx{width:17px;height:17px;border-radius:6px 2px 6px 2px;flex:none;font-size:10px;font-weight:700;color:#ffd7dc;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(140deg,rgba(200,16,46,.55),rgba(80,10,22,.65));border:1px solid rgba(255,120,135,.35);box-shadow:0 0 6px rgba(255,77,94,.25)}.opf-dot{width:14px;font-size:11px;text-align:center;color:#8e6670;flex:none}.opf-step[data-st=run] .opf-dot{color:#ff8a95;animation:opfPulse 1s infinite}.opf-step[data-st=ok] .opf-dot{color:#7fe6a0}.opf-step[data-st=err] .opf-dot{color:#ffb066}.opf-step-title{flex:1;font-size:12px;color:#ffe9ec}.opf-step-sub{font-size:10px;color:rgba(255,200,208,.45)}.opf-step-act{border:none;background:rgba(255,255,255,.05);color:#ffc0c8;cursor:pointer;border-radius:6px;padding:2px 7px;font-size:10px;transition:all .14s ease}.opf-step-act:hover{background:rgba(255,77,94,.2);color:#fff;box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}.opf-step-body{display:none;padding:4px 9px 8px 30px;font-size:11px;line-height:1.55;color:rgba(255,226,230,.82)}.opf-step.open .opf-step-body{display:block}.opf-step-body pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit}.opf-out{padding:2px 12px 8px}#opf-json-out{max-height:170px;overflow:auto;margin:0;padding:8px 10px;border-radius:9px;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#ffd9de;background:rgba(8,1,4,.72);border:1px solid rgba(255,122,138,.22);box-shadow:inset 0 0 24px rgba(255,60,80,.05)}#opf-actions{display:flex;gap:6px;padding:8px 12px 10px;background:linear-gradient(0deg,rgba(200,16,46,.10),rgba(200,16,46,.02));border-top:1px solid rgba(255,122,138,.18)}.opf-btn{flex:1;cursor:pointer;border-radius:8px;border:1px solid transparent;font-size:12px;padding:7px 4px;color:#fff;letter-spacing:1px;transition:all .15s ease}.opf-btn:hover{filter:brightness(1.12)}.opf-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}.opf-btn.primary{background:linear-gradient(135deg,rgba(255,110,120,.92),rgba(190,16,42,.96));border-color:rgba(255,180,190,.5);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35);text-shadow:0 0 6px rgba(255,255,255,.4)}.opf-btn.ghost{background:rgba(255,235,238,.06);border-color:rgba(255,122,138,.25);color:#ffd5da}.opf-btn.ghost:hover{background:rgba(255,90,105,.14)}@media (max-width:640px){#opf-root{width:calc(100vw - 14px);left:7px;right:auto}}" + "}";
-var OPF_HTML = "<div id=\"opf-body\"><div class=\"opf-hero\"><div class=\"opf-hero-t\">开局预设<span class=\"s\">技能 → 装备 → 道具 → 资产 → 背景 → 汇总</span></div><div id=\"opf-meta\"></div></div><section class=\"opf-card opf-card-qs\" id=\"opf-qs-card\"></section><section class=\"opf-card\" id=\"opf-story-card\"></section><div class=\"opf-col opf-col-a\"><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">01</span><span class=\"opf-card-t\">开局需求</span><span class=\"opf-card-sub\">人设 · 偏好 · 限制</span></div><textarea id=\"opf-demand\" placeholder=\"例如：给一位从迷雾森林走出、想在瓦伦蒂亚城谋生的流浪剑士配齐开局（1级、偏好近战、带一只契约伙伴……）\"></textarea><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-card\"> 带角色卡</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-world\"> 带世界书</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-const\"> 仅常驻</label><label class=\"opf-opt\">注入上限<input type=\"number\" id=\"opf-cap\" class=\"opf-num\" min=\"2000\" max=\"200000\" step=\"1000\"></label><label class=\"opf-opt\">名称<input id=\"opf-pname\" value=\"【自定义开局】\" title=\"开局预设名称（导出 name 字段与文件名）\"></label></div></section><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">02</span><span class=\"opf-card-t\">生成选项</span><span class=\"opf-card-sub\">快出 · 导出 · 世界书来源</span></div><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-quick\"> 快出模式(单次)</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-meta\"> 导出含文件元数据</label><button class=\"opf-step-act\" id=\"opf-wload\" type=\"button\">导入世界书文件</button><button class=\"opf-step-act\" id=\"opf-wclear\" type=\"button\">清世界书</button></div></section><section class=\"opf-card\" id=\"opf-inject-card\"></section></div><div class=\"opf-col opf-col-b\"><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">03</span><span class=\"opf-card-t\">创作步骤</span><span class=\"opf-card-sub\">点标题展开 · 每步可单独精修</span></div><div class=\"opf-steps\" id=\"opf-steps\"></div></section><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">04</span><span class=\"opf-card-t\">预设 JSON</span><span class=\"opf-card-sub\">导出后导入自定义开局</span></div><div class=\"opf-out\"><pre id=\"opf-json-out\">尚未生成</pre></div></section></div></div><div id=\"opf-actions\"><button class=\"opf-btn primary\" id=\"opf-btn-run\">▶ 生成初稿</button><button class=\"opf-btn ghost\" id=\"opf-btn-quick\">⚡ 快速初稿</button><button class=\"opf-btn ghost\" id=\"opf-btn-save\">⬇ 导出 .preset.json</button><button class=\"opf-btn ghost\" id=\"opf-btn-copy\">⧉ 复制</button></div>";
+var OPF_HTML = "<div id=\"opf-body\"><header class=\"opf-hero\"><div class=\"opf-hero-title-wrap\"><span class=\"opf-hero-num\">01</span><div><h1 class=\"opf-hero-title\">开局预设工坊</h1><div class=\"opf-hero-sub\" id=\"opf-hero-sub\">PHASE 01 / 06 · 创作技能</div><div id=\"opf-meta\"></div></div></div><div class=\"opf-hero-tools\"><button type=\"button\" class=\"opf-btn\" id=\"opf-btn-save\" title=\"导出 .preset.json\"><span>导出 .preset.json</span></button><button type=\"button\" class=\"opf-btn\" id=\"opf-btn-copy\" title=\"复制当前预设 JSON\"><span>复制预设 JSON</span></button></div></header><div class=\"opf-track\" id=\"opf-track\"><button type=\"button\" class=\"opf-node\" data-phase=\"skill\"><span class=\"opf-node-k\">01</span><span class=\"opf-node-v\">技能</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"equip\"><span class=\"opf-node-k\">02</span><span class=\"opf-node-v\">装备</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"item\"><span class=\"opf-node-k\">03</span><span class=\"opf-node-v\">道具</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"asset\"><span class=\"opf-node-k\">04</span><span class=\"opf-node-v\">资产</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"background\"><span class=\"opf-node-k\">05</span><span class=\"opf-node-v\">背景</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"final\"><span class=\"opf-node-k\">06</span><span class=\"opf-node-v\">汇总</span></button></div><details class=\"opf-cassette\" id=\"opf-cassette\"><summary><span class=\"opf-cassette-title\"><span class=\"opf-cassette-arrow\">▶</span> 高阶设定与守卫规则</span><span class=\"opf-chips\" id=\"opf-cassette-chips\"></span></summary><div class=\"opf-cassette-body\" id=\"opf-cassette-body\"><section class=\"opf-card opf-card-qs\" id=\"opf-qs-card\"></section><section class=\"opf-card\" id=\"opf-story-card\"></section><section class=\"opf-card\" id=\"opf-import-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">01</span><span class=\"opf-card-t\">导入与注入</span><span class=\"opf-card-sub\">角色卡 · 世界书 · 注入上限 · 名称</span></div><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-card\"> 带角色卡</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-world\"> 带世界书</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-const\"> 仅常驻</label><label class=\"opf-opt\">注入上限<input type=\"number\" id=\"opf-cap\" class=\"opf-num\" min=\"2000\" max=\"200000\" step=\"1000\"></label><label class=\"opf-opt\">名称<input id=\"opf-pname\" value=\"【自定义开局】\" title=\"开局预设名称（导出 name 字段与文件名）\"></label></div></section><section class=\"opf-card\" id=\"opf-option-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">02</span><span class=\"opf-card-t\">生成选项</span><span class=\"opf-card-sub\">快出 · 导出 · 世界书来源</span></div><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-quick\"> 快出模式(单次)</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-meta\"> 导出含文件元数据</label><button class=\"opf-step-act\" id=\"opf-wload\" type=\"button\">导入世界书文件</button><button class=\"opf-step-act\" id=\"opf-wclear\" type=\"button\">清世界书</button></div></section><section class=\"opf-card\" id=\"opf-inject-card\"></section></div></details><div class=\"opf-asymmetric\"><div class=\"opf-sheet\" id=\"opf-worksheet\"><div class=\"opf-ribbon\" id=\"opf-step-ribbon\">STEP 01 // 技能</div><div class=\"opf-ribbon-meta\" id=\"opf-step-meta\">创作技能 · 单段精修</div><textarea id=\"opf-demand\" class=\"opf-textarea\" placeholder=\"例如：给一位从迷雾森林走出、想在瓦伦蒂亚城谋生的流浪剑士配齐开局（1级、偏好近战、带一只契约伙伴……）\"></textarea><div id=\"opf-actions\" class=\"opf-actions\"><button class=\"opf-cta\" id=\"opf-btn-run\" type=\"button\">▶ 生成初稿</button><button class=\"opf-btn\" id=\"opf-btn-quick\" type=\"button\"><span>⚡ 快速初稿</span></button></div><div id=\"opf-steps\" class=\"opf-steps\"></div></div><div class=\"opf-sheet is-secondary\" id=\"opf-json-sheet\"><div class=\"opf-ribbon\">LIVE // 预设 JSON</div><div class=\"opf-ribbon-meta\">READONLY · 实时同步</div><pre id=\"opf-json-out\" class=\"opf-code\">尚未生成</pre></div></div></div>";
 
 function injectStyle(){ if (getEl(NS + "_css")) return; var st = document.createElement("style"); st.id = NS + "_css"; st.textContent = OPF_CSS; document.head.appendChild(st); var st2 = document.createElement("style"); st2.id = NS + "_css_extra"; st2.textContent = EXTRA_CSS; document.head.appendChild(st2); }
 function launcher(){
@@ -96,6 +96,8 @@ function keepPanelInView(){ /* 全屏壳：无需视口修正 */ }
 function buildPanel(){ if (getEl("opf-shell")) return; buildShell(); }
 
 function bindPanel(root){
+  // ① 页 v2.0-B1：A 母版联动（track / hero tools / cassette chips）
+  try { opfBindTrack(); opfRenderCassetteChips(); opfInstallCassetteSync(); } catch (e) { opfErr('preset A shell', e); }
   // ① 页不再有自己的标题栏/关闭按钮：标题与「✕」都由全屏壳提供（原本会看到两个关闭按钮）。
   root.querySelector("#opf-btn-run").addEventListener("click", function(){ runFlow(false); });
   root.querySelector("#opf-btn-quick").addEventListener("click", function(){ runFlow(true); });
@@ -186,7 +188,159 @@ function renderSteps(){
     box.appendChild(row);
     if (ST.results[p.id]) { pre.textContent = ST.results[p.id]; setPhase(p.id, "ok"); enablePhaseRefine(p.id); }
   });
-}function renderMetaStatus(){
+  opfBindTrack();
+  opfSyncTrack();
+}// ============================================================================
+// v2.0-B1 A 母版骨架：hero / 六段 track / cassette chips / 左纸面 ribbon 联动
+// 只做界面同步，不动生成管线；renderSteps 末尾与 setPhase 包装一起调这里。
+// ============================================================================
+var OPF_TRACK_PHASE = 'skill';          // 轨道当前选中的段
+function opfPhaseById(pid) {
+  for (var i = 0; i < PHASES.length; i++) if (PHASES[i].id === pid) return PHASES[i];
+  return PHASES[0];
+}
+function opfPhaseIndex(pid) {
+  for (var i = 0; i < PHASES.length; i++) if (PHASES[i].id === pid) return i;
+  return 0;
+}
+function opfPhaseNo(pid) {
+  var n = opfPhaseIndex(pid) + 1;
+  return (n < 10 ? '0' : '') + n;
+}
+function opfPhaseDone(pid) {
+  try {
+    if (pid === 'final') return !!(ST.finalJson || ST.results.final);
+    return ST.status[pid] === 'ok' || !!ST.results[pid];
+  } catch (e) { return false; }
+}
+function opfRunningPhase() {
+  try {
+    for (var i = 0; i < PHASES.length; i++) if (ST.status[PHASES[i].id] === 'run') return PHASES[i].id;
+  } catch (e) {}
+  return '';
+}
+function opfSetText(id, text) {
+  var el = (typeof getEl === 'function') ? getEl(id) : null;
+  if (el) el.textContent = text;
+}
+function opfSetBtnLabel(el, text) {
+  if (!el) return;
+  var sp = null;
+  try { sp = (el.querySelector && el.querySelector('span')) || null; } catch (e) { sp = null; }
+  if (sp) sp.textContent = text; else el.textContent = text;
+}
+function opfTrackButtons() {
+  var box = (typeof getEl === 'function') ? getEl('opf-track') : null;
+  if (!box || !box.children) return [];
+  var out = [];
+  for (var i = 0; i < box.children.length; i++) {
+    var b = box.children[i];
+    if (!b || !b.classList || !b.getAttribute) continue;
+    var pid = b.getAttribute('data-phase');
+    if (pid) out.push({ el: b, phase: pid });
+  }
+  return out;
+}
+function opfSyncPhaseHeader(pid) {
+  var p = opfPhaseById(pid);
+  opfSetText('opf-hero-sub', 'PHASE ' + opfPhaseNo(pid) + ' / 06 · ' + p.title);
+  opfSetText('opf-step-ribbon', 'STEP ' + opfPhaseNo(pid) + ' // ' + p.short);
+  opfSetText('opf-step-meta', pid === 'final' ? '汇总输出 · 重新汇总生成预设 JSON' : (p.title + ' · 单段精修'));
+}
+function opfSyncTrack() {
+  var cur = opfRunningPhase() || OPF_TRACK_PHASE;
+  var nodes = opfTrackButtons();
+  for (var i = 0; i < nodes.length; i++) {
+    var active = nodes[i].phase === cur;
+    nodes[i].el.classList.toggle('is-active', active);
+    nodes[i].el.classList.toggle('is-done', !active && opfPhaseDone(nodes[i].phase));
+  }
+  opfSyncPhaseHeader(cur);
+}
+function opfSelectPhase(pid, scroll) {
+  OPF_TRACK_PHASE = pid;
+  opfSyncTrack();
+  var row = (typeof getEl === 'function') ? getEl('opf-ph-' + pid) : null;
+  if (!row) return;
+  try { if (row.classList) row.classList.add('open'); } catch (e) {}
+  if (scroll && typeof row.scrollIntoView === 'function') {
+    try { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { row.scrollIntoView(); } catch (e2) {} }
+  }
+}
+function opfBindTrack() {
+  var nodes = opfTrackButtons();
+  for (var i = 0; i < nodes.length; i++) {
+    (function (n) {
+      if (n.el.__opfTrackBound) return;
+      n.el.__opfTrackBound = 1;
+      n.el.addEventListener('click', function () { opfSelectPhase(n.phase, true); });
+    })(nodes[i]);
+  }
+}
+function opfCassetteChip(label) {
+  var c = document.createElement('span'); c.className = 'opf-chip';
+  var s = document.createElement('span'); s.textContent = label; c.appendChild(s);
+  return c;
+}
+// cassette summary 的实时 chips：基调 / 自备锁定 / 合规自检 / 快速开局 / 交火
+function opfRenderCassetteChips() {
+  var box = (typeof getEl === 'function') ? getEl('opf-cassette-chips') : null;
+  if (!box) return;
+  box.textContent = '';
+  var s = getSettings();
+  function add(label) { box.appendChild(opfCassetteChip(label)); }
+  try {
+    var tone = (typeof storyToneOf === 'function') ? storyToneOf(s.storyTone) : null;
+    var type = (typeof storyTypeOf === 'function') ? storyTypeOf(s.storyType) : null;
+    add('基调 ' + (tone ? tone.name : '默认') + (type ? ' · ' + type.name : ''));
+  } catch (e) { add('基调 —'); }
+  try {
+    var total = 0;
+    if (typeof LIB_GROUPS !== 'undefined' && typeof libInjectCount === 'function') {
+      LIB_GROUPS.forEach(function (g) { total += libInjectCount(g.key); });
+    }
+    add('自备锁定 ' + total + ' 条');
+  } catch (e) { add('自备锁定 —'); }
+  add('合规自检 ' + (s.autoCompliance ? 'ON' : 'OFF'));
+  add('快速开局 ' + (s.quickStart ? '已启用' : '关'));
+  try { add(ST.lkReport ? '交火报告 已生成' : '交火未跑'); } catch (e) { add('交火未跑'); }
+}
+// 包装别人的渲染函数：跑完顺手刷新 chips（不用定时器）。只在 buildShell 的 bindPanel 里装。
+// 用直接赋值而不是 globalThis[name]：构建产物在酒馆里可能按 ES module 加载，模块顶层声明不在 globalThis 上；
+// 直接赋值对「整包一个模块」和「分块经典脚本」两种加载方式都成立。
+function opfWrapAfter(fn, after) {
+  var w = function () { try { return fn.apply(this, arguments); } finally { try { after(); } catch (e) {} } };
+  w.__opfCassetteWrap = 1;
+  return w;
+}
+function opfInstallCassetteSync() {
+  try {
+    if (typeof renderMetaStatus === 'function' && !renderMetaStatus.__opfCassetteWrap) renderMetaStatus = opfWrapAfter(renderMetaStatus, opfRenderCassetteChips);
+    if (typeof libRenderInjectCard === 'function' && !libRenderInjectCard.__opfCassetteWrap) libRenderInjectCard = opfWrapAfter(libRenderInjectCard, opfRenderCassetteChips);
+    if (typeof storyRender === 'function' && !storyRender.__opfCassetteWrap) storyRender = opfWrapAfter(storyRender, opfRenderCassetteChips);
+    if (typeof qsRender === 'function' && !qsRender.__opfCassetteWrap) qsRender = opfWrapAfter(qsRender, opfRenderCassetteChips);
+    if (typeof renderResum === 'function' && !renderResum.__opfCassetteWrap) renderResum = opfWrapAfter(renderResum, opfRenderCassetteChips);
+  } catch (e) { opfErr('cassette sync', e); }
+}
+// setPhase 包装：状态变化后同步轨道/当前段标题（生成中 active 跟着正在跑的段）
+(function opfInstallPhaseSync() {
+  try {
+    if (typeof setPhase !== 'function' || setPhase.__opfTrackSync) return;
+    var raw = setPhase;
+    var wrapped = function (pid, st) {
+      var r = raw.apply(this, arguments);
+      try {
+        if (st === 'run') OPF_TRACK_PHASE = pid;
+        opfSyncTrack();
+      } catch (e) { opfErr('setPhase sync', e); }
+      return r;
+    };
+    wrapped.__opfTrackSync = 1;
+    setPhase = wrapped;
+  } catch (e) { opfErr('setPhase wrap', e); }
+})();
+
+function renderMetaStatus(){
   var el = getEl("opf-meta"); if (!el) return;
   el.textContent = "";
   function add(label, cls){ var sp = document.createElement("span"); sp.className = "tag " + (cls || ""); sp.textContent = label; el.appendChild(sp); }
@@ -204,6 +358,7 @@ function renderSteps(){
     add(wlab, wcls);
   } else { add("世界书: 关闭"); }
   add("主API: " + (c && typeof c.generateRaw === "function" ? "就绪" : "未就绪(检查版本)"), c && typeof c.generateRaw === "function" ? "ok" : "err");
+  try { opfRenderCassetteChips(); } catch (e) { opfErr('cassette chips', e); }
 }
 
 function renderRunButtons(){
@@ -211,10 +366,10 @@ function renderRunButtons(){
   // 运行时「生成」按钮**不禁用**，而是变成「停止生成」——原来的停止分支因为按钮被 disabled 成了死代码
   if (run) {
     run.disabled = false;
-    run.textContent = ST.running ? (ST.stopReq ? "■ 停止中…" : "■ 停止生成") : "▶ 生成初稿";
+    opfSetBtnLabel(run, ST.running ? (ST.stopReq ? "■ 停止中…" : "■ 停止生成") : "▶ 生成初稿");
     run.title = ST.running ? "点一下立即停止：中止在途请求，后面的分段不再继续" : "";
   }
-  if (qk) { qk.disabled = !!ST.running; if (!ST.running) qk.textContent = "⚡ 快速初稿"; }
+  if (qk) { qk.disabled = !!ST.running; if (!ST.running) opfSetBtnLabel(qk, "⚡ 快速初稿"); }
   if (la) { if (ST.running) la.classList.add("running"); else la.classList.remove("running"); }
   var cRun = getEl("opf-char-run"); var cLink = getEl("opf-char-link"); var cFin = getEl("opf-char-final");
   if (cRun) {
@@ -281,7 +436,7 @@ async function runFrom(pid){
 function renderJsonOut(obj, warns){
   var pre = getEl("opf-json-out"); if (!pre) return;
   warns = warns || [];
-  if (!obj) { pre.textContent = "（暂无可用 JSON）" + (warns.length ? "\n" + warns.map(function(w){ return "⚠ " + w.msg; }).join("\n") : ""); pre.className = "warn"; return; }
+  if (!obj) { pre.textContent = "（暂无可用 JSON）" + (warns.length ? "\n" + warns.map(function(w){ return "⚠ " + w.msg; }).join("\n") : ""); pre.className = "opf-code warn"; return; }
   // 面板上显示「导出后会得到的 JSON」：克隆一份，去掉上一轮注入标记、并进当前勾选，
   // 但不改 ST.finalJson 本身（标记要留着，下次合并才知道清掉哪些）。
   var disp = obj;
@@ -294,7 +449,7 @@ function renderJsonOut(obj, warns){
   var txt = JSON.stringify(disp, null, 2);
   if (warns.length) txt += "\n\n—— 校验提示 ——\n" + warns.map(function(w){ return "⚠ " + w.msg; }).join("\n");
   pre.textContent = txt;
-  pre.className = warns.length ? "warn" : "";
+  pre.className = "opf-code" + (warns.length ? " warn" : "");
 }
 
 // ============ 工作流 v2：分步精修（每步自己的精修框）+ 最后重新汇总 ============
@@ -336,7 +491,7 @@ function renderResum(){
   var can = !quickOnly && (!!ST.finalJson || (ST.msgs && ST.msgs.length > 0));
   b.disabled = !can;
   b.title = quickOnly ? "快出模式没有分步内容，无法重新汇总；请取消「快出模式(单次)」后重新生成" : "";
-  b.textContent = quickOnly ? "⟳ 重新汇总（快出模式不可用）" : (ST.dirty ? "⟳ 重新汇总（有分步修改）" : "⟳ 重新汇总");
+  opfSetBtnLabel(b, quickOnly ? "⟳ 重新汇总（快出模式不可用）" : (ST.dirty ? "⟳ 重新汇总（有分步修改）" : "⟳ 重新汇总"));
 }
 function phaseRow(pid){ return getEl("opf-ph-" + pid); }
 function enablePhaseRefine(pid){
@@ -435,15 +590,17 @@ function renderPhaseChips(pid, list){
 function addWorkflowUI(root){
   if (!root || getEl("opf-resum")) return;
   var stepsSec = root.querySelector("#opf-steps");
-  var anchor = stepsSec ? stepsSec.parentElement : null;
   var sec = document.createElement("div"); sec.className = "opf-sec";
   var lab = document.createElement("div"); lab.className = "opf-sec-label"; lab.textContent = "分步精修 → 重新汇总";
   var dim = document.createElement("div"); dim.id = "opf-dir-status"; dim.className = "opf-dim";
   var row = document.createElement("div"); row.id = "opf-resum-row";
-  var go = document.createElement("button"); go.type = "button"; go.className = "opf-btn ghost"; go.id = "opf-resum"; go.textContent = "⟳ 重新汇总"; go.disabled = true;
+  var go = document.createElement("button"); go.type = "button"; go.className = "opf-btn ghost"; go.id = "opf-resum"; go.disabled = true;
+  var goSp = document.createElement("span"); goSp.textContent = "⟳ 重新汇总"; go.appendChild(goSp);
   row.appendChild(go);
   sec.appendChild(lab); sec.appendChild(dim); sec.appendChild(row);
-  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+  // v2.0-B1：精修区留在左纸面里（steps 之后、actions 之前），不要挂到 .opf-asymmetric 外层
+  if (stepsSec && stepsSec.parentNode) stepsSec.parentNode.insertBefore(sec, stepsSec.nextSibling);
+  else if (root) root.appendChild(sec);
   go.addEventListener("click", function(){ runFrom("final"); });
   dirsReset();
 }

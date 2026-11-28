@@ -371,7 +371,6 @@ function qsHint(text) {
 var QS_CSS = [
   '@layer opf-legacy{',
   '#opf-page-preset #opf-body>.opf-hero,#opf-page-preset #opf-body>#opf-qs-card{grid-column:1/-1}',
-  '.opf-hero{display:flex;flex-direction:column;gap:7px}',
   '.opf-hero-t{font-size:17px;font-weight:700;letter-spacing:1.5px;color:#ffd9de;text-shadow:0 0 12px rgba(255,77,94,.45)}',
   '.opf-hero-t .s{font-size:12px;font-weight:500;letter-spacing:.5px;color:rgba(255,200,208,.65);margin-left:8px}',
   '.opf-card{border:1px solid rgba(255,122,138,.22);border-radius:12px;background:linear-gradient(180deg,rgba(255,235,238,.055),rgba(255,235,238,.015));box-shadow:0 6px 18px rgba(0,0,0,.18);padding:11px 13px 12px;display:flex;flex-direction:column;gap:9px;min-width:0}',

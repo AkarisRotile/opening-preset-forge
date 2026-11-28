@@ -33,7 +33,7 @@ function addComplianceToggle(root){
   var lab = document.createElement("label"); lab.className = "opf-opt"; lab.title = "生成初稿/重新汇总后，自动按《技能装备道具生成规则》对技能/装备/道具/资产做一次自检修复";
   var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "opf-ck-ac";
   cb.checked = !!getSettings().autoCompliance;
-  cb.addEventListener("change", function(){ getSettings().autoCompliance = !!cb.checked; saveSettings(); });
+  cb.addEventListener("change", function(){ getSettings().autoCompliance = !!cb.checked; saveSettings(); try { opfRenderCassetteChips(); } catch (e) {} });
   lab.appendChild(cb); lab.appendChild(document.createTextNode("生成后自检修复"));
   var opts = root.querySelectorAll(".opf-opts");
   if (opts && opts.length) { opts[opts.length - 1].appendChild(lab); } else { root.appendChild(lab); }

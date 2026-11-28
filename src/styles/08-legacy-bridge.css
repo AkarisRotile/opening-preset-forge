@@ -805,6 +805,132 @@
   }
 
   /* ------------------------------------------------------------------
+     9. ① 页 v2.0-B1 A 母版骨架（与 30-preset-ui 的新 OPF_HTML 配套）
+     ------------------------------------------------------------------ */
+  #opf-shell #opf-page-preset #opf-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 16px 20px 20px;
+    overflow: visible;
+  }
+
+  #opf-shell .opf-page .opf-cassette {
+    margin: 0;
+  }
+
+  /* 高级设定收纳在 cassette 里：卡片只留标题带，不再叠一层纸面 */
+  #opf-shell .opf-page .opf-cassette-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+    padding: 16px 18px;
+    align-items: start;
+  }
+
+  #opf-shell .opf-page .opf-cassette-body > .opf-card,
+  #opf-shell .opf-page .opf-cassette-body > .opf-col {
+    width: 100%;
+    max-width: none;
+  }
+
+  #opf-shell .opf-page .opf-cassette-body .opf-card {
+    padding: 12px 14px;
+    border: 1px solid var(--opf-border);
+    background: var(--opf-sheet-alt);
+    box-shadow: none;
+  }
+
+  #opf-shell .opf-page .opf-cassette-body .opf-card::before {
+    display: none;
+  }
+
+  #opf-shell .opf-page .opf-cassette-body .opf-card-hd {
+    margin: -12px -14px 8px;
+    padding: 7px 14px;
+  }
+
+  /* 左纸面里的当前段 / 步骤流 */
+  #opf-shell .opf-page #opf-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  #opf-shell .opf-page #opf-demand {
+    width: 100%;
+    min-height: 104px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--opf-border);
+    background: var(--opf-editor);
+    color: var(--opf-text);
+    font-family: var(--opf-font-sans);
+    font-size: var(--opf-fs-editor);
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+  }
+
+  #opf-shell .opf-page #opf-demand:focus {
+    border-color: var(--opf-stark);
+  }
+
+  #opf-shell .opf-page #opf-pname {
+    padding: 8px 10px;
+    border: 1.5px solid var(--opf-border);
+    background: var(--opf-editor);
+    color: var(--opf-text);
+    font-size: var(--opf-fs-editor);
+    outline: none;
+  }
+
+  #opf-shell .opf-page #opf-pname:focus {
+    border-color: var(--opf-stark);
+  }
+
+  /* 右纸面：实时 JSON 给足阅读高度 */
+  #opf-shell .opf-page #opf-json-out {
+    flex: 1 1 auto;
+    min-height: 420px;
+    max-height: 60vh;
+    margin: 0;
+    overflow: auto;
+  }
+
+  /* 96 的移动端导出兜底：桌面必须完全收起（旧样式已随 95/96 删除） */
+  #opf-shell #opf-m-export,
+  #opf-shell #opf-m-export2 {
+    display: none;
+  }
+
+  #opf-shell .opf-page .opf-asymmetric > .opf-sheet {
+    gap: 14px;
+  }
+
+  #opf-shell .opf-page .opf-sheet .opf-actions,
+  #opf-shell #opf-page-preset #opf-actions {
+    position: static;
+    padding-top: 8px;
+    border-top: 1px dashed var(--opf-border);
+  }
+
+  #opf-shell .opf-page .opf-hero-tools .opf-btn,
+  #opf-shell .opf-page .opf-hero-tools .opf-cta {
+    white-space: nowrap;
+  }
+
+  /* 主题 hero 标题会旋转变形，副标题抬到上面免得被压住 */
+  #opf-shell .opf-page .opf-hero-sub {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ------------------------------------------------------------------
      8. 旧页窄屏过渡：单列 / 触控高度 / 横向不溢出（零 !important）
      ------------------------------------------------------------------ */
   @media (max-width: 820px) {

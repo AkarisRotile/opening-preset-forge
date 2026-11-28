@@ -9,7 +9,7 @@ meta:
   code_name: openingPresetForge
   base_version: "1.27.0"
   date: "2026-11-28"
-  updated: "2026-11-29 v2.0-A 完成：外置 src/styles 样式管线、Persona 舞台外壳（三主题 + HUD + 全局字号）、UI 契约与防走样测例；未升版本号，等 2.0-B/2.0-C 全量验收后再发 v2.0.0"
+  updated: "2026-11-29 v2.0-A 完成；2.0-B1 第一页（① 开局预设）已按 A 母版翻新（视觉骨架 + track/ribbon/chips 联动），控件级旧 CSS 待二轮清理。未升版本号，等 2.0-B/2.0-C 全量验收后再发 v2.0.0"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
@@ -67,6 +67,14 @@ supplements:
       - 旧皮肤退场：95-ui-skin 的 10 万字符 OPF_SKIN_CSS、60ms 按钮 MutationObserver 已删除；旧业务 CSS 退入 @layer opf-legacy（并去掉 !important）；08-legacy-bridge 负责过渡期旧页可读化
       - 防走样三件套：src/41-ui-kit.js 积木工厂、docs/UI-CONTRACT.md、tools/test-ui-contract.mjs（styles 零 !important/:root + 主题 token + 旧皮肤守卫 + MIGRATED_2_0_FILES）
       - 后续：2.0-B1/B2/B3 按母版逐批翻新 11 页，2.0-C 删除 legacy 层后发 v2.0.0
+  - id: ui_v2_0_b1_preset_page
+    target_phase: v2.0-B1（第 1 页）
+    status: 视觉骨架完成 2026-11-29（本地提交；未升版本号）
+    action:
+      - ① 页 OPF_HTML 重构为 A 母版：.opf-hero(01/开局预设工坊/动态 PHASE + 导出/复制) → .opf-track(6 节点，点击滚到对应 step + ribbon/hero 同步) → .opf-cassette(收纳 QS/ST/01 需求/02 选项/导入/注入 + 实时 chips) → .opf-asymmetric(左 .opf-sheet: 需求 + #opf-actions + 六段 step；右 .opf-sheet.is-secondary: LIVE JSON + #opf-json-out)
+      - 联动事件：renderSteps/setPhase 同步 track 状态；renderMetaStatus/qsRender/storyRender/libRenderInjectCard/renderResum 刷新 cassette chips；无高频定时器
+      - 保留全部旧 id 与业务 hook；新增按钮走 opfUiBtn/带 <span>；不改 41-ui-kit
+      - 遗留：33/35/37 仍注入控件级旧 CSS，本页暂不加入 MIGRATED_2_0_FILES（避免守卫假绿）；二轮清理后加入
 
   - id: restore_transport_decoupling
     target_phase: P1
