@@ -9,14 +9,15 @@ meta:
   code_name: openingPresetForge
   base_version: "1.26.2"
   date: "2026-11-28"
-  updated: "2026-11-28 P1-①~④ 完成；P1-⑤ Commit ①（统一存储层 + 大三元迁移）为本轮提交，未升版本号。剩 Commit ②（各页大草稿进受管键）与 Commit ③（安全清理 atelierdraft_v1_store）"
+  updated: "2026-11-28 P1 全部完成（①~⑤，含 P1-⑤ 的 Commit ①②③）；本轮未升版本号，等 v1.27.0 真机冒烟后统一发布。下一步是 P2（启动性能与样式/提示词瘦身）"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
     tests: tools/run-tests.mjs 统一入口
   constraints:
     - 保持零第三方运行依赖（测例与构建脚本可用 Node 内置能力）
-    - 渐进式重构，依赖 33 个离线测例 + 7 个验收脚本护航（P1-②/P1-③ 各新增 1 个回归测例）
+    - 渐进式重构，依赖 36 个离线测例 + 1 个真机测例 + 7 个验收脚本护航
+      （P1-②/P1-③ 各新增 1 个；P1-⑤ 新增 test-idb-migration / test-atelier-mirror）
     - 不推倒重写；分发物仍是单文件 index.js
 
 review_decision:
@@ -31,6 +32,7 @@ review_decision:
 hidden_risks:
   - id: storage_quota_and_silent_loss
     severity: 高
+    status: 已修复（P1-② 显式提示 + P1-⑤ Commit ①②③ 统一 IDB / 旧键迁移释放 / 废除 atelier 冗余镜像）
     facts:
       - 世界书缓存把导入书全文写 localStorage，自设 4.5MB 上限
       - 工程列表另设 4MB 上限，两者相加超过同源约 5MB 配额
@@ -71,11 +73,28 @@ supplements:
       - 预览容器固定最小高度 + resize: vertical，不靠 postMessage 自适应
   - id: idb_migration_quota_release
     target_phase: P1
-    status: 进行中（P1-⑤ Commit ① 已完成；老 3 个 IDB 不搬迁，只迁 localStorage 大键）
+    status: 全部完成（P1-⑤ Commit ①②③；老 3 个 IDB 不搬迁，只迁 localStorage 大键）
     action:
       - 已完成 Commit ①：新建统一库 openingPresetForge_db（kv 存 {key,json,savedAt} 保留原始 JSON 串、meta 存迁移信息），受管键 worldcache_v1 / projects_v1 / openinglib_v1；同步内存镜像 OPF_STORE.mem，lsGet/lsSet 调用方不改；迁移按 OPF_STORE.managedKeys 列表驱动，每次 init 重扫（不靠 idbmig_v1 布尔短路）；put 后 get 读回校验 json===raw 再 removeItem 释放配额；在途写合并（writing/dirty）；后台写失败接 lsSetFailed；IDB 打开超 3s/失败降级 mode='ls' 且不删旧键。见 src/12-storage.js、tools/test-idb-migration.mjs
-      - 待办 Commit ②：refine_v1 / destinydraft_v1 / chardraft_v1 / regexdraft_v1 等各页大草稿加入受管键列表（列表驱动迁移，老用户下次启动自动迁移）
-      - 待办 Commit ③：安全清理 atelierdraft_v1_store（先确认存量可丢弃/可导出）
+      - 已完成 Commit ②：受管键扩到 7 个——在 worldcache / projects / openinglib 之外纳入
+        refine_v1 / destinydraft_v1 / chardraft_v1 / regexdraft_v1（四个页面的大草稿）。
+        常量统一在 12-storage 定义、各页只做别名（避开 var 初始化顺序）；四个保存函数加
+        opfStoreReady() 闸门（恢复完成前不落盘，空状态不覆写旧草稿）；rxCacheSave 增加
+        rxDraftKeepLegacyCfg 保底——独立传输键建立前先把旧 cfg 带在草稿里，存草稿不会丢 API 配置。
+        刻意保留在 localStorage：transport_v1 / shixiancfg_v1 / atelierdraft_v1（小体积热路径）。
+        测例：tools/test-idb-migration.mjs 扩到 12 场景（四键迁移/清理、四页恢复时机、
+        1.26.2 直升与中间版本升级两条路径、受管草稿删除）；tools/test-transport-split.mjs
+        改走 IndexedDB 桩并按老用户升级的真实顺序验证。
+      - 已完成 Commit ③：安全废除 ⑧ 造物工坊的 localStorage 冗余镜像 atelierdraft_v1_store。
+        判据改为「镜像里的每一条都能在数据库里找到完全一致的对应记录」才允许删旧键：
+        库里缺的记录先补写（同 id 幂等），全部读回校验通过后才删；同 id 但内容不同 → 保留备份、
+        不覆盖数据库、显式提示；写一半失败 → 旧键原样保留，下次启动按同一套比对继续补。
+        不用「数据库非空即冗余」——旧版只在 IDB 不可用时写镜像，那些作品可能从没进过库；
+        且 atlLoad 会建「未归档」默认工作区，让库看起来永不为空。
+        降级（IDB 不可用）→ 不再静默塞回 1MB 到 localStorage，改内存态 + 明确提示导出备份，
+        旧备份键保持只读不被改写。boot 启动即结算（不阻塞建壳），⑧ 页首次打开共用同一任务。
+        测例：tools/test-atelier-mirror.mjs（8 组：并入不丢 / 空库迁回 / 写一半失败与下次启动补齐 /
+        默认工作区陷阱 / 同 id 冲突保留 / 空镜像与坏 JSON / 降级不写回 / 结构断言）。
   - id: prompt_style_dedup
     target_phase: P2
     facts:
@@ -133,13 +152,13 @@ roadmap:
 
   - phase: P1
     name: 高危止血
-    status: 进行中（P1-①~④ 已完成；P1-⑤ Commit ① 已完成，②③ 待做）
+    status: 已完成（P1-①~⑤ 全部落地；版本仍是 1.26.2，等真机冒烟后再发 v1.27.0）
     tasks:
       - 正则预览 sandbox iframe + CSP（最高优先，单点 XSS 面）—— 已完成 2026-11-28（commit 2f5d0af）；img-src 暂只放 data:，预览高度上限等后续动 CSS 时补 max-height:70vh
       - lsSet 失败显式提示 —— 已完成 P1-②（commit b409655，20s 节流合并提示）
       - TaskContext/runId 替换全局 stopReq —— 已完成 P1-③（commit 02bf57b）
       - 15-transport 拆分 + 传输配置独立键 —— 已完成 P1-④（本轮提交，不升版本号；测例 test-transport-split.mjs）
-      - 统一 IndexedDB + 迁移并释放旧键 —— P1-⑤：Commit ① 已完成 2026-11-28（本轮提交，未升版本号；不搬 atelier/stwtrash/shixian 三个老 IDB）；②各页大草稿、③清理 atelierdraft_v1_store 待做
+      - 统一 IndexedDB + 迁移并释放旧键 —— P1-⑤：Commit ①②③ 全部完成 2026-11-28（未升版本号；不搬 atelier/stwtrash/shixian 三个老 IDB）。① 统一库 + 大三元；② 四个页面大草稿纳入受管键；③ 安全废除 atelierdraft_v1_store 冗余镜像（逐条比对，镜像每条都在库里且一致才删；缺的补、冲突留）
       - 逐字确认 /api/worldinfo/delete 兜底（已带请求头，仅回归验证）
 
   - phase: P2

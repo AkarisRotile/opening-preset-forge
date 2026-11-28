@@ -12,6 +12,9 @@ function boot(){
 async function bootAsync(){
   injectStyle();
   try { await opfStoreInit(); } catch (e) { opfErr("opfStoreInit", e); }
+  // P1-⑤ Commit ③：启动即结算旧版 atelierdraft_v1_store——逐条比对，缺的补进数据库、
+  // 只有镜像每条都能在库里找到且一致才删旧键；冲突/失败都保留旧键。不阻塞建壳。
+  try { atlMirrorSettle(); } catch (e) { opfErr("atlMirrorSettle", e); }
   buildPanel();
   renderRunButtons();
   try { worldCacheRestore(); } catch (e) { opfErr("worldCacheRestore", e); }

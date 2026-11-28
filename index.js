@@ -12692,9 +12692,22 @@ async function rxParseByAi(txt) {
 //   draft state  ST.atl.buf                   —— 当前编辑区（需求/参考/产出），存 localStorage
 //   ui state     ST.atl.meta                  —— 当前打开的条目、勾选、折叠、上次返回
 // 隔离承诺：只发勾选的条目；未勾选的一条都不会进提示词。
+//
+// P1-⑤ Commit ③：安全废除 localStorage 冗余镜像 openingPresetForge_atelierdraft_v1_store。
+// 旧版在 IndexedDB 不可用时，会把整个工作区（spaces/items/meta）整块塞进这个 LS 键当兜底，
+// 能到 1MB 级，和白拿的大键抢同源配额。现在：
+//   · 正常路径（IDB 可用）不再写这个镜像；启动/首次打开 ⑧ 页时结算旧镜像——
+//     逐条比对镜像与数据库：缺的补写、同 id 但内容不同的保留备份不覆盖；
+//     只有「镜像里每一条都能在数据库里找到完全一致的对应记录」时才删旧键释放配额。
+//     数据库里「有数据」本身不算冗余凭证——旧版只在 IDB 不可用时写镜像，那些作品可能
+//     从没进过库；而且 atlLoad 会顺手建「未归档」默认工作区，让库看起来永不为空。
+//     迁移/校验/解析/冲突失败 → 旧键原样保留 + 显式提示，绝不静默清空老用户数据。
+//   · 降级路径（浏览器禁用 IDB）不再静默塞回 1MB 到 localStorage：工作区只在内存里可用，
+//     并显式提示用户「关掉页面就会丢，请点导出备份」；旧备份键保持只读，不被改写。
 // ============================================================================
 var ATL_DB_NAME = NS + '_atelier';
 var LS_ATL_KEY = NS + '_atelierdraft_v1';
+var LS_ATL_MIRROR_KEY = LS_ATL_KEY + '_store';  // 旧版兜底镜像（Commit ③ 起只读，见文件头）
 var ATL_CTX_MAX = 30000;          // 联动上下文上限（字符）；超了按整条丢弃并如实报告
 var ATL_HIST_MAX = 12;            // 编辑区撤回栈深度
 var ATL_SPACE_DEFAULT = '未归档';
@@ -13104,13 +13117,170 @@ function atlTx(store, mode, fn) {
     });
   });
 }
+// 旧兜底镜像只读加载：浏览器禁用 IDB 时，它是老用户唯一还能看到的作品来源。
 function atlMemLoad() {
-  var c = lsGet(LS_ATL_KEY + '_store');
+  var c = lsGet(LS_ATL_MIRROR_KEY);
   if (c && typeof c === 'object') {
-    ATL_STORES.forEach(function (s) { ATL_MEM[s] = (c[s] && typeof c[s] === 'object') ? c[s] : {}; });
+    ATL_STORES.forEach(function (s) { ATL_MEM[s] = (c[s] && typeof c === 'object') ? c[s] : {}; });
   }
 }
-function atlMemSave() { try { lsSet(LS_ATL_KEY + '_store', ATL_MEM); } catch (e) { opfErr('atlMemSave', e); } }
+// P1-⑤ Commit ③：降级路径不再静默写 localStorage 镜像（旧版这里会把 1MB 级工作区塞回 LS，
+// 和白拿的大键抢配额，还让用户以为「已经存好了」）。内存态照常可用，但必须显式告知会丢。
+var __atlMemWarned = false;
+function atlMemSave() {
+  if (__atlMemWarned) return;
+  __atlMemWarned = true;
+  opfLog('[atelier] IndexedDB 不可用，工作区只保存在内存中（不再改写 localStorage 镜像）');
+  toast('造物工坊：浏览器用不了 IndexedDB，这次的工作区只保存在本页内存里，关掉页面就会丢。改完请点「⧉ 导出全部」备份（旧版本地备份键不会被改写，里面的内容也还在）。', 'error');
+}
+
+// ---------------- 旧镜像结算（P1-⑤ Commit ③） ----------------
+// 结果：none（没有旧键）｜dropped-empty｜dropped-redundant｜rescued｜
+//       dropped-empty｜dropped-redundant｜rescued｜merged｜
+//       kept-no-idb｜kept-corrupt｜kept-conflict｜kept-failed（后四种都是「保留旧键」）
+// 铁律：只有「镜像里的每一条都能在数据库里找到完全一致的对应记录」时才允许删旧键。
+// 数据库里有数据本身不能证明镜像冗余——旧版只在 IDB 不可用时写镜像，那些作品可能从没进过库；
+// 而且 atlLoad 会顺手建「未归档」默认工作区，让数据库看起来「永不为空」。
+var __atlMirrorTask = null;
+var __atlMirrorSettled = '';
+function atlMirrorRaw() {
+  try { return (typeof localStorage !== 'undefined') ? localStorage.getItem(LS_ATL_MIRROR_KEY) : null; }
+  catch (e) { opfErr('atlMirrorRaw', e); return null; }
+}
+function atlMirrorDrop() {
+  try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LS_ATL_MIRROR_KEY); return true; }
+  catch (e) { opfErr('atlMirrorDrop', e); return false; }
+}
+function atlMirrorRecs(container, store) {
+  var o = container && container[store];
+  if (!o || typeof o !== 'object') return [];
+  return Object.keys(o).filter(function (k) { return o[k] && typeof o[k] === 'object'; }).map(function (k) { return o[k]; });
+}
+var ATL_MIRROR_SP_FIELDS = ['name', 'order', 'open', 'createdAt'];
+var ATL_MIRROR_IT_FIELDS = ['name', 'yaml', 'spaceId', 'kind', 'sel', 'createdAt', 'updatedAt'];
+function atlMirrorById(rows) {
+  var m = {};
+  (rows || []).forEach(function (r) { if (r && r.id) m[r.id] = r; });
+  return m;
+}
+function atlMirrorEqual(a, b, fields) {
+  if (!a || !b) return false;
+  return fields.every(function (f) { return a[f] === b[f]; });
+}
+// 逐条比对镜像与数据库：
+//   addSp/addIt —— 镜像里有、数据库里没有的记录（要补写；与数据库已有多少数据无关）
+//   conflict    —— 同 id 但内容不同（不覆盖数据库、也不删备份，交给用户自己处理）
+function atlMirrorDiff(mSp, mIt, idbSp, idbIt) {
+  var spById = atlMirrorById(idbSp), itById = atlMirrorById(idbIt);
+  var out = { addSp: [], addIt: [], conflict: 0 };
+  mSp.forEach(function (r) {
+    var b = spById[r.id];
+    if (!b) out.addSp.push(r);
+    else if (!atlMirrorEqual(r, b, ATL_MIRROR_SP_FIELDS)) out.conflict++;
+  });
+  mIt.forEach(function (r) {
+    var b = itById[r.id];
+    if (!b) out.addIt.push(r);
+    else if (!atlMirrorEqual(r, b, ATL_MIRROR_IT_FIELDS)) out.conflict++;
+  });
+  return out;
+}
+async function atlMirrorSettleRun() {
+  var raw = atlMirrorRaw();
+  if (!raw) { __atlMirrorSettled = 'none'; return 'none'; }
+  var mirror = null;
+  try { mirror = JSON.parse(raw); } catch (e) { mirror = null; }
+  if (!mirror || typeof mirror !== 'object') {
+    // 旧数据本身读不出来：保留，不猜、不删
+    __atlMirrorSettled = 'kept-corrupt';
+    opfLog('[atelier] 旧本地备份键无法解析，已原样保留');
+    toast('造物工坊：发现一份读不出来的旧本地备份（' + LS_ATL_MIRROR_KEY + '），已原样保留、不会删除。', 'warning');
+    return 'kept-corrupt';
+  }
+  var mSp = atlMirrorRecs(mirror, 'spaces');
+  var mIt = atlMirrorRecs(mirror, 'items');
+  if (!mSp.length && !mIt.length) {
+    atlMirrorDrop();
+    __atlMirrorSettled = 'dropped-empty';
+    opfLog('[atelier] 旧本地备份是空的，已移除释放空间');
+    return 'dropped-empty';
+  }
+  var idbSp = [], idbIt = [];
+  try { idbSp = await atlStoreAll('spaces'); idbIt = await atlStoreAll('items'); }
+  catch (e) { idbSp = []; idbIt = []; }
+  if (atlStoreMode !== 'idb') {
+    // 降级：没法迁，也不能删——留给 atlMemLoad 当只读来源，页面会提示导出
+    __atlMirrorSettled = 'kept-no-idb';
+    opfLog('[atelier] IndexedDB 不可用，旧本地备份保留（只读，不再改写）');
+    return 'kept-no-idb';
+  }
+  // 数据库里已有数据也**不能**直接当冗余删：旧版只在 IDB 不可用时写镜像，那些作品可能从没
+  // 进过库；而 atlLoad 会顺手建「未归档」默认工作区，让数据库看起来「永不为空」。
+  // 所以一律逐条比对（atlMirrorDiff），只补缺、不覆盖、冲突就留备份。
+  var diff = atlMirrorDiff(mSp, mIt, idbSp, idbIt);
+  if (diff.conflict) {
+    __atlMirrorSettled = 'kept-conflict';
+    opfLog('[atelier] 旧本地备份与数据库有 ' + diff.conflict + ' 条同 id 但内容不同，备份已保留');
+    toast('造物工坊：旧版本地备份里有和当前工作区对不上的条目（可能来自不同时期），备份已原样保留在浏览器本地（openingPresetForge_atelierdraft_v1_store）、不覆盖也不删除。要核对的话先「⧉ 导出全部」导出当前工作区再对照。', 'warning');
+    return 'kept-conflict';
+  }
+  var hadData = idbIt.length > 0 || idbSp.some(function (s) { return s && s.name && s.name !== ATL_SPACE_DEFAULT; });
+  if (!diff.addSp.length && !diff.addIt.length) {
+    // 镜像里的每一条数据库都有且一致 → 真·冗余，删掉释放配额
+    if (!atlMirrorDrop()) {
+      __atlMirrorSettled = 'kept-failed';
+      toast('造物工坊：旧版备份确认是冗余副本，但清理旧键失败（不影响数据，下次启动会再试）。', 'warning');
+      return 'kept-failed';
+    }
+    __atlMirrorSettled = 'dropped-redundant';
+    opfLog('[atelier] 旧本地备份已冗余（每条都在数据库里且一致），已移除释放约 ' + Math.round(raw.length / 1024) + 'KB');
+    return 'dropped-redundant';
+  }
+  // 有缺的：先把缺的补进数据库（同 id 写入是幂等的），全部读回校验一致后才删旧键。
+  // 中途失败就保留旧键——下次启动会用同一套比对继续补，绝不会因为「数据库里已经写进去一半」
+  // 就把剩下没迁的那些判成冗余删掉。
+  try {
+    var i;
+    for (i = 0; i < diff.addSp.length; i++) await atlStorePut('spaces', diff.addSp[i]);
+    for (i = 0; i < diff.addIt.length; i++) await atlStorePut('items', diff.addIt[i]);
+    if (atlStoreMode !== 'idb') throw new Error('写入过程中退化为内存态，无法确认落库');
+    var backSp = atlMirrorById(await atlStoreAll('spaces'));
+    var backIt = atlMirrorById(await atlStoreAll('items'));
+    // 读回也必须真的读自数据库：atlStoreAll 读失败会退化 mem 并拿镜像自己兜底，
+    // 那样「校验通过」只是自证——这里再复检一次 mode，退化就保留旧键。
+    if (atlStoreMode !== 'idb') throw new Error('读回时退化为内存态，无法确认落库');
+    var missing = 0;
+    mSp.forEach(function (r) { if (!atlMirrorEqual(r, backSp[r.id], ATL_MIRROR_SP_FIELDS)) missing++; });
+    mIt.forEach(function (r) { if (!atlMirrorEqual(r, backIt[r.id], ATL_MIRROR_IT_FIELDS)) missing++; });
+    if (missing) throw new Error('读回校验：还有 ' + missing + ' 条没写稳');
+    if (!atlMirrorDrop()) {
+      __atlMirrorSettled = 'kept-failed';
+      opfLog('[atelier] 旧本地备份内容已全部迁入，但旧键删除失败（下次会重试）');
+      toast('造物工坊：旧版备份内容已全部并入工作区，但清理旧备份键失败（不影响数据，下次启动会再试）。', 'warning');
+      return 'kept-failed';
+    }
+    __atlMirrorSettled = hadData ? 'merged' : 'rescued';
+    opfLog('[atelier] 旧本地备份已并入数据库：补 ' + diff.addSp.length + ' 个工作区 / ' + diff.addIt.length + ' 个条目，旧键已删除');
+    toast('造物工坊：已把旧版存在本地备份里的 ' + diff.addIt.length + ' 个条目'
+      + (hadData ? '并入' : '迁回') + '工作区（已读回校验确认写入成功）。', 'success');
+    return __atlMirrorSettled;
+  } catch (e) {
+    opfErr('[atelier] 旧本地备份迁移失败，保留旧键', e);
+    __atlMirrorSettled = 'kept-failed';
+    toast('造物工坊：发现旧版本地备份，但这次没能全部写进数据库，旧备份已原样保留（不会丢）。可以稍后重开页面再试，或先点「⧉ 导出全部」备份现有内容。', 'error');
+    return 'kept-failed';
+  }
+}
+// 结算只做一次；boot 与首次打开 ⑧ 页共用同一个 promise（谁先到谁跑）
+async function atlMirrorSettle() {
+  if (__atlMirrorTask) return __atlMirrorTask;
+  __atlMirrorTask = atlMirrorSettleRun().catch(function (e) {
+    opfErr('atlMirrorSettle', e);
+    __atlMirrorSettled = 'kept-failed';
+    return 'kept-failed';
+  });
+  return __atlMirrorTask;
+}
 // 首次调用时探测一次：IndexedDB 用不了就整体退化为内存（仍会尽力写 localStorage）
 async function atlStoreAll(store) {
   if (atlStoreMode !== 'mem') {
@@ -13173,6 +13343,9 @@ async function atlLoad() {
   if (A.loading) return A;
   A.loading = true;
   try {
+    // P1-⑤ Commit ③：先结算旧版 localStorage 镜像（抢救 / 清冗余），再读工作区本体。
+    // 失败只会保留旧键，不阻塞页面加载。
+    try { await atlMirrorSettle(); } catch (e) { opfErr('atlLoad mirrorSettle', e); }
     var sp = await atlStoreAll('spaces');
     var it = await atlStoreAll('items');
     var mt = await atlStoreAll('meta');
@@ -14501,7 +14674,7 @@ function bindAtelierPage() {
   atlRenderHint();
   atlLoad().then(function () {
     atlRender();
-    atlStat('就绪' + (atlStoreMode === 'mem' ? '（IndexedDB 不可用，本次保存在本地缓存里）' : ''));
+    atlStat('就绪' + (atlStoreMode === 'mem' ? '（IndexedDB 不可用：工作区只在内存里，关页面会丢，改完请点「⧉ 导出全部」备份）' : ''));
     atlStat(atlSxBootNote());
   }).catch(function (e) {
     atlStat('工作区读取失败：' + atlDiag(e));
@@ -16039,6 +16212,9 @@ function boot(){
 async function bootAsync(){
   injectStyle();
   try { await opfStoreInit(); } catch (e) { opfErr("opfStoreInit", e); }
+  // P1-⑤ Commit ③：启动即结算旧版 atelierdraft_v1_store——逐条比对，缺的补进数据库、
+  // 只有镜像每条都能在库里找到且一致才删旧键；冲突/失败都保留旧键。不阻塞建壳。
+  try { atlMirrorSettle(); } catch (e) { opfErr("atlMirrorSettle", e); }
   buildPanel();
   renderRunButtons();
   try { worldCacheRestore(); } catch (e) { opfErr("worldCacheRestore", e); }
