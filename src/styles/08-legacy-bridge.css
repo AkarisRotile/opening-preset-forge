@@ -39,6 +39,12 @@
     line-height: 1.6;
   }
 
+  /* 关键：页面是 flex column 滚动容器时，直接子项默认 flex-shrink:1 会被压缩，
+     内容“刚好塞满”就没有溢出，滚动条永远不出现（右侧显示不全的根因）。 */
+  #opf-shell .opf-page.active > * {
+    flex: 0 0 auto;
+  }
+
   .opf-page-ph {
     padding: 40px 16px;
     text-align: center;
