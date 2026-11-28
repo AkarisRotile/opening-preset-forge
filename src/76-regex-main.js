@@ -276,7 +276,15 @@ function rxRenderItems() {
     var tt = document.createElement('textarea'); tt.className = 'opf-char-input'; tt.style.minHeight = '48px'; tt.value = item.testText;
     tt.addEventListener('input', function () { item.testText = this.value; rxPreviewInto(item); rxCacheSave(); });
     body.appendChild(tt);
+    // 预览：sandbox="" iframe（不带 allow-same-origin），srcdoc 自带 CSP；模型产出的任意 HTML 都进不了插件主文档
     var pv = document.createElement('div'); pv.className = 'opf-rx-preview'; pv.id = 'opf-rx-pv-' + idx;
+    var pvf = document.createElement('iframe');
+    pvf.className = 'opf-rx-frame';
+    pvf.setAttribute('sandbox', '');
+    pvf.setAttribute('loading', 'lazy');
+    pvf.setAttribute('referrerpolicy', 'no-referrer');
+    pvf.setAttribute('title', '替换效果预览');
+    pv.appendChild(pvf);
     body.appendChild(pv);
     var stat = document.createElement('div'); stat.className = 'opf-dim'; stat.id = 'opf-rx-st-' + idx;
     body.appendChild(stat);
@@ -305,16 +313,34 @@ function rxSetButtons() {
     var b2 = getEl(id); if (b2) b2.disabled = !!ST.running;
   });
 }
+// P1-① 预览沙箱文档：替换体是模型产出的任意 HTML，只在 sandbox="" iframe 的 srcdoc 里渲染。
+// CSP 掐死脚本/表单/外链；以后确需外链图片，把 img-src 放宽成 "data: https:" 即可。
+function rxPreviewDoc(body, asText) {
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  var inner = asText ? '<pre class="opf-rx-pv-text">' + esc(body) + '</pre>' : String(body == null ? '' : body);
+  return '<!doctype html><html><head><meta charset="utf-8">'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">'
+    + '<style>'
+    + 'html,body{margin:0;padding:0;background:transparent;color:#fdeef0;font:12px/1.6 \'Noto Sans SC\',\'Microsoft YaHei\',sans-serif}'
+    + 'body{padding:6px;word-break:break-word}'
+    + '.opf-rx-pv-text{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;color:#ffd9dd}'
+    + '.opf-rx-pv-empty{margin:0;color:rgba(255,201,207,.5)}'
+    + '</style></head><body>' + inner + '</body></html>';
+}
 function rxPreviewInto(item) {
   rxInit();
   var idx = ST.rx.items.indexOf(item);
   var pv = getEl('opf-rx-pv-' + idx), st = getEl('opf-rx-st-' + idx);
   if (!pv || !st) return;
+  var frame = pv.querySelector ? pv.querySelector('iframe') : null;
+  var paint = function (html, asText) { if (frame) frame.srcdoc = rxPreviewDoc(html, asText); };
   var m = String(item.findSource).match(/^\/([\s\S]*)\/([a-z]*)$/);
-  if (!m) { st.textContent = '匹配式格式应为 /pattern/flags'; pv.textContent = ''; return; }
+  if (!m) { st.textContent = '匹配式格式应为 /pattern/flags'; paint('', true); return; }
   var re;
   try { re = new RegExp(m[1], m[2].indexOf('g') >= 0 ? m[2] : m[2] + 'g'); }
-  catch (e) { st.textContent = '正则编译失败：' + (e && e.message ? e.message : e); pv.textContent = ''; return; }
+  catch (e) { st.textContent = '正则编译失败：' + (e && e.message ? e.message : e); paint('', true); return; }
   var txt = item.testText || '';
   var hits = 0;
   var out = txt.replace(re, function () {
@@ -324,11 +350,11 @@ function rxPreviewInto(item) {
     return item.replaceHtml.replace(/\$(\d+)/g, function (all, n) { return caps[Number(n) - 1] != null ? caps[Number(n) - 1] : ''; });
   });
   if (hits > 0 && item.replaceHtml) {
-    // 预览渲染：移除 script 与事件属性后再插入
+    // 沙箱 + CSP 已挡住脚本，这里仍先剥掉 script 与内联事件属性（双保险）
     var safe = out.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
-    pv.innerHTML = safe;
+    paint(safe, false);
   } else {
-    pv.textContent = out;
+    paint(out, true);
   }
   st.textContent = '匹配 ' + hits + ' 处' + (item.replaceHtml ? ' ｜ 替换体 ' + item.replaceHtml.length + ' 字符（' + rxTier(item.tier).label + '档）' : ' ｜ 尚未生成替换体');
 }
