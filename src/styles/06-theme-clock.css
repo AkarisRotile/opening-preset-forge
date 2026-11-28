@@ -216,3 +216,41 @@
     color: #080809;
   }
 }
+
+/* =====================================================================
+   v2.0-A 过渡：旧业务页纸面化（P4G）
+   ===================================================================== */
+@layer opf-theme {
+  #opf-shell.opf-theme-clock .opf-page .opf-card,
+  #opf-shell.opf-theme-clock .opf-page .opf-step {
+    border: 2.5px solid #f5cc00;
+    background: #191813;
+    box-shadow: 6px 6px 0 #080809;
+  }
+
+  #opf-shell.opf-theme-clock .opf-page .opf-card::before,
+  #opf-shell.opf-theme-clock .opf-page .opf-step::before {
+    border: 0;
+    background-image: repeating-conic-gradient(#f5cc00 0% 25%, #080809 0% 50%);
+    background-size: 14px 14px;
+    opacity: 0.85;
+  }
+
+  #opf-shell.opf-theme-clock .opf-page .opf-card-hd,
+  #opf-shell.opf-theme-clock .opf-page .opf-step-head {
+    border-bottom: 3px solid #080809;
+    background: #f5cc00;
+    color: #080809;
+    box-shadow: inset 5px 0 0 #ff2a85;
+  }
+
+  #opf-shell.opf-theme-clock .opf-page .opf-card-t,
+  #opf-shell.opf-theme-clock .opf-page .opf-step-title { color: #080809; }
+  #opf-shell.opf-theme-clock .opf-page .opf-card-sub,
+  #opf-shell.opf-theme-clock .opf-page .opf-step-sub { color: #080809; opacity: 0.72; }
+
+  #opf-shell.opf-theme-clock .opf-page .opf-card-no {
+    background: #080809;
+    color: #f5cc00;
+  }
+}

@@ -394,58 +394,102 @@
     max-height: 300px;
   }
 
+  /* 过渡纸面化：旧页的 .opf-card / .opf-step 抬成与 2.0 纸面同族的硬边纸面。
+     DOM 仍是 v1.x 的，2.0-B 翻页后会整块删除；这里只求「不像素人 div」。 */
   #opf-shell .opf-page .opf-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 14px 16px;
-    border: 1px solid var(--opf-border);
-    border-left: 3px solid var(--opf-accent);
+    border: 2px solid var(--opf-border);
     border-radius: 0;
     background: var(--opf-sheet);
-    box-shadow: none;
+    box-shadow: 5px 5px 0 var(--opf-ink);
   }
 
-  #opf-shell .opf-page .opf-card-hd {
+  #opf-shell .opf-page .opf-card::before {
+    content: '';
+    position: absolute;
+    inset: 7px -7px -7px 7px;
+    z-index: -1;
+    background: var(--opf-sheet-alt);
+    border: 1px solid var(--opf-border);
+    pointer-events: none;
+  }
+
+  #opf-shell .opf-page .opf-card-hd,
+  #opf-shell .opf-page .opf-step-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--opf-border);
+    align-items: center;
+    gap: 8px;
+    margin: -14px -16px 8px;
+    padding: 8px 16px;
+    border-bottom: 2px solid var(--opf-stark);
+    background: var(--opf-accent);
+    color: var(--opf-accent-ink);
+  }
+
+  #opf-shell .opf-page .opf-card-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    background: var(--opf-accent-ink);
+    color: var(--opf-accent);
+    font-family: var(--opf-font-mono);
+    font-size: 11px;
+    font-weight: 900;
   }
 
   #opf-shell .opf-page .opf-card-t {
     font-size: 15px;
     font-weight: 900;
     letter-spacing: 0.03em;
-    color: var(--opf-stark);
+    color: var(--opf-accent-ink);
   }
 
   #opf-shell .opf-page .opf-card-sub {
+    margin-left: auto;
     font-family: var(--opf-font-mono);
     font-size: 10.5px;
-    color: var(--opf-text-dim);
+    color: var(--opf-accent-ink);
+    opacity: 0.72;
   }
 
   #opf-shell .opf-page .opf-step {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--opf-border);
+    background: var(--opf-sheet);
+    box-shadow: 4px 4px 0 var(--opf-ink);
+  }
+
+  #opf-shell .opf-page .opf-step::before {
+    content: '';
+    position: absolute;
+    inset: 6px -6px -6px 6px;
+    z-index: -1;
+    background: var(--opf-sheet-alt);
+    border: 1px solid var(--opf-border);
+    pointer-events: none;
   }
 
   #opf-shell .opf-page .opf-step-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    margin: -10px -12px 6px;
+    padding: 7px 12px;
   }
 
   #opf-shell .opf-page .opf-step-title {
     font-size: var(--opf-fs-body);
     font-weight: 900;
-    color: var(--opf-text);
+    color: var(--opf-accent-ink);
   }
 
   #opf-shell .opf-page .opf-step-body {
@@ -453,12 +497,74 @@
     flex-direction: column;
     gap: 8px;
     min-width: 0;
+    padding: 2px 2px 4px;
   }
 
   #opf-shell .opf-page .opf-step-sub {
     font-size: 11.5px;
     line-height: 1.6;
-    color: var(--opf-text-dim);
+    color: var(--opf-accent-ink);
+    opacity: 0.72;
+  }
+
+  #opf-shell .opf-page .opf-step-head .opf-step-act,
+  #opf-shell .opf-page .opf-card-hd .opf-step-act {
+    border: 1px solid var(--opf-accent-ink);
+    background: transparent;
+    color: var(--opf-accent-ink);
+    box-shadow: none;
+  }
+
+  #opf-shell .opf-page .opf-step-head .opf-step-act:hover,
+  #opf-shell .opf-page .opf-card-hd .opf-step-act:hover {
+    background: var(--opf-accent-ink);
+    color: var(--opf-accent);
+  }
+
+  #opf-shell .opf-page .opf-card-hd .opf-opt,
+  #opf-shell .opf-page .opf-step-head .opf-opt {
+    color: var(--opf-accent-ink);
+  }
+
+  /* 旧页标题（.opf-hero 与 2.0 的 hero 同名，这里只补旧 .opf-hero-t） */
+  #opf-shell .opf-page .opf-hero-t {
+    font-family: var(--opf-font-display);
+    font-size: 30px;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--opf-stark);
+  }
+
+  #opf-shell .opf-page .opf-hero-t .s {
+    display: block;
+    margin-top: 7px;
+    font-family: var(--opf-font-mono);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--opf-accent);
+  }
+
+  /* 旧页 JSON / 输出框：编辑器纸面 + 左侧强调条 */
+  #opf-shell .opf-page #opf-json-out {
+    padding: 12px 14px;
+    border: 1.5px solid var(--opf-border);
+    border-left: 4px solid var(--opf-accent);
+    background: var(--opf-editor);
+    color: var(--opf-text);
+    font-family: var(--opf-font-mono);
+    font-size: var(--opf-fs-code);
+    line-height: 1.65;
+  }
+
+  #opf-shell #opf-page-preset #opf-actions {
+    padding: 10px 14px;
+    border-top: 2px solid var(--opf-accent);
+    background: var(--opf-ink);
+    box-shadow: 0 -4px 0 var(--opf-ink);
   }
 
   #opf-shell .opf-page .opf-sec {
@@ -506,6 +612,40 @@
     padding: 4px 0;
     font-size: 12px;
     line-height: 1.6;
+    color: var(--opf-text-dim);
+  }
+
+  /* 故事基调 / 题材旧控件：把玫瑰金选中态换成主题 accent */
+  #opf-shell .opf-page .opf-tone-btn {
+    border: 1.5px solid var(--opf-border);
+    border-radius: 0;
+    background: var(--opf-sheet-alt);
+    color: var(--opf-text);
+  }
+
+  #opf-shell .opf-page .opf-tone-btn:hover {
+    border-color: var(--opf-accent);
+    background: var(--opf-editor);
+  }
+
+  #opf-shell .opf-page .opf-tone-btn.active {
+    border-color: var(--opf-stark);
+    background: var(--opf-accent);
+    color: var(--opf-accent-ink);
+    box-shadow: 3px 3px 0 var(--opf-ink);
+  }
+
+  #opf-shell .opf-page .opf-story-item.on {
+    border-color: var(--opf-accent);
+    background: var(--opf-editor);
+  }
+
+  #opf-shell .opf-page .opf-story-item input {
+    accent-color: var(--opf-accent);
+  }
+
+  #opf-shell .opf-page .opf-story-item .bf,
+  #opf-shell .opf-page .opf-story-now {
     color: var(--opf-text-dim);
   }
 

@@ -292,3 +292,43 @@
     color: var(--opf-stark-ink);
   }
 }
+
+/* =====================================================================
+   v2.0-A 过渡：旧业务页纸面化（P3R）
+   旧页 HTML 还没翻新，先把 .opf-card/.opf-step 抬成同族纸面；
+   2.0-B 翻页 / 2.0-C 删 legacy 层时整块删除。
+   ===================================================================== */
+@layer opf-theme {
+  #opf-shell.opf-theme-frost .opf-page .opf-card,
+  #opf-shell.opf-theme-frost .opf-page .opf-step {
+    border-color: rgba(0, 229, 255, 0.65);
+    background: rgba(5, 19, 48, 0.9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 28px rgba(0, 8, 28, 0.55);
+    backdrop-filter: blur(8px);
+  }
+
+  #opf-shell.opf-theme-frost .opf-page .opf-card::before,
+  #opf-shell.opf-theme-frost .opf-page .opf-step::before {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), transparent 60%);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+  }
+
+  #opf-shell.opf-theme-frost .opf-page .opf-card-hd,
+  #opf-shell.opf-theme-frost .opf-page .opf-step-head {
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    background: linear-gradient(95deg, #00e5ff, #b3f8ff);
+    color: #02142b;
+    font-style: italic;
+    filter: drop-shadow(3px 3px 0 #020817);
+  }
+
+  #opf-shell.opf-theme-frost .opf-page .opf-card-t,
+  #opf-shell.opf-theme-frost .opf-page .opf-step-title { color: #02142b; }
+  #opf-shell.opf-theme-frost .opf-page .opf-card-sub,
+  #opf-shell.opf-theme-frost .opf-page .opf-step-sub { color: #02142b; opacity: 0.72; }
+
+  #opf-shell.opf-theme-frost .opf-page .opf-card-no {
+    background: #02142b;
+    color: #00e5ff;
+  }
+}
