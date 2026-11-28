@@ -122,12 +122,12 @@ SillyTavern/data/<你的用户名>/extensions/opening-preset-forge/
 ```
 index.js          # 构建产物，酒馆只加载这一个文件
 manifest.json     # 扩展清单
-src/              # 源码，23 个分块按文件名顺序拼成 index.js
+src/              # 源码，26 个分块按文件名顺序拼成 index.js
 docs/             # 截图与使用手册
-模块地图.md        # 改哪一页读哪一块
+模块地图.md        # 改哪一页读哪一块（构建自动生成）
 ```
 
-改完源码跑 `node tools/build.mjs` 重新拼包（`tools/` 只在开发工作区，不随仓库分发）。
+改完源码跑 `node tools/build.mjs` 重新拼包并同步分发副本；提交前跑 `node tools/build.mjs --check` 与 `node tools/run-tests.mjs`（`tools/` 只在开发工作区，不随仓库分发）。
 
 ## 版本
 

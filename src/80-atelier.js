@@ -819,9 +819,9 @@ function atlCtxBlock() {
 // ============================================================================
 var ATL_NOTE_OPEN = '<<<SX';
 var ATL_NOTE_CLOSE = 'SX>>>';
-// ⑧ 页的始弦人设：唯一真源是 10-base.js 的 SX_VOICE_ATELIER（原版预设人设原文，一字不改）。
+// ⑧ 页的始弦人设：唯一真源是 10-base.js 的 SX_PERSONA_ORIGINAL（原版预设人设原文，一字不改）。
 // 人设只出现在**最终提示词的最头部**（sxHead 的第 0 段）。
-var ATL_SX_VOICE = SX_VOICE_ATELIER;
+var ATL_SX_VOICE = SX_PERSONA_ORIGINAL;
 // 插件自己的提示文案。⚠ 这些**不是始弦的台词**：它们是脚本根据状态挑出来的固定句子，
 // 出现在状态行 / 交火提示条 / 空态占位里，一律不挂人物标签。
 // 她的那一格（#opf-atl-sx）只放 AI 按人设写出来的那一段（<<<SX…SX>>>），没有就留空。

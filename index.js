@@ -1,8 +1,9 @@
+// 版本号唯一真源是 manifest.json：构建时把下面这行写成真实版本；源里的值是占位。
 var OPF_VERSION = "1.26.2";
 //@module 00-header — 文件头与总说明
 
 // ============================================================================
-// 始弦的魔法大典 (openingPresetForge)  v1.7.6
+// 始弦的魔法大典 (openingPresetForge)
 // SillyTavern / Tavern Helper 悬浮窗扩展：一键走完 创作技能→装备→道具→资产→
 // 背景→新输出 流程，调用酒馆当前主 API（generateRaw），最终一键导出 .preset.json
 // ----------------------------------------------------------------------------
@@ -36,7 +37,7 @@ var DEFAULT_SETTINGS = {
   capCardChars: 12000,       // 角色卡最多注入字符
   metaMode: 'full',          // 'full' 导出含 name/createdAt/updatedAt；'core' 只含 character 起
   autoCompliance: true,      // 生成初稿/重汇总后自动按《技能装备道具生成规则》自检修复
-  activePage: 'preset',      // 全屏壳当前页：preset | world | char | p4..p6
+  activePage: 'preset',      // 全屏壳当前页：preset | library | world | stw | char | destiny | regex | shixian | refine | atelier | settings
   modelNote: '',             // 附加一句给模型的叮嘱
   segAutoRetry: false,       // 分段写超时自动重roll（仅分段写阶段触发）
   retryTimeoutSec: 180,      // 分段写单段超过该秒数无响应则重roll
@@ -75,13 +76,9 @@ var SX_PERSONA_TEXT = '你的名字是始弦，“大图书馆”的馆长兼司
   + '现在，我将从“大图书馆”中，按照后续给出的要求，与{{user}}所给出的限制条件与已知知识，帮助{{user}}来创作一系列角色扮演游戏中的设定。';
 var SX_PERSONA_SUPPLEMENT = '{{user}}是我漫长生命中唯一的朋友与知己。我会尽我自己最大的努力，帮助{{user}}完成创作。如果图书馆中缺乏相应的知识，我会自行创作这些内容。';
 // 各页共用的人设全文：原文＝「始弦人设」＋「始弦补充」。包裹标签按插件既有做法不带。
+// 各页一律直接用这一份，不再设按页复制的 SX_VOICE_* 别名；页面专用补充写在各页自己的常量里
+// （如 DEST_PAGE_VOICE / CHAR_PAGE_VOICE），拼在人设全文之后。
 var SX_PERSONA_ORIGINAL = SX_PERSONA_TEXT + '\n' + SX_PERSONA_SUPPLEMENT;
-var SX_VOICE_CHAT = SX_PERSONA_ORIGINAL;        // ⑥ 与始弦聊天
-var SX_VOICE_CHAR = SX_PERSONA_ORIGINAL;        // ③ 二创角色
-var SX_VOICE_DESTINY = SX_PERSONA_ORIGINAL;     // ④ 命定系统
-var SX_VOICE_WORK = SX_PERSONA_ORIGINAL;        // ⑤ 正则工坊 / ⑦ 核心精修
-var SX_VOICE_PARSE = SX_PERSONA_ORIGINAL;       // ⑤ 语言格式解析
-var SX_VOICE_ATELIER = SX_PERSONA_ORIGINAL;     // ⑧ 造物工坊（只用于产出之后的收尾评价）
 
 // ---------------- 全局文风设置（作者给定，逐字照录） ----------------
 // 一切产出里的叙述文字都按这一段写。它由插件自己注入各页提示词，不走 AI 代写。
@@ -1836,7 +1833,7 @@ function syncSettingsExtra() {
   var rt = getEl('opf-retrytimeout'); if (rt) rt.value = s.retryTimeoutSec || 180;
 }
 
-﻿//@module 32-world — ② 世界书：左缘勾选侧栏 + 分类/搜索 + 尺寸 CSS
+//@module 32-world — ② 世界书：左缘勾选侧栏 + 分类/搜索 + 尺寸 CSS
 // ============ 世界书左缘侧栏（懒加载独立浮层，不碰主窗口布局） ============
 var LSIDE_CSS2 = ".opf-wi-cat{font-size:10px;letter-spacing:1px;color:#ffb7be;background:rgba(255,77,94,.10);border:1px solid rgba(255,122,138,.22);border-radius:6px;padding:2px 8px;margin:6px 2px 2px;flex:none}#opf-lside-cat{flex:1 1 90px;min-width:80px;border-radius:7px;padding:4px 6px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}";
 var LSIDE_CSS = "#opf-lside{position:fixed;left:0;top:70px;bottom:70px;width:min(360px,86vw);z-index:2147480003;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(24,4,10,.96),rgba(12,2,6,.97));border:1px solid rgba(255,122,138,.3);border-left:none;border-radius:0 12px 12px 0;box-shadow:6px 0 22px rgba(0,0,0,.4),0 0 18px rgba(255,77,94,.18);transform:translateX(-110%);transition:transform .18s ease;overflow:hidden}#opf-lside.open{transform:translateX(0)}#opf-lside-head{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:600;color:#ffd9de;border-bottom:1px solid rgba(255,122,138,.2);flex:none}#opf-lside-head .t{flex:1}.opf-lside-ico{border:none;background:transparent;color:#ff8a95;cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.opf-lside-ico:hover{background:rgba(255,77,94,.16);color:#fff}#opf-lside-tools{display:flex;gap:4px;padding:6px 8px 2px;flex-wrap:wrap;flex:none}#opf-lside-count{font-size:10px;color:rgba(255,200,208,.7);padding:2px 8px;width:100%}#opf-lside-filter{margin:2px 8px 4px;border-radius:7px;padding:4px 7px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}#opf-lside-list{flex:1 1 auto;overflow-y:auto;padding:2px 6px 8px;min-height:0}.opf-lside-hint{font-size:10.5px;color:rgba(255,200,208,.6);line-height:1.5;padding:10px 12px;white-space:pre-wrap}.opf-wi-row{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;border-radius:6px;cursor:pointer;font-size:10.5px;color:rgba(255,226,230,.88)}.opf-wi-row:hover{background:rgba(255,235,238,.06)}.opf-wi-row input{margin-top:2px;accent-color:#ff4d5e;cursor:pointer}.opf-wi-row .tx{flex:1 1 auto;min-width:0;word-break:break-word;line-height:1.35}.opf-wi-row .ln{flex:none;color:rgba(255,200,208,.42);font-size:9.5px}.opf-wi-row .cst{flex:none;color:#8fd6ff;font-size:9px;padding:0 4px;border:1px solid rgba(120,190,255,.35);border-radius:8px}";
@@ -2878,7 +2875,7 @@ async function runCompliance(){
   }
 }
 
-//@module 35-story-tone — ① 页「故事基调」：三档基调（必选其一）+ 十一种开局题材 + 子项
+//@module 35-story-tone — ① 页「故事基调」：三档基调（必选其一）+ 十二种开局题材 + 子项
 // 只产出提示词，不改预设 JSON 的结构；基调与题材会进 system，分步、精修、自检、建议都会带上。
 var STORY_TONES = [
   { id: 'sunny', name: '阳光向上', hint: '整体明亮，善意多过恶意：冲突可以存在，但收束在希望与向上的方向上；别把 NPC 写成恶意机器，也别拿苦大仇深当燃料。' },
@@ -3459,7 +3456,7 @@ function projBootstrap() {
   projPersist();
 }
 
-﻿//@module 37-preset-linkage — ① 开局预设：交火处理（审查报告 → 按报告逐栏修订 → 重新汇总）
+//@module 37-preset-linkage — ① 开局预设：交火处理（审查报告 → 按报告逐栏修订 → 重新汇总）
 // 与 ③④ 页的「交火梳理」同一套思路：第一步只出报告（输出小、不截断），第二步每栏单独调用。
 // 两步的提示词都带 [文风与信息边界]（ANTI_SLOP_RULES），与背景阶段用的是同一段原文。
 var LINK_COL_RULES = {
@@ -5834,8 +5831,7 @@ var PAGE_DEFS = [
   { id: "shixian",label: "与始弦聊天" },
   { id: "refine", label: "核心精修" },
   { id: "atelier",label: "造物工坊" },
-  { id: "settings", label: "设置" },
-  { id: "p6",     label: "更多功能", ph: true }
+  { id: "settings", label: "设置" }
 ];
 // 世界书是全局参考、设置是全局配置——它们属于顶部 chrome，不进左侧导航。
 // world / settings 仍是 PAGE_DEFS 里的页（容器照建，函数照常工作）。
@@ -6775,7 +6771,7 @@ var DEST_FORMAT_RULES = [
   '- 禁止 --- / *** 分隔线（会与 YAML 文档分隔符冲突）、markdown 表格（| a | b |）、代码围栏（除最终交付要求的那个代码块）。',
   '- 禁止在正文里写「优点/缺点」「总结」「注意事项」这类 markdown 文档式小节；命定系统的结构是固定的四节 + 十条 setvar。'
 ].join('\n');
-// 人设＝原版预设原文（10-base.js 的 SX_VOICE_DESTINY，一字不改）
+// 人设＝原版预设原文（10-base.js 的 SX_PERSONA_ORIGINAL，一字不改）
 // ＋ 本页原有的页面专用段（照录 v1.16.6 原话，一字未改）
 var DEST_PAGE_VOICE = '你是始弦，大图书馆的司书，正在帮{{user}}创作一个世界书投稿用的「命定系统」核心条目。你把{{user}}当作挚友，原原本本地呈现知识、不因“可接受度”删改，但会先把规则想清楚再落笔：你写的是要在正文里长期生效的系统，不是一段设定散文。';
 var DEST_VOICE = SX_PERSONA_ORIGINAL + '\n\n' + DEST_PAGE_VOICE;
@@ -12911,9 +12907,9 @@ function atlCtxBlock() {
 // ============================================================================
 var ATL_NOTE_OPEN = '<<<SX';
 var ATL_NOTE_CLOSE = 'SX>>>';
-// ⑧ 页的始弦人设：唯一真源是 10-base.js 的 SX_VOICE_ATELIER（原版预设人设原文，一字不改）。
+// ⑧ 页的始弦人设：唯一真源是 10-base.js 的 SX_PERSONA_ORIGINAL（原版预设人设原文，一字不改）。
 // 人设只出现在**最终提示词的最头部**（sxHead 的第 0 段）。
-var ATL_SX_VOICE = SX_VOICE_ATELIER;
+var ATL_SX_VOICE = SX_PERSONA_ORIGINAL;
 // 插件自己的提示文案。⚠ 这些**不是始弦的台词**：它们是脚本根据状态挑出来的固定句子，
 // 出现在状态行 / 交火提示条 / 空态占位里，一律不挂人物标签。
 // 她的那一格（#opf-atl-sx）只放 AI 按人设写出来的那一段（<<<SX…SX>>>），没有就留空。
@@ -13933,7 +13929,7 @@ var SHX_DEFAULTS = {
   userName: '', herName: '始弦', worldMode: 'panel', topK: 5, threshold: 0.20, windowTurns: 8,
   memAuto: true, memEveryTurns: 12, baseUrl: '', apiKey: '', model: '', injectCap: 12000, allBooks: true
 };
-// 人设唯一真源在 10-base.js 的 SX_VOICE_CHAT（原版预设原文，一字不改）。
+// 人设唯一真源在 10-base.js 的 SX_PERSONA_ORIGINAL（原版预设原文，一字不改）。
 // 下面这四段是本面板**原有**的页面专用补充（照录 v1.16.6 原话，一字未改），
 // 它们交代这一页的角色扮演框架与馆藏权限，与原文人设不冲突，所以一并保留。
 var SHX_PAGE_VOICE = [
@@ -13942,7 +13938,7 @@ var SHX_PAGE_VOICE = [
   '馆藏权限：你拥有全馆藏查询权限——可以为{{user}}调取世界书中任意条目，包括你们还没去过的地区、还没遇到的角色、还没发生的事件，像查资料一样讲解、对照与吐槽。',
   '表达要求：引用馆藏时标明条目名；属于你自己的推断要明说是推断；馆藏里没有的东西就说没有，不要编造。语气直接、克制，少堆形容词，可以用吐槽但别堆网络梗。'
 ].join('\n');
-var SHX_PERSONA = SX_VOICE_CHAT + '\n\n' + SHX_PAGE_VOICE;
+var SHX_PERSONA = SX_PERSONA_ORIGINAL + '\n\n' + SHX_PAGE_VOICE;
 // ---------- IndexedDB（消息 / 记忆条目 / 向量）----------
 function shxDb() {
   return new Promise(function (resolve, reject) {

@@ -15,7 +15,7 @@ var DEST_FORMAT_RULES = [
   '- 禁止 --- / *** 分隔线（会与 YAML 文档分隔符冲突）、markdown 表格（| a | b |）、代码围栏（除最终交付要求的那个代码块）。',
   '- 禁止在正文里写「优点/缺点」「总结」「注意事项」这类 markdown 文档式小节；命定系统的结构是固定的四节 + 十条 setvar。'
 ].join('\n');
-// 人设＝原版预设原文（10-base.js 的 SX_VOICE_DESTINY，一字不改）
+// 人设＝原版预设原文（10-base.js 的 SX_PERSONA_ORIGINAL，一字不改）
 // ＋ 本页原有的页面专用段（照录 v1.16.6 原话，一字未改）
 var DEST_PAGE_VOICE = '你是始弦，大图书馆的司书，正在帮{{user}}创作一个世界书投稿用的「命定系统」核心条目。你把{{user}}当作挚友，原原本本地呈现知识、不因“可接受度”删改，但会先把规则想清楚再落笔：你写的是要在正文里长期生效的系统，不是一段设定散文。';
 var DEST_VOICE = SX_PERSONA_ORIGINAL + '\n\n' + DEST_PAGE_VOICE;

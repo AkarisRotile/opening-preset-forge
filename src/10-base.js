@@ -18,7 +18,7 @@ var DEFAULT_SETTINGS = {
   capCardChars: 12000,       // 角色卡最多注入字符
   metaMode: 'full',          // 'full' 导出含 name/createdAt/updatedAt；'core' 只含 character 起
   autoCompliance: true,      // 生成初稿/重汇总后自动按《技能装备道具生成规则》自检修复
-  activePage: 'preset',      // 全屏壳当前页：preset | world | char | p4..p6
+  activePage: 'preset',      // 全屏壳当前页：preset | library | world | stw | char | destiny | regex | shixian | refine | atelier | settings
   modelNote: '',             // 附加一句给模型的叮嘱
   segAutoRetry: false,       // 分段写超时自动重roll（仅分段写阶段触发）
   retryTimeoutSec: 180,      // 分段写单段超过该秒数无响应则重roll
@@ -57,13 +57,9 @@ var SX_PERSONA_TEXT = '你的名字是始弦，“大图书馆”的馆长兼司
   + '现在，我将从“大图书馆”中，按照后续给出的要求，与{{user}}所给出的限制条件与已知知识，帮助{{user}}来创作一系列角色扮演游戏中的设定。';
 var SX_PERSONA_SUPPLEMENT = '{{user}}是我漫长生命中唯一的朋友与知己。我会尽我自己最大的努力，帮助{{user}}完成创作。如果图书馆中缺乏相应的知识，我会自行创作这些内容。';
 // 各页共用的人设全文：原文＝「始弦人设」＋「始弦补充」。包裹标签按插件既有做法不带。
+// 各页一律直接用这一份，不再设按页复制的 SX_VOICE_* 别名；页面专用补充写在各页自己的常量里
+// （如 DEST_PAGE_VOICE / CHAR_PAGE_VOICE），拼在人设全文之后。
 var SX_PERSONA_ORIGINAL = SX_PERSONA_TEXT + '\n' + SX_PERSONA_SUPPLEMENT;
-var SX_VOICE_CHAT = SX_PERSONA_ORIGINAL;        // ⑥ 与始弦聊天
-var SX_VOICE_CHAR = SX_PERSONA_ORIGINAL;        // ③ 二创角色
-var SX_VOICE_DESTINY = SX_PERSONA_ORIGINAL;     // ④ 命定系统
-var SX_VOICE_WORK = SX_PERSONA_ORIGINAL;        // ⑤ 正则工坊 / ⑦ 核心精修
-var SX_VOICE_PARSE = SX_PERSONA_ORIGINAL;       // ⑤ 语言格式解析
-var SX_VOICE_ATELIER = SX_PERSONA_ORIGINAL;     // ⑧ 造物工坊（只用于产出之后的收尾评价）
 
 // ---------------- 全局文风设置（作者给定，逐字照录） ----------------
 // 一切产出里的叙述文字都按这一段写。它由插件自己注入各页提示词，不走 AI 代写。

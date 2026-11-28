@@ -11,7 +11,7 @@ var SHX_DEFAULTS = {
   userName: '', herName: '始弦', worldMode: 'panel', topK: 5, threshold: 0.20, windowTurns: 8,
   memAuto: true, memEveryTurns: 12, baseUrl: '', apiKey: '', model: '', injectCap: 12000, allBooks: true
 };
-// 人设唯一真源在 10-base.js 的 SX_VOICE_CHAT（原版预设原文，一字不改）。
+// 人设唯一真源在 10-base.js 的 SX_PERSONA_ORIGINAL（原版预设原文，一字不改）。
 // 下面这四段是本面板**原有**的页面专用补充（照录 v1.16.6 原话，一字未改），
 // 它们交代这一页的角色扮演框架与馆藏权限，与原文人设不冲突，所以一并保留。
 var SHX_PAGE_VOICE = [
@@ -20,7 +20,7 @@ var SHX_PAGE_VOICE = [
   '馆藏权限：你拥有全馆藏查询权限——可以为{{user}}调取世界书中任意条目，包括你们还没去过的地区、还没遇到的角色、还没发生的事件，像查资料一样讲解、对照与吐槽。',
   '表达要求：引用馆藏时标明条目名；属于你自己的推断要明说是推断；馆藏里没有的东西就说没有，不要编造。语气直接、克制，少堆形容词，可以用吐槽但别堆网络梗。'
 ].join('\n');
-var SHX_PERSONA = SX_VOICE_CHAT + '\n\n' + SHX_PAGE_VOICE;
+var SHX_PERSONA = SX_PERSONA_ORIGINAL + '\n\n' + SHX_PAGE_VOICE;
 // ---------- IndexedDB（消息 / 记忆条目 / 向量）----------
 function shxDb() {
   return new Promise(function (resolve, reject) {

@@ -1,0 +1,125 @@
+# =====================================================================
+# 始弦的魔法大典（openingPresetForge）· 架构优化方案（修订版 · 现行）
+# 基线版本：1.26.2 ｜ 2026-11-28
+# 说明：这份是评审后的执行版。原则=保持零第三方运行依赖、渐进重构、不推倒重写。
+# =====================================================================
+
+meta:
+  project: 始弦的魔法大典
+  code_name: openingPresetForge
+  base_version: "1.26.2"
+  date: "2026-11-28"
+  source_of_truth:
+    version: manifest.json
+    module_table: 由 tools/build.mjs 从各分块 //@module 生成
+    tests: tools/run-tests.mjs 统一入口
+  constraints:
+    - 保持零第三方运行依赖（测例与构建脚本可用 Node 内置能力）
+    - 渐进式重构，依赖 31 个离线测例 + 7 个验收脚本护航
+    - 不推倒重写；分发物仍是单文件 index.js
+
+review_decision:
+  status: 采纳源码核对后的修正；按修订版 P0 → P1 → P2 → P3 推进
+  corrections:
+    - runId 改造的理由是「停止后立即重跑，旧 finally 会把 ST.running 清掉」与共用停止信号，不是跨页并行（真实是全局单任务锁）
+    - 39-stworld.js 的 /api/worldinfo/delete 兜底已带 ctx.getRequestHeaders()，不需要改动
+    - 惰性启动只省建壳/皮肤与手机 CSS 注入/开 IDB/恢复草稿，不省 1.13MB 单文件解析
+    - CSS 分层必须 base/shell/page/skin/mobile 五层全部入 @layer，只给皮肤分层会压不住旧的无层规则
+    - P3 的 IIFE 收口前置条件：测试基座支持分块加载或测试专用产物（现在测试靠 index.js 末尾追加 export 再 import）
+
+hidden_risks:
+  - id: storage_quota_and_silent_loss
+    severity: 高
+    facts:
+      - 世界书缓存把导入书全文写 localStorage，自设 4.5MB 上限
+      - 工程列表另设 4MB 上限，两者相加超过同源约 5MB 配额
+      - 所有 lsSet 调用（除自备库）忽略返回值，写入失败只有 console
+    action: 统一 IndexedDB + storage 适配层；lsSet 失败必须显式提示；迁移校验后删除旧大键释放配额
+  - id: stop_race
+    severity: 高
+    facts:
+      - ST.running 是全局单任务锁；停止后立即重跑时，旧流程 finally 会把它清成 false
+      - stopReq / abortCtl / stopWaiters 全局共用
+    action: TaskContext（AbortController + runId）；落盘与流式回写前校验 activeRunId
+  - id: cold_start
+    severity: 中
+    facts:
+      - 启动即建 12 页容器、注入 125.8KB 皮肤 + 34.6KB 手机 CSS、恢复草稿
+      - 单文件 1.13MB 的解析无法靠惰性启动省掉
+    action: 99-boot 惰性初始化（首次点 ✦ 再建壳）；多文件/动态 import 需在目标 ST 实测后再议
+  - id: duplicate_pipelines
+    severity: 中
+    facts:
+      - 20-seg-guard（③④）、34+37（①）、80（⑧）各有一套守卫/交火/撤销
+    action: P3 合并为统一生成管线内核，业务页只提供规则与模板
+
+supplements:
+  - id: restore_transport_decoupling
+    target_phase: P1
+    action:
+      - 拆出 15-transport.js 供 10-base 显式依赖，消除对 76-regex-main 函数提升的隐式依赖
+      - 传输配置独立键 openingPresetForge_transport_v1，带旧 regexdraft 键回退迁移
+  - id: sandbox_iframe_hardening
+    target_phase: P1
+    action:
+      - 正则预览改 sandbox iframe（不带 allow-same-origin），srcdoc 头部注入 CSP
+      - CSP：default-src 'none'; style-src 'unsafe-inline'; img-src data:（需外部图再放宽 img-src https:）
+      - 预览容器固定最小高度 + resize: vertical，不靠 postMessage 自适应
+  - id: idb_migration_quota_release
+    target_phase: P1
+    action:
+      - 迁入 IDB 并校验读回完整后，主动 removeItem 旧大键（worldcache/projects/openinglib）
+      - localStorage 只留迁移版本标记，确保配额真正释放
+  - id: prompt_style_dedup
+    target_phase: P2
+    facts:
+      - GLOBAL_STYLE_RULES 已经由 styleRulesAll() 进各页 system
+      - ANTI_SLOP_RULES 前 8 条是 GLOBAL 的重复原文，背景阶段与交火两步又各拼一份
+    action: 合并为单一分节文风块（通用规范 + 知情边界），各页只引用一次；顺带做提示词外置
+
+roadmap:
+  - phase: P0
+    name: 基建统一与文档去漂移
+    status: 本次执行
+    tasks:
+      - build.mjs：manifest 作为唯一版本真源；自动写入 OPF_VERSION、校验 README 版本行
+      - build.mjs：同步 opening-preset-forge 与 .deploy/opf（含 src/、docs/、README、manifest、规范、方案）
+      - build.mjs：从 //@module 自动生成 模块地图.md（保留手写「什么时候读它」列）
+      - tools/lib/harness.mjs + tools/run-tests.mjs 统一测试入口
+      - docs/ 移回开发目录作为真源（使用手册 + 预览图），构建时同步到部署仓库
+      - 删除过时 opening-preset-forge.zip 与写死版本的 tools/bump-version.js
+      - 清理 PAGE_DEFS 占位页 p6、六个 SX_VOICE_* 冗余别名、00-header 与 35-story-tone 的过期注释
+    acceptance:
+      - node tools/build.mjs --check 通过
+      - node tools/run-tests.mjs 离线全绿
+      - 分发副本、docs、模块地图、版本号四处一致
+
+  - phase: P1
+    name: 高危止血
+    tasks:
+      - 正则预览 sandbox iframe + CSP（最高优先，单点 XSS 面）
+      - lsSet 失败显式提示；统一 IndexedDB + 迁移并释放旧键
+      - TaskContext/runId 替换全局 stopReq
+      - 15-transport 拆分 + 传输配置独立键
+      - 逐字确认 /api/worldinfo/delete 兜底（已带请求头，仅回归验证）
+
+  - phase: P2
+    name: 启动性能与样式/提示词瘦身
+    tasks:
+      - 文风规则去重与外置（先于样式）
+      - 99-boot 惰性初始化
+      - @layer 全量入层（base/shell/page/skin/mobile），皮肤只覆盖 token；目标体积待基线实测
+      - 世界书按优先级整条剔除 + 预算条与标红
+
+  - phase: P3
+    name: 巨块拆分与收口
+    tasks:
+      - 测试基座支持分块加载/测试产物（IIFE 前置条件）
+      - 拆 76-regex-main / 80-atelier / 38-opening-library / 70-refine-core 为 logic + ui
+      - 合并守卫/交火/撤销为统一内核
+      - 构建期 IIFE + 命名空间收口
+
+non_goals:
+  - 不改变 ST 扩展的单文件分发形态（除非动态 import 在目标 ST 实测通过）
+  - 不引入第三方运行依赖；构建脚本不引第三方包（zip 产物已删除）
+  - 不为了美观重写提示词原文（人设与文风是作者原文，逐字保留）

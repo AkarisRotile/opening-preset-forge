@@ -14,8 +14,7 @@ var PAGE_DEFS = [
   { id: "shixian",label: "与始弦聊天" },
   { id: "refine", label: "核心精修" },
   { id: "atelier",label: "造物工坊" },
-  { id: "settings", label: "设置" },
-  { id: "p6",     label: "更多功能", ph: true }
+  { id: "settings", label: "设置" }
 ];
 // 世界书是全局参考、设置是全局配置——它们属于顶部 chrome，不进左侧导航。
 // world / settings 仍是 PAGE_DEFS 里的页（容器照建，函数照常工作）。
