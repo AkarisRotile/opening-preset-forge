@@ -209,7 +209,7 @@ async function runCharDraft(){
   ST.char.demand = (d && d.value || "").trim();
   ST.char.ref = (r && r.value || "").trim();
   if (!ST.char.demand) { toast("请先填写角色需求", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runCharDraft'); renderRunButtons();
   segUndoPush(ST.char, "分段初稿", ST.char.segs);
   var msgs = charMessages(charSystemContent() + '\n\n' + charUser0(), charDemand());
   try {
@@ -221,7 +221,7 @@ async function runCharDraft(){
     if (isStop()) toast("已停止");
     else toast("分段初稿完成：可继续「⚔ 交火梳理」", "success");
   } catch (e) { toast("分段生成出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 async function runCharSeg(seg, msgs, idx){
   charSetSeg(seg.id, "run");
@@ -256,13 +256,13 @@ async function runCharFrom(pid){
   var d = getEl("opf-char-demand"); var r = getEl("opf-char-ref");
   ST.char.demand = (d && d.value || "").trim(); ST.char.ref = (r && r.value || "").trim();
   if (!ST.char.demand) { toast("请先填写角色需求", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runCharFrom'); renderRunButtons();
   segUndoPush(ST.char, "重跑「" + CHAR_SEGS[start].title + "」及后续", ST.char.segs);
   var msgs = charMessages(charSystemContent() + '\n\n' + charUser0(), charDemand());
   try {
     for (var k = 0; k < start; k++) {
       var ph = CHAR_SEGS[k];
-      if (!ST.char.segs[ph.id]) { toast("前面分段尚未完成，请先「分段初稿」", "warning"); ST.running = false; renderRunButtons(); return; }
+      if (!ST.char.segs[ph.id]) { toast("前面分段尚未完成，请先「分段初稿」", "warning"); opfFinishTask(task); renderRunButtons(); return; }
       sxTurn("【分段" + (k + 1) + "/" + CHAR_SEGS.length + "：" + ph.title + "】\n" + macroFill(CHAR_SEG_PROMPTS[ph.id] || ""), '按上面的分段要求，只完成「' + ph.title + '」这一段。').forEach(function (m) { msgs.push(m); });
       msgs.push({ role: "assistant", content: ST.char.segs[ph.id] });
     }
@@ -273,7 +273,7 @@ async function runCharFrom(pid){
     }
     if (isStop()) toast("已停止");
   } catch (e) { toast("生成出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 async function refineCharSeg(pid, dir){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
@@ -284,7 +284,7 @@ async function refineCharSeg(pid, dir){
   if (!dirT) dirT = "修正本段内部矛盾与格式问题，使其与其它段落一致；不新增设定。";
   var frozen = "";
   CHAR_SEGS.forEach(function (s2) { if (s2.id !== pid && ST.char.segs[s2.id]) frozen += "\n\n【" + s2.title + "】\n" + ST.char.segs[s2.id]; });
-  ST.running = true; ST.stopReq = false; renderRunButtons(); charSetSeg(pid, "run");
+  var task = opfNewTask('refineCharSeg'); renderRunButtons(); charSetSeg(pid, "run");
   try {
     var msgs = charMessages(charSystemContent() + '\n\n' + charUser0(), charDemand());
     var msg = "【定点修改：只改「" + seg.title + "」这一段】\n\n[用户指令]\n" + dirT + "\n\n[本段现行内容]\n" + ST.char.segs[pid] + "\n\n[冻结区块（其它分段原样保留，一个字都不许改；若发现其它段有问题，最多在结尾另起一行写“备注：建议检查XX段…”提示，不得代改）]\n" + frozen + "\n\n[二创角色·规则约束]\n" + CHAR_RULES + "\n\n要求：只输出修改后的【" + seg.title + "】内容；修改严格限定在用户指令范围内，未要求的地方保持原样，不要顺手润色、扩写或重排。\n若该指令与本段无关、或本段确实无需改动，只输出四个字「无改动」，不要写任何前言、依据说明或称呼；不要用一句话代替正文。";
@@ -302,7 +302,7 @@ async function refineCharSeg(pid, dir){
     charSetSeg(pid, "ok"); renderCharSegOut(pid);
     toast("已修改【" + seg.title + "】（其余分段未动）" + (g.note ? "；" + g.note : ""));
   } catch (e) { charSetSeg(pid, "err"); toast("定点修改出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 async function suggestCharDir(pid){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
@@ -315,7 +315,7 @@ async function suggestCharDir(pid){
   var askTask = "请针对二创角色的【" + seg.title + "】这一段现有内容，给出 2-3 条只针对本段的修改方向。每条一行、≤50字、去掉编号外多余的话、直接可点；必须符合角色规则与联动一致性。\n[二创角色·规则约束]\n" + CHAR_RULES;
   var askUser = "[角色需求]\n" + demand + "\n[本段现有内容]\n" + cur;
   var msgs = charMessages(charSystemContent() + '\n\n' + charUser0() + '\n\n' + askTask, askUser);
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('suggestCharDir'); renderRunButtons();
   try {
     var resp = await callModel(msgs);
     var list = [];
@@ -326,7 +326,7 @@ async function suggestCharDir(pid){
     if (!list.length) list = ["让本段与其它段落更咬合", "补充细节/删除冗余", "让数值与格式更合规"];
     renderCharChips(pid, list.slice(0, 3));
   } catch (e) { toast("该段建议生成失败：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function renderCharChips(pid, list){
   var box = getEl("opf-ref-chips-c" + pid); if (!box) return;
@@ -343,7 +343,7 @@ async function runCharLinkage(){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
   var done = CHAR_SEGS.filter(function (s) { return ST.char.segs[s.id]; });
   if (done.length < CHAR_SEGS.length) { toast("请先完成全部分段初稿（" + CHAR_SEGS.length + "/" + CHAR_SEGS.length + "）", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runCharLinkage'); renderRunButtons();
   var report = getEl("opf-char-report"); if (report) report.textContent = "交火梳理中…（第一步：整体审查）";
   try {
     // ---- 第一步：只出报告，不重写段落（输出小，避免一次生成全部段落被截断）----
@@ -382,7 +382,7 @@ async function runCharLinkage(){
     else if (blocked.length) toast("交火梳理完成：改写 " + changed + " 段，拦下 " + blocked.length + " 段（原文已保留，见报告）", "warning");
     else toast("交火梳理完成：报告已生成，联动修订应用到 " + changed + " 段（无需改动 " + same + " 段）", "success");
   } catch (e) { toast("交火梳理出错：" + (e && e.message ? e.message : e), "error"); if (report) report.textContent = "梳理失败：" + (e && e.message ? e.message : e); }
-  finally { ST.running = false; renderRunButtons(); charUndoState(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charUndoState(); charDraftCacheSave(); }
 }
 function charNameGuess(){
   var base = ST.char.segs.base || "";
@@ -394,7 +394,7 @@ async function finalizeChar(){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
   var done = CHAR_SEGS.filter(function (s) { return ST.char.segs[s.id]; });
   if (!done.length) { toast("还没有角色稿件，请先「分段初稿」", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('finalizeChar'); renderRunButtons();
   var outEl = getEl("opf-char-out"); if (outEl) outEl.textContent = "封装中…";
   var noteEl = getEl("opf-char-outnote"); if (noteEl) noteEl.textContent = "";
   try {
@@ -413,7 +413,7 @@ async function finalizeChar(){
     if (y.ok && !warns.length) toast("已按 YAML 规范封装完成（可复制，粘进世界书 DLC 条目）", "success");
     else toast("已封装" + (warns.length ? "（" + warns.length + " 条 YAML 提示，见输出区上方）" : ""), "warning");
   } catch (e) { toast("最终封装出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 // 从回复中提取 ```yaml 代码块（找不到围栏则原文兜底）
 function extractYamlChar(text){

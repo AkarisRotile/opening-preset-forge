@@ -514,7 +514,7 @@ async function runDestDraft(){
   ST.dest.demand = (d && d.value || '').trim();
   ST.dest.ref = (r && r.value || '').trim();
   if (!ST.dest.demand) { toast('请先填写命定系统需求', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runDestDraft'); renderRunButtons();
   segUndoPush(ST.dest, '分段初稿', ST.dest.segs);
   var msgs = destMessages();
   try {
@@ -526,7 +526,7 @@ async function runDestDraft(){
     if (isStop()) toast('已停止');
     else toast('分段初稿完成：可继续「⚔ 交火梳理」', 'success');
   } catch (e) { toast('分段生成出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 async function runDestSeg(seg, msgs, idx){
   destSetSeg(seg.id, 'run');
@@ -557,13 +557,13 @@ async function runDestFrom(pid){
   var d = getEl('opf-dest-demand'); var r = getEl('opf-dest-ref');
   ST.dest.demand = (d && d.value || '').trim(); ST.dest.ref = (r && r.value || '').trim();
   if (!ST.dest.demand) { toast('请先填写命定系统需求', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runDestFrom'); renderRunButtons();
   segUndoPush(ST.dest, '重跑「' + destSegs()[start].title + '」及后续', ST.dest.segs);
   var msgs = destMessages();
   try {
     for (var k = 0; k < start; k++) {
       var ph = destSegs()[k];
-      if (!ST.dest.segs[ph.id]) { toast('前面分段尚未完成，请先「分段初稿」', 'warning'); ST.running = false; renderRunButtons(); return; }
+      if (!ST.dest.segs[ph.id]) { toast('前面分段尚未完成，请先「分段初稿」', 'warning'); opfFinishTask(task); renderRunButtons(); return; }
       msgs.push({ role: 'user', content: '【分段' + (k + 1) + '/' + destSegs().length + '：' + ph.title + '】\n' + macroFill(destSegPrompt(ph.id)) });
       msgs.push({ role: 'assistant', content: ST.dest.segs[ph.id] });
     }
@@ -574,7 +574,7 @@ async function runDestFrom(pid){
     }
     if (isStop()) toast('已停止');
   } catch (e) { toast('生成出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 async function refineDestSeg(pid, dir){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -585,7 +585,7 @@ async function refineDestSeg(pid, dir){
   if (!dirT) dirT = '修正本段内部矛盾与格式问题，使其与其它段落一致；不新增设定。';
   var frozen = '';
   destSegs().forEach(function (s2) { if (s2.id !== pid && ST.dest.segs[s2.id]) frozen += '\n\n【' + s2.title + '】\n' + ST.dest.segs[s2.id]; });
-  ST.running = true; ST.stopReq = false; renderRunButtons(); destSetSeg(pid, 'run');
+  var task = opfNewTask('refineDestSeg'); renderRunButtons(); destSetSeg(pid, 'run');
   try {
     var msgs = destMessages();
     var msg = '【定点修改：只改「' + seg.title + '」这一段】\n\n[用户指令]\n' + dirT + '\n\n[本段现行内容]\n' + ST.dest.segs[pid] + '\n\n[冻结区块（其它分段原样保留，一个字都不许改；若发现其它段有问题，最多在结尾另起一行写“备注：建议检查XX段…”提示，不得代改）]\n' + frozen + '\n\n[命定系统·规则约束]\n' + DEST_RULES + '\n\n要求：只输出修改后的【' + seg.title + '】内容；修改严格限定在用户指令范围内，未要求的地方保持原样，不要顺手润色、扩写或重排。\n若该指令与本段无关、或本段确实无需改动，只输出四个字「无改动」，不要写任何前言、依据说明或称呼；不要用一句话代替正文。';
@@ -604,7 +604,7 @@ async function refineDestSeg(pid, dir){
     if (ST.dest.body) destFinalizeScript(true);          // 分段一变，成品由脚本重新拼装（不再让模型重抄）
     toast('已修改【' + seg.title + '】（其余分段未动）' + (ST.dest.body ? '，成品已重新拼装' : '') + (g.note ? '；' + g.note : ''));
   } catch (e) { destSetSeg(pid, 'err'); toast('定点修改出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 async function suggestDestDir(pid){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -616,7 +616,7 @@ async function suggestDestDir(pid){
   var askTask = '请针对命定系统的【' + seg.title + '】这一段现有内容，给出 2-3 条只针对本段的修改方向。每条一行、≤50字、去掉编号外多余的话、直接可点；必须符合命定系统规则与联动一致性。\n[命定系统·规则约束]\n' + DEST_RULES;
   var askUser = '[需求]\n' + (ST.dest.demand || '(未填写)') + '\n[本段现有内容]\n' + cur;
   var msgs = destMessages(destSystemContent() + '\n\n' + destUser0() + '\n\n' + askTask, askUser);
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('suggestDestDir'); renderRunButtons();
   try {
     var resp = await callModel(msgs);
     var list = [];
@@ -627,7 +627,7 @@ async function suggestDestDir(pid){
     if (!list.length) list = ['让本段与其它分段更咬合', '补齐缺失的字段/数值档位', '让口吻与命定之灵人设一致'];
     renderDestChips(pid, list.slice(0, 3));
   } catch (e) { toast('该段建议生成失败：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function renderDestChips(pid, list){
   var box = getEl('opf-ref-chips-d' + pid); if (!box) return;
@@ -644,7 +644,7 @@ async function runDestLinkage(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var done = destSegs().filter(function (s) { return ST.dest.segs[s.id]; });
   if (done.length < destSegs().length) { toast('请先完成全部分段初稿（' + destSegs().length + ' 段）', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runDestLinkage'); renderRunButtons();
   var report = getEl('opf-dest-report'); if (report) report.textContent = '交火梳理中…（第一步：整体审查）';
   try {
     var all = destSegs().map(function (s) { return '<<<SEG:' + s.id + '>>>\n' + String(ST.dest.segs[s.id] || '').slice(0, 1800); }).join('\n\n');
@@ -681,7 +681,7 @@ async function runDestLinkage(){
     else if (blocked.length) toast('交火梳理完成：改写 ' + changed + ' 段，拦下 ' + blocked.length + ' 段（原文已保留，见报告）', 'warning');
     else toast('交火梳理完成：报告已生成，联动修订应用到 ' + changed + ' 段（无需改动 ' + same + ' 段）' + (ST.dest.body ? '，成品已重新拼装' : ''), 'success');
   } catch (e) { toast('交火梳理出错：' + (e && e.message ? e.message : e), 'error'); if (report) report.textContent = '梳理失败：' + (e && e.message ? e.message : e); }
-  finally { ST.running = false; renderRunButtons(); destUndoState(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destUndoState(); destDraftCacheSave(); }
 }
 function destCoreNameGuess(){
   var f = String(ST.dest.segs.frame || '');
@@ -707,7 +707,7 @@ function destReviewSegId(s){
 async function destAiReview(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   if (!ST.dest || !ST.dest.body) { toast('请先点「🎁 脚本封装」（拼出正文后再检查）', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('destAiReview'); renderRunButtons();
   var box = getEl('opf-dest-review'), rb = getEl('opf-dest-reviewbox');
   if (box) box.textContent = '';
   if (rb) rb.textContent = '检查中…（只审校、不改写）';
@@ -739,7 +739,7 @@ async function destAiReview(){
     destRenderReview();
     toast(issues.length ? ('AI 检查完成：' + issues.length + ' 条问题（每条都能一键回到对应分段修，改完自动重新拼装）') : 'AI 检查完成：没有发现问题', issues.length ? 'warning' : 'success');
   } catch (e) { toast('AI 检查出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 function destRenderReview(){
   var box = getEl('opf-dest-review'), rb = getEl('opf-dest-reviewbox');
@@ -791,7 +791,7 @@ async function finalizeDest(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var done = destSegs().filter(function (s) { return ST.dest.segs[s.id]; });
   if (!done.length) { toast('还没有任何分段内容，请先「分段初稿」', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('finalizeDest'); renderRunButtons();
   var outEl = getEl('opf-dest-out'); if (outEl) outEl.textContent = '封装中…';
   var noteEl = getEl('opf-dest-outnote'); if (noteEl) noteEl.textContent = '';
   try {
@@ -814,7 +814,7 @@ async function finalizeDest(){
     if (ex.ok && !ST.dest.outNote.length) toast('已封装完成：YAML 框架 + 条目正文（正文可单独复制后粘进世界书）', 'success');
     else toast('已封装' + (ST.dest.outNote.length ? '（' + ST.dest.outNote.length + ' 条自检提示，见输出区上方）' : ''), 'warning');
   } catch (e) { toast('最终封装出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 function extractDestEntry(text){
   var F = fence();

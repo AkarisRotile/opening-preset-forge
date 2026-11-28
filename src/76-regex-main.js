@@ -89,7 +89,7 @@ async function rxDoParse() {
   if (!txt) { toast('请先粘贴核心全文（含语言格式节）', 'warning'); return; }
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   ST.rx.core = txt;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxDoParse'); renderRunButtons();
   var box0 = getEl('opf-rx-parsed'); if (box0) box0.textContent = 'AI 解析中…（失败会自动回退到脚本解析）';
   var parsed = null, engine = 'ai', notes = [];
   try {
@@ -106,7 +106,7 @@ async function rxDoParse() {
   if (!ST.rx.coreName || engine === 'script') ST.rx.coreName = rxDecideCoreName(txt, parsed);
   rxShowParsed(parsed, engine, notes);
   rxBuildItems(parsed);
-  ST.running = false; renderRunButtons(); rxCacheSave();
+  opfFinishTask(task); renderRunButtons(); rxCacheSave();
   toast('解析完成（' + (engine === 'ai' ? 'AI' : '脚本') + '）：' + parsed.formats.length + ' 套格式，已生成 ' + ST.rx.items.length + ' 条正则草稿', parsed.formats.length ? 'success' : 'warning');
 }
 function rxDoParseScript() {
@@ -610,7 +610,7 @@ async function rxAutoFixAll() {
     return;
   }
   if (!window.confirm('本地能修的已经修完：\n' + (localLog.join('\n') || '（无）') + '\n\n还剩 ' + left.length + ' 项需要 AI 改写（如 $n 引用越界、mood 未分支、体量偏离、匹配不上范例）。现在让 AI 修吗？')) return;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxAutoFixAll'); renderRunButtons();
   try {
     var byItem = [];
     left.forEach(function (x) { var g = byItem.filter(function (y) { return y.it === x.it; })[0]; if (g) g.list.push(x.is); else byItem.push({ it: x.it, list: [x.is] }); });
@@ -627,7 +627,7 @@ async function rxAutoFixAll() {
     toast('自动修复完成：本地 ' + localLog.length + ' 项，AI 修复 ' + okN + ' 项（剩余项见自检区）', okN ? 'success' : 'warning');
   } catch (e) {
     toast('AI 修复出错：' + rxDiagError(e), 'error');
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 // ---------- 生成后修改：用户提要求，AI 只改被要求的部分 ----------
 // 补丁模式（默认）：仍然把完整 CSS 作为输入发给模型，但**只要求它输出要改的规则**，
@@ -695,7 +695,7 @@ async function rxRefineItem(item, dir, scope) {
   var text = String(dir || '').trim();
   if (!text) { toast('先写一句修改要求，例如「边框改成金色、字号大一点、去掉动效」', 'warning'); return; }
   var f = rxItemFormat(item);
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxRefineItem'); renderRunButtons();
   var st = getEl('opf-rx-statusline');
   if (st) st.textContent = '按你的要求修改中…';
   try {
@@ -721,12 +721,12 @@ async function rxRefineItem(item, dir, scope) {
   } catch (e) {
     toast('修改出错：' + rxDiagError(e), 'error');
     if (st) st.textContent = '修改出错：' + rxDiagError(e).slice(0, 120);
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function rxSuggestItem(item, idx) {
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var box = getEl('opf-rx-chips-' + idx); if (!box) return;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxSuggestItem'); renderRunButtons();
   try {
     var ask = '下面是一个「对话美化正则」当前的 CSS 与骨架。请给出 2~3 条**只针对样式**的具体修改方向（每条一行、≤30字、直接可执行，例如"边框换成暗金色渐变"）。不要输出 CSS 本身。\n\n[当前 CSS]\n' + rxItemCss(item).slice(0, 2000) + '\n\n[骨架]\n' + rxSkeleton(item, rxItemFormat(item));
     var resp = await rxStreamCall(sxMessages(null, ask, null, RX_PAGE_VOICE_CSS), null, { phase: '建议', idleMs: 20000, maxMs: 90000, maxTokens: 1500 });
@@ -744,7 +744,7 @@ async function rxSuggestItem(item, idx) {
       box.appendChild(b);
     });
   } catch (e) { toast('生成建议失败：' + rxDiagError(e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 // ---------- 524 / 超时诊断：把 Cloudflare 的 8KB HTML 变成一句人话 ----------
 function rxDiagError(err) {
@@ -1516,7 +1516,7 @@ async function rxGenerate() {
   rxForceSt = !rxTransportUsable(cfgNow);
   if (rxForceSt) toast('当前「生成传输」配置不完整（' + rxTransportWhy(cfgNow) + '），本次改用酒馆主 API 生成；补全后可再试流式', 'warning');
   var streaming = !rxForceSt;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxGenerate'); renderRunButtons();
   rxLiveTick.last = 0;
   var log = [];
   var shrink = 1;
@@ -1599,7 +1599,7 @@ async function rxGenerate() {
     toast('生成替换体出错：' + rxDiagError(e) + '（已生成的部分保留，可再点一次续做）', 'error');
     var st3 = getEl('opf-rx-statusline'); if (st3) st3.textContent = '出错：' + rxDiagError(e).slice(0, 160);
   } finally {
-    ST.running = false; renderRunButtons();
+    opfFinishTask(task); renderRunButtons();
     rxRenderItems(); rxCacheSave();
   }
 }
@@ -1648,14 +1648,14 @@ function rxDoCheck(showToast) {
         var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'opf-step-act'; b4.textContent = '✨ AI 修这条';
         b4.addEventListener('click', async function () {
           if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
-          ST.running = true; ST.stopReq = false; renderRunButtons();
+          var task = opfNewTask('rxDoCheck'); renderRunButtons();
           var stl = getEl('opf-rx-statusline'); if (stl) stl.textContent = 'AI 修复：' + x.issue.msg;
           try {
             var ch = await rxAutoFixAi(x.item, [x.issue]);
             rxRenderItems(); rxCacheSave(); rxDoCheck(false);
             toast(ch.length ? ('已修复（' + ch.join('、') + '）') : '模型没有返回可用的修复', ch.length ? 'success' : 'warning');
           } catch (e) { toast('AI 修复出错：' + rxDiagError(e), 'error'); }
-          finally { ST.running = false; renderRunButtons(); }
+          finally { opfFinishTask(task); renderRunButtons(); }
         });
         row.appendChild(b4);
       }

@@ -192,6 +192,8 @@ var ST = {
   stopReq: false,
   abortCtl: null,      // 当前在途流式请求的 AbortController（手动停止时 abort 它）
   stopWaiters: [],     // 在途非流式请求的"停止开关"（手动停止时 reject 它们，立即结束等待）
+  task: null,          // 当前任务上下文（TaskContext：runId + AbortController + aborted）
+  activeRunId: 0,      // 当前持锁任务的 runId；0 = 无任务
   msgs: null,          // 当前分步会话的消息数组
   results: {},         // phaseId -> 文本
   status: {},          // phaseId -> 'wait'|'run'|'ok'|'err'
@@ -201,6 +203,44 @@ var ST = {
   finalJson: null,
   finalText: ''
 };
+// ---------------- 任务上下文（P1-③）：每次生成/分段流程独占锁、停止信号与 runId ----------------
+// 背景：ST.running 是全局单任务锁，ST.stopReq 也是全局的。停止后立即重跑时，旧流程迟到的
+// finally 会把新流程刚拿到的锁清掉；旧流程的流式回调也可能把内容写进新任务的界面。
+// 现在每个流程分配一个 TaskContext（单调递增 runId + 自己的 AbortController + aborted 标志）：
+// 释放锁、落盘、流式回写前都校验 activeRunId === task.runId，旧任务永远动不了新任务。
+var OPF_RUN_SEQ = 0;
+function opfNewTask(label) {
+  OPF_RUN_SEQ++;
+  var task = { runId: OPF_RUN_SEQ, label: String(label || ''), aborted: false, finished: false, ctl: newAbortCtl() };
+  ST.task = task;
+  ST.activeRunId = task.runId;
+  ST.running = true;
+  ST.stopReq = false;
+  return task;
+}
+// 这次任务是否仍持有锁且没被停止（旧任务在新任务开始后一律 false）
+function opfTaskAlive(task) {
+  if (!task || task.aborted || task.finished) return false;
+  return ST.activeRunId === task.runId;
+}
+// 只释放「自己这一次」的锁；新任务已开始时，旧 finally 到这里直接返回（P1-③ 的核心修复）
+function opfFinishTask(task) {
+  if (!task) return false;
+  task.finished = true;
+  if (ST.activeRunId !== task.runId) return false;
+  ST.activeRunId = 0;
+  ST.task = null;
+  ST.running = false;
+  ST.stopReq = false;
+  ST.abortCtl = null;
+  return true;
+}
+// 包一层流式进度回调：任务已经结束时静默丢弃（旧任务的迟到回调不得覆盖新任务界面）。
+// 没有 TaskContext（旧测试/外部脚本直接设 ST.running）时保持原样，零回归。
+function opfTaskNote(task, onProgress) {
+  if (typeof onProgress !== 'function') return null;
+  return function (s) { if (task && !opfTaskAlive(task)) return; onProgress(s); };
+}
 function resetPhase(pid) { ST.status[pid] = 'wait'; }
 function setPhase(pid, st) {
   ST.status[pid] = st;
@@ -562,17 +602,21 @@ function opfEjsLastStat(label) {
 // 否则退化为原来的非流式 generateRaw。
 // 这样"只改了生成、没改封装/交火"这类漏网不会再发生——一处改，处处生效。
 async function callModel(msgs, extraOpts) {
+  var task = ST.task;
+  if (task && !opfTaskAlive(task)) throw new Error('已停止');
   if (genStreamReady()) {
     var ctl = newAbortCtl();
+    if (task) task.ctl = ctl;
     ST.abortCtl = ctl;
     var maxT = (extraOpts && extraOpts.responseLength) ? Number(extraOpts.responseLength) : GEN_MAX_OUTPUT_TOKENS;
     var res;
     try {
       res = await genStreamCall(msgs, null, { maxTokens: maxT, maxMs: 600000, idleMs: 300000, signal: ctl.signal });
     } finally {
-      ST.abortCtl = null;
+      if (ST.abortCtl === ctl) ST.abortCtl = null;
     }
-    if (isStop() || (res && res.aborted)) throw new Error('已停止');
+    if (isStop(task) || (res && res.aborted)) throw new Error('已停止');
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
     var txt = (res && typeof res.text === 'string') ? res.text : '';
     if (!String(txt).trim()) throw new Error('模型返回空（可能被中转截断或安全策略拦下），可重试。');
     return txt;
@@ -586,6 +630,8 @@ async function callModel(msgs, extraOpts) {
   var opts = { prompt: prep.msgs };
   if (extraOpts && typeof extraOpts === 'object') { for (var k in extraOpts) { if (extraOpts[k] !== undefined && extraOpts[k] !== null) opts[k] = extraOpts[k]; } }
   var out = await c.generateRaw(opts);
+  // 落盘前校验：旧任务（已停止/已被新任务顶替）拿到的内容一律丢弃
+  if (task && !opfTaskAlive(task)) throw new Error('已停止');
   if (out === null || out === undefined) throw new Error('主 API 返回为空（可能被中断或未连接）。');
   // 入站统一后处理：还原成真实 EJS，并记录标签数量（少了就如实报警，不静默落地残缺内容）
   return opfEjsRestore(out, { count: prep.count, label: '' });
@@ -707,27 +753,39 @@ function renderTxStatus() {
 //   · 真流式：停顿检测（idleMs 内没有新字节）——比墙钟更准，不必等满 N 秒。
 // onProgress(displayText)：流式档下把「已收到多少字 / 已用多少秒」实时报给界面。
 async function callModelSeg(msgs, label, onProgress) {
+  var task = ST.task;
+  if (task && !opfTaskAlive(task)) throw new Error('已停止');
+  // 流式增量回显加一道任务闸：旧任务的回调迟到时不得覆盖新任务的界面
+  var note = opfTaskNote(task, onProgress);
   var s = getSettings();
   var useStream = genStreamReady();
   // 开关关闭且走非流式档：完全等价于从前的 callModel（不引入任何新超时，零回归）
-  if (!s.segAutoRetry && !useStream) return await callModel(msgs);
+  if (!s.segAutoRetry && !useStream) {
+    var quickOut = await callModel(msgs);
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
+    return quickOut;
+  }
   var timeoutMs = Math.max(15000, (parseInt(s.retryTimeoutSec, 10) || 180) * 1000);
   // 流式的停顿窗口：开了重roll就按用户阈值判停顿；没开则给足 5 分钟，只当防真死的兜底
   var idleMs = s.segAutoRetry ? timeoutMs : Math.max(timeoutMs, 300000);
   var maxTries = s.segAutoRetry ? SEG_RETRY_MAX : 1;
   var lastErr = null;
   for (var attempt = 1; attempt <= maxTries; attempt++) {
-    if (isStop()) throw new Error('已停止');
+    if (isStop(task)) throw new Error('已停止');
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
     try {
       if (useStream) {
         // 每次尝试一个独立的 controller：手动停止时 abort 它，就能立刻掐断在途的流式请求
         var ctl = newAbortCtl();
+        if (task) task.ctl = ctl;
         ST.abortCtl = ctl;
         // 流式：字节在流动就不会 524；idleMs 内没有新字节 → 判定停顿，交给下面的重roll
-        var res = await genStreamCall(msgs, onProgress, { phase: label, idleMs: idleMs, maxMs: 600000, maxTokens: GEN_MAX_OUTPUT_TOKENS, signal: ctl.signal });
-        ST.abortCtl = null;
+        var res = await genStreamCall(msgs, note, { phase: label, idleMs: idleMs, maxMs: 600000, maxTokens: GEN_MAX_OUTPUT_TOKENS, signal: ctl.signal });
+        if (ST.abortCtl === ctl) ST.abortCtl = null;
         // 用户按了停止：哪怕收到了半截内容也算停，不把残稿当成功写进结果
-        if (isStop() || (res && res.aborted)) throw new Error('已停止');
+        if (isStop(task) || (res && res.aborted)) throw new Error('已停止');
+        // 最终落盘前再校验一次：旧任务（已被新任务顶替）收到的内容一律丢弃
+        if (task && !opfTaskAlive(task)) throw new Error('已停止');
         var text = (res && typeof res.text === 'string') ? res.text : '';
         if (res && res.stalled && !String(text).trim()) throw new Error('OPF_SEG_TIMEOUT:' + idleMs);
         if (!String(text).trim()) throw new Error('模型返回空（可能被中转截断或安全策略拦下），可重试。');
@@ -735,14 +793,16 @@ async function callModelSeg(msgs, label, onProgress) {
         return text;
       }
       var out = await callModelWithTimeout(msgs, timeoutMs);
-      if (isStop()) throw new Error('已停止');
+      if (isStop(task)) throw new Error('已停止');
+      if (task && !opfTaskAlive(task)) throw new Error('已停止');
       if (attempt > 1) { toast('【' + (label || '本段') + '】第 ' + attempt + ' 次重roll成功'); }
       return out;
     } catch (e) {
-      ST.abortCtl = null;
+      if (typeof ctl !== 'undefined' && ST.abortCtl === ctl) ST.abortCtl = null;
       lastErr = e;
       // 手动停止优先：绝不因为"停止"触发重roll，也绝不装作成功
-      if (isStop() || (e && e.name === 'AbortError')) throw new Error('已停止');
+      if (isStop(task) || (e && e.name === 'AbortError')) throw new Error('已停止');
+      if (task && !opfTaskAlive(task)) throw new Error('已停止');
       if (!isSegRetryable(e)) throw e;                 // 真实报错（如鉴权/参数）不重roll，直接抛
       if (attempt >= maxTries) break;                  // 达到上限（或开关关闭）退出重试
       opfLog('seg retryable failure, auto-retry', label, attempt, '/', maxTries, e && e.message);
@@ -774,17 +834,23 @@ function newAbortCtl() {
 // 说明：以前「再点一次生成按钮」其实是**死代码**——运行时按钮被设成 disabled，根本点不到；
 // stopReq 也只能在两个阶段之间生效，在途那次请求完全停不下来。
 function stopGeneration() {
-  if (!ST.running) { toast('当前没有正在跑的生成'); return false; }
-  if (ST.stopReq) return true;
+  var task = ST.task;
+  if (!ST.running && !task) { toast('当前没有正在跑的生成'); return false; }
+  if (ST.stopReq || (task && task.aborted)) return true;
+  // 停止信号记在任务自己身上：新任务开始后会复位全局 stopReq，旧任务仍知道"我被停了"
+  if (task) task.aborted = true;
   ST.stopReq = true;
   var cut = [];
   releaseStopWaiters();                             // 立刻结束在途非流式请求的等待（不等墙钟）
   try { if (ST.abortCtl && typeof ST.abortCtl.abort === 'function') { ST.abortCtl.abort(); cut.push('流式'); } } catch (e) { opfErr('stop: abort stream', e); }
+  try {
+    if (task && task.ctl && task.ctl !== ST.abortCtl && typeof task.ctl.abort === 'function') { task.ctl.abort(); cut.push('流式(任务)'); }
+  } catch (e) { opfErr('stop: abort task stream', e); }
   try { abortRawWait().then(function (ok) { if (ok) opfLog('已发送 /abort'); }); cut.push('主 API'); } catch (e) { opfErr('stop: /abort', e); }
   // 立刻把按钮/状态切到"停止中"，让界面马上有反应（真正的收尾在各自 finally 里）
   renderRunButtons();
   toast('已请求停止：正在中止当前请求…', 'warning');
-  opfLog('stopGeneration：已请求停止', cut);
+  opfLog('stopGeneration：已请求停止', cut, task ? ('runId=' + task.runId) : '');
   return true;
 }
 // 值得重roll的失败：超时/停顿、以及网关类与空返回——与 ⑤ 页 rxDiagError 的口径一致
@@ -808,6 +874,7 @@ function segRetryReason(err, timeoutMs) {
 }
 
 async function runOne(phase) {
+  var task = ST.task;
   setPhase(phase.id, 'run');
   var msgs = ST.msgs;
   // 一轮 = 任务（system，阶段规范那一整块） + 本轮输入（user）
@@ -817,9 +884,11 @@ async function runOne(phase) {
     // 流式档下把「已收 N 字 / 已用 Ns」实时写进本步的结果区——
     // 非流式时这条回调不会触发，界面行为与从前一致。
     var resp = await callModelSeg(msgs, phase.title, function (note) {
+      if (task && !opfTaskAlive(task)) return;   // 旧任务的流式进度不得写进新界面
       var pre = ST.elPre && ST.elPre[phase.id];
       if (pre && note) pre.textContent = '◇ ' + note;
     });
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
     ST.results[phase.id] = resp;
     msgs.push({ role: 'assistant', content: resp });
     // 过长时丢弃最早若干条 assistant 结果，防止超上下文。
@@ -843,13 +912,19 @@ async function runOne(phase) {
   }
 }
 
-function isStop() { return ST.stopReq; }
+// 停止判定：传 task 就只认这次任务自己的停止（旧任务在 ST.stopReq 被新任务复位后仍能退出）；
+// 不传时退回全局标志，兼容旧调用与没有 TaskContext 的测试/外部脚本。
+function isStop(task) {
+  if (task) return !!task.aborted || (ST.task === task && !!ST.stopReq);
+  return !!ST.stopReq;
+}
 function waitTick() { return new Promise(function (r) { setTimeout(r, 0); }); }
 
 async function runAll() {
   if (ST.running) { toast('已经在运行中'); return; }
   var s = getSettings();
-  ST.running = true; ST.stopReq = false; ST.finalJson = null; ST.finalText = '';
+  var task = opfNewTask('开局预设（全流程）');
+  ST.finalJson = null; ST.finalText = '';
   ST._freshDraft = true;
   dirsReset();
   ST.userName = currentUserName();
@@ -880,7 +955,7 @@ async function runAll() {
   } catch (e) {
     toast('生成出错：' + (e && e.message ? e.message : e), 'error');
   } finally {
-    ST.running = false;
+    opfFinishTask(task);
     renderRunButtons();
   }
 }
@@ -1613,7 +1688,7 @@ async function runFrom(pid){
   for (var i = 0; i < PHASES.length; i++) if (PHASES[i].id === pid) { start = i; break; }
   if (start < 0) return;
   if (start === 0) { renderSteps(); await runAll(); return; }
-  ST.running = true; ST.stopReq = false;
+  var task = opfNewTask('runFrom');
   ST._freshDraft = (start === 0);
   ST.finalJson = null; ST.finalText = "";      // 从中间重跑后旧汇总已经过期，不能留在导出/复制里
   try { renderJsonOut(null, []); } catch (e) {}
@@ -1630,7 +1705,7 @@ async function runFrom(pid){
     for (var k = 0; k < start; k++) {
       var ph = PHASES[k];
       var had = ST.results[ph.id];
-      if (!had) { toast("前面步骤尚未完成，请先用「生成初稿」", "warning"); ST.running = false; renderRunButtons(); return; }
+      if (!had) { toast("前面步骤尚未完成，请先用「生成初稿」", "warning"); opfFinishTask(task); renderRunButtons(); return; }
       sxTurn(phasePrompt(ph), '按上面的阶段要求，完成「' + ph.title + '」这一栏。若该栏确实没有合适内容，回复“无”。').forEach(function (m) { msgs.push(m); });
       msgs.push({ role: "assistant", content: had });
     }
@@ -1643,7 +1718,7 @@ async function runFrom(pid){
     }
     if (isStop()) toast("已停止");
   } catch (e) { toast("生成出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 
 function renderJsonOut(obj, warns){
@@ -1726,7 +1801,7 @@ async function refinePhase(pid, direction){
   if (!ST.results[pid]) { toast("该步还没有可精修的内容，请先“生成初稿”", "warning"); return; }
   var dir = (direction || "").trim();
   if (!dir) dir = "整体打磨：修正设定漏洞、提升与角色/背景的契合度与文笔，条目数量与格式保持不变。";
-  ST.running = true; ST.stopReq = false; setPhase(pid, "run"); renderRunButtons();
+  var task = opfNewTask('refinePhase'); setPhase(pid, "run"); renderRunButtons();
   try {
     var s = getSettings();
     try { ST.contextText = s.includeCard ? collectCardText() : (ST.contextText || ""); } catch (e) { opfErr('refine context', e); }
@@ -1760,7 +1835,7 @@ async function refinePhase(pid, direction){
   } catch (e) {
     setPhase(pid, "err");
     toast("精修本步出错：" + (e && e.message ? e.message : e), "error");
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function suggestPhaseDirections(pid){
   if (ST.running) { toast("已有任务进行中（单线程），请稍候"); return; }
@@ -1774,8 +1849,7 @@ async function suggestPhaseDirections(pid){
   var askTask = "请针对【" + phase.title + "】这一栏的现有内容，结合开局需求给出 2-3 条只针对本栏的修改方向。每条一行、≤50字、去掉编号外多余的话、直接可点；必须符合世界规则限制。\n[世界规则·创作限制]\n" + WORLD_RULES;
   var askUser = "[开局需求]\n" + demand + "\n[本栏现有内容]\n" + cur;
   var msgs = sxMessages(buildSystemContent() + '\n\n' + buildWorkNote() + '\n\n' + askTask, askUser);
-  var old = ST.running;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('suggestPhaseDirections'); renderRunButtons();
   try {
     var resp = await callModel(msgs);
     var list = [];
@@ -1787,7 +1861,7 @@ async function suggestPhaseDirections(pid){
     renderPhaseChips(pid, list.slice(0, 3));
   } catch (e) {
     toast("该步建议生成失败：" + (e && e.message ? e.message : e), "error");
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 function renderPhaseChips(pid, list){
   var box = getEl("opf-ref-chips-" + pid); if (!box) return;
@@ -3537,7 +3611,7 @@ async function runPresetLinkage() {
   var stEl = getEl('opf-lk-status');
   var runB = getEl('opf-lk-run');
   var undoB = getEl('opf-lk-undo');
-  ST.running = true; ST.stopReq = false;
+  var task = opfNewTask('runPresetLinkage');
   if (runB) runB.disabled = true;
   renderRunButtons();
   if (repEl) { repEl.style.display = ''; repEl.textContent = '交火处理中…（第一步：审查报告）'; }
@@ -3594,7 +3668,7 @@ async function runPresetLinkage() {
     if (stEl) stEl.textContent = '失败：' + (e && e.message ? e.message : e);
     toast('交火处理出错：' + (e && e.message ? e.message : e), 'error');
   } finally {
-    ST.running = false;
+    opfFinishTask(task);
     if (runB) runB.disabled = false;
     renderRunButtons();
   }
@@ -4475,7 +4549,7 @@ async function libAiGenerate(category) {
     if (total && !libConfirm('AI 生成会按分类替换当前库里的条目（共 ' + total + ' 条），继续？', true)) return;
   }
   var label = category ? (libGroup(category).label + '条目') : '全套条目';
-  ST.running = true; ST.stopReq = false;
+  var task = opfNewTask('libAiGenerate');
   libSetBusy(true);
   libStatus('AI 正在按概要写' + label + '…（模型返回前页面看起来是静止的）');
   try {
@@ -4490,7 +4564,7 @@ async function libAiGenerate(category) {
   } catch (e) {
     libStatus('AI 生成出错：' + (e && e.message ? e.message : e));
     toast('AI 生成出错：' + (e && e.message ? e.message : e), 'error');
-  } finally { ST.running = false; libSetBusy(false); }
+  } finally { opfFinishTask(task); libSetBusy(false); }
 }
 // AI 生成期间把页内按钮全禁掉，避免边生成边改库造成两套状态。
 function libSetBusy(on) {
@@ -6507,7 +6581,7 @@ async function runCharDraft(){
   ST.char.demand = (d && d.value || "").trim();
   ST.char.ref = (r && r.value || "").trim();
   if (!ST.char.demand) { toast("请先填写角色需求", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runCharDraft'); renderRunButtons();
   segUndoPush(ST.char, "分段初稿", ST.char.segs);
   var msgs = charMessages(charSystemContent() + '\n\n' + charUser0(), charDemand());
   try {
@@ -6519,7 +6593,7 @@ async function runCharDraft(){
     if (isStop()) toast("已停止");
     else toast("分段初稿完成：可继续「⚔ 交火梳理」", "success");
   } catch (e) { toast("分段生成出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 async function runCharSeg(seg, msgs, idx){
   charSetSeg(seg.id, "run");
@@ -6554,13 +6628,13 @@ async function runCharFrom(pid){
   var d = getEl("opf-char-demand"); var r = getEl("opf-char-ref");
   ST.char.demand = (d && d.value || "").trim(); ST.char.ref = (r && r.value || "").trim();
   if (!ST.char.demand) { toast("请先填写角色需求", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runCharFrom'); renderRunButtons();
   segUndoPush(ST.char, "重跑「" + CHAR_SEGS[start].title + "」及后续", ST.char.segs);
   var msgs = charMessages(charSystemContent() + '\n\n' + charUser0(), charDemand());
   try {
     for (var k = 0; k < start; k++) {
       var ph = CHAR_SEGS[k];
-      if (!ST.char.segs[ph.id]) { toast("前面分段尚未完成，请先「分段初稿」", "warning"); ST.running = false; renderRunButtons(); return; }
+      if (!ST.char.segs[ph.id]) { toast("前面分段尚未完成，请先「分段初稿」", "warning"); opfFinishTask(task); renderRunButtons(); return; }
       sxTurn("【分段" + (k + 1) + "/" + CHAR_SEGS.length + "：" + ph.title + "】\n" + macroFill(CHAR_SEG_PROMPTS[ph.id] || ""), '按上面的分段要求，只完成「' + ph.title + '」这一段。').forEach(function (m) { msgs.push(m); });
       msgs.push({ role: "assistant", content: ST.char.segs[ph.id] });
     }
@@ -6571,7 +6645,7 @@ async function runCharFrom(pid){
     }
     if (isStop()) toast("已停止");
   } catch (e) { toast("生成出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 async function refineCharSeg(pid, dir){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
@@ -6582,7 +6656,7 @@ async function refineCharSeg(pid, dir){
   if (!dirT) dirT = "修正本段内部矛盾与格式问题，使其与其它段落一致；不新增设定。";
   var frozen = "";
   CHAR_SEGS.forEach(function (s2) { if (s2.id !== pid && ST.char.segs[s2.id]) frozen += "\n\n【" + s2.title + "】\n" + ST.char.segs[s2.id]; });
-  ST.running = true; ST.stopReq = false; renderRunButtons(); charSetSeg(pid, "run");
+  var task = opfNewTask('refineCharSeg'); renderRunButtons(); charSetSeg(pid, "run");
   try {
     var msgs = charMessages(charSystemContent() + '\n\n' + charUser0(), charDemand());
     var msg = "【定点修改：只改「" + seg.title + "」这一段】\n\n[用户指令]\n" + dirT + "\n\n[本段现行内容]\n" + ST.char.segs[pid] + "\n\n[冻结区块（其它分段原样保留，一个字都不许改；若发现其它段有问题，最多在结尾另起一行写“备注：建议检查XX段…”提示，不得代改）]\n" + frozen + "\n\n[二创角色·规则约束]\n" + CHAR_RULES + "\n\n要求：只输出修改后的【" + seg.title + "】内容；修改严格限定在用户指令范围内，未要求的地方保持原样，不要顺手润色、扩写或重排。\n若该指令与本段无关、或本段确实无需改动，只输出四个字「无改动」，不要写任何前言、依据说明或称呼；不要用一句话代替正文。";
@@ -6600,7 +6674,7 @@ async function refineCharSeg(pid, dir){
     charSetSeg(pid, "ok"); renderCharSegOut(pid);
     toast("已修改【" + seg.title + "】（其余分段未动）" + (g.note ? "；" + g.note : ""));
   } catch (e) { charSetSeg(pid, "err"); toast("定点修改出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 async function suggestCharDir(pid){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
@@ -6613,7 +6687,7 @@ async function suggestCharDir(pid){
   var askTask = "请针对二创角色的【" + seg.title + "】这一段现有内容，给出 2-3 条只针对本段的修改方向。每条一行、≤50字、去掉编号外多余的话、直接可点；必须符合角色规则与联动一致性。\n[二创角色·规则约束]\n" + CHAR_RULES;
   var askUser = "[角色需求]\n" + demand + "\n[本段现有内容]\n" + cur;
   var msgs = charMessages(charSystemContent() + '\n\n' + charUser0() + '\n\n' + askTask, askUser);
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('suggestCharDir'); renderRunButtons();
   try {
     var resp = await callModel(msgs);
     var list = [];
@@ -6624,7 +6698,7 @@ async function suggestCharDir(pid){
     if (!list.length) list = ["让本段与其它段落更咬合", "补充细节/删除冗余", "让数值与格式更合规"];
     renderCharChips(pid, list.slice(0, 3));
   } catch (e) { toast("该段建议生成失败：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function renderCharChips(pid, list){
   var box = getEl("opf-ref-chips-c" + pid); if (!box) return;
@@ -6641,7 +6715,7 @@ async function runCharLinkage(){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
   var done = CHAR_SEGS.filter(function (s) { return ST.char.segs[s.id]; });
   if (done.length < CHAR_SEGS.length) { toast("请先完成全部分段初稿（" + CHAR_SEGS.length + "/" + CHAR_SEGS.length + "）", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runCharLinkage'); renderRunButtons();
   var report = getEl("opf-char-report"); if (report) report.textContent = "交火梳理中…（第一步：整体审查）";
   try {
     // ---- 第一步：只出报告，不重写段落（输出小，避免一次生成全部段落被截断）----
@@ -6680,7 +6754,7 @@ async function runCharLinkage(){
     else if (blocked.length) toast("交火梳理完成：改写 " + changed + " 段，拦下 " + blocked.length + " 段（原文已保留，见报告）", "warning");
     else toast("交火梳理完成：报告已生成，联动修订应用到 " + changed + " 段（无需改动 " + same + " 段）", "success");
   } catch (e) { toast("交火梳理出错：" + (e && e.message ? e.message : e), "error"); if (report) report.textContent = "梳理失败：" + (e && e.message ? e.message : e); }
-  finally { ST.running = false; renderRunButtons(); charUndoState(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charUndoState(); charDraftCacheSave(); }
 }
 function charNameGuess(){
   var base = ST.char.segs.base || "";
@@ -6692,7 +6766,7 @@ async function finalizeChar(){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
   var done = CHAR_SEGS.filter(function (s) { return ST.char.segs[s.id]; });
   if (!done.length) { toast("还没有角色稿件，请先「分段初稿」", "warning"); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('finalizeChar'); renderRunButtons();
   var outEl = getEl("opf-char-out"); if (outEl) outEl.textContent = "封装中…";
   var noteEl = getEl("opf-char-outnote"); if (noteEl) noteEl.textContent = "";
   try {
@@ -6711,7 +6785,7 @@ async function finalizeChar(){
     if (y.ok && !warns.length) toast("已按 YAML 规范封装完成（可复制，粘进世界书 DLC 条目）", "success");
     else toast("已封装" + (warns.length ? "（" + warns.length + " 条 YAML 提示，见输出区上方）" : ""), "warning");
   } catch (e) { toast("最终封装出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); charDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); charDraftCacheSave(); }
 }
 // 从回复中提取 ```yaml 代码块（找不到围栏则原文兜底）
 function extractYamlChar(text){
@@ -7310,7 +7384,7 @@ async function runDestDraft(){
   ST.dest.demand = (d && d.value || '').trim();
   ST.dest.ref = (r && r.value || '').trim();
   if (!ST.dest.demand) { toast('请先填写命定系统需求', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runDestDraft'); renderRunButtons();
   segUndoPush(ST.dest, '分段初稿', ST.dest.segs);
   var msgs = destMessages();
   try {
@@ -7322,7 +7396,7 @@ async function runDestDraft(){
     if (isStop()) toast('已停止');
     else toast('分段初稿完成：可继续「⚔ 交火梳理」', 'success');
   } catch (e) { toast('分段生成出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 async function runDestSeg(seg, msgs, idx){
   destSetSeg(seg.id, 'run');
@@ -7353,13 +7427,13 @@ async function runDestFrom(pid){
   var d = getEl('opf-dest-demand'); var r = getEl('opf-dest-ref');
   ST.dest.demand = (d && d.value || '').trim(); ST.dest.ref = (r && r.value || '').trim();
   if (!ST.dest.demand) { toast('请先填写命定系统需求', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runDestFrom'); renderRunButtons();
   segUndoPush(ST.dest, '重跑「' + destSegs()[start].title + '」及后续', ST.dest.segs);
   var msgs = destMessages();
   try {
     for (var k = 0; k < start; k++) {
       var ph = destSegs()[k];
-      if (!ST.dest.segs[ph.id]) { toast('前面分段尚未完成，请先「分段初稿」', 'warning'); ST.running = false; renderRunButtons(); return; }
+      if (!ST.dest.segs[ph.id]) { toast('前面分段尚未完成，请先「分段初稿」', 'warning'); opfFinishTask(task); renderRunButtons(); return; }
       msgs.push({ role: 'user', content: '【分段' + (k + 1) + '/' + destSegs().length + '：' + ph.title + '】\n' + macroFill(destSegPrompt(ph.id)) });
       msgs.push({ role: 'assistant', content: ST.dest.segs[ph.id] });
     }
@@ -7370,7 +7444,7 @@ async function runDestFrom(pid){
     }
     if (isStop()) toast('已停止');
   } catch (e) { toast('生成出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 async function refineDestSeg(pid, dir){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -7381,7 +7455,7 @@ async function refineDestSeg(pid, dir){
   if (!dirT) dirT = '修正本段内部矛盾与格式问题，使其与其它段落一致；不新增设定。';
   var frozen = '';
   destSegs().forEach(function (s2) { if (s2.id !== pid && ST.dest.segs[s2.id]) frozen += '\n\n【' + s2.title + '】\n' + ST.dest.segs[s2.id]; });
-  ST.running = true; ST.stopReq = false; renderRunButtons(); destSetSeg(pid, 'run');
+  var task = opfNewTask('refineDestSeg'); renderRunButtons(); destSetSeg(pid, 'run');
   try {
     var msgs = destMessages();
     var msg = '【定点修改：只改「' + seg.title + '」这一段】\n\n[用户指令]\n' + dirT + '\n\n[本段现行内容]\n' + ST.dest.segs[pid] + '\n\n[冻结区块（其它分段原样保留，一个字都不许改；若发现其它段有问题，最多在结尾另起一行写“备注：建议检查XX段…”提示，不得代改）]\n' + frozen + '\n\n[命定系统·规则约束]\n' + DEST_RULES + '\n\n要求：只输出修改后的【' + seg.title + '】内容；修改严格限定在用户指令范围内，未要求的地方保持原样，不要顺手润色、扩写或重排。\n若该指令与本段无关、或本段确实无需改动，只输出四个字「无改动」，不要写任何前言、依据说明或称呼；不要用一句话代替正文。';
@@ -7400,7 +7474,7 @@ async function refineDestSeg(pid, dir){
     if (ST.dest.body) destFinalizeScript(true);          // 分段一变，成品由脚本重新拼装（不再让模型重抄）
     toast('已修改【' + seg.title + '】（其余分段未动）' + (ST.dest.body ? '，成品已重新拼装' : '') + (g.note ? '；' + g.note : ''));
   } catch (e) { destSetSeg(pid, 'err'); toast('定点修改出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 async function suggestDestDir(pid){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -7412,7 +7486,7 @@ async function suggestDestDir(pid){
   var askTask = '请针对命定系统的【' + seg.title + '】这一段现有内容，给出 2-3 条只针对本段的修改方向。每条一行、≤50字、去掉编号外多余的话、直接可点；必须符合命定系统规则与联动一致性。\n[命定系统·规则约束]\n' + DEST_RULES;
   var askUser = '[需求]\n' + (ST.dest.demand || '(未填写)') + '\n[本段现有内容]\n' + cur;
   var msgs = destMessages(destSystemContent() + '\n\n' + destUser0() + '\n\n' + askTask, askUser);
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('suggestDestDir'); renderRunButtons();
   try {
     var resp = await callModel(msgs);
     var list = [];
@@ -7423,7 +7497,7 @@ async function suggestDestDir(pid){
     if (!list.length) list = ['让本段与其它分段更咬合', '补齐缺失的字段/数值档位', '让口吻与命定之灵人设一致'];
     renderDestChips(pid, list.slice(0, 3));
   } catch (e) { toast('该段建议生成失败：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function renderDestChips(pid, list){
   var box = getEl('opf-ref-chips-d' + pid); if (!box) return;
@@ -7440,7 +7514,7 @@ async function runDestLinkage(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var done = destSegs().filter(function (s) { return ST.dest.segs[s.id]; });
   if (done.length < destSegs().length) { toast('请先完成全部分段初稿（' + destSegs().length + ' 段）', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('runDestLinkage'); renderRunButtons();
   var report = getEl('opf-dest-report'); if (report) report.textContent = '交火梳理中…（第一步：整体审查）';
   try {
     var all = destSegs().map(function (s) { return '<<<SEG:' + s.id + '>>>\n' + String(ST.dest.segs[s.id] || '').slice(0, 1800); }).join('\n\n');
@@ -7477,7 +7551,7 @@ async function runDestLinkage(){
     else if (blocked.length) toast('交火梳理完成：改写 ' + changed + ' 段，拦下 ' + blocked.length + ' 段（原文已保留，见报告）', 'warning');
     else toast('交火梳理完成：报告已生成，联动修订应用到 ' + changed + ' 段（无需改动 ' + same + ' 段）' + (ST.dest.body ? '，成品已重新拼装' : ''), 'success');
   } catch (e) { toast('交火梳理出错：' + (e && e.message ? e.message : e), 'error'); if (report) report.textContent = '梳理失败：' + (e && e.message ? e.message : e); }
-  finally { ST.running = false; renderRunButtons(); destUndoState(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destUndoState(); destDraftCacheSave(); }
 }
 function destCoreNameGuess(){
   var f = String(ST.dest.segs.frame || '');
@@ -7503,7 +7577,7 @@ function destReviewSegId(s){
 async function destAiReview(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   if (!ST.dest || !ST.dest.body) { toast('请先点「🎁 脚本封装」（拼出正文后再检查）', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('destAiReview'); renderRunButtons();
   var box = getEl('opf-dest-review'), rb = getEl('opf-dest-reviewbox');
   if (box) box.textContent = '';
   if (rb) rb.textContent = '检查中…（只审校、不改写）';
@@ -7535,7 +7609,7 @@ async function destAiReview(){
     destRenderReview();
     toast(issues.length ? ('AI 检查完成：' + issues.length + ' 条问题（每条都能一键回到对应分段修，改完自动重新拼装）') : 'AI 检查完成：没有发现问题', issues.length ? 'warning' : 'success');
   } catch (e) { toast('AI 检查出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 function destRenderReview(){
   var box = getEl('opf-dest-review'), rb = getEl('opf-dest-reviewbox');
@@ -7587,7 +7661,7 @@ async function finalizeDest(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var done = destSegs().filter(function (s) { return ST.dest.segs[s.id]; });
   if (!done.length) { toast('还没有任何分段内容，请先「分段初稿」', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('finalizeDest'); renderRunButtons();
   var outEl = getEl('opf-dest-out'); if (outEl) outEl.textContent = '封装中…';
   var noteEl = getEl('opf-dest-outnote'); if (noteEl) noteEl.textContent = '';
   try {
@@ -7610,7 +7684,7 @@ async function finalizeDest(){
     if (ex.ok && !ST.dest.outNote.length) toast('已封装完成：YAML 框架 + 条目正文（正文可单独复制后粘进世界书）', 'success');
     else toast('已封装' + (ST.dest.outNote.length ? '（' + ST.dest.outNote.length + ' 条自检提示，见输出区上方）' : ''), 'warning');
   } catch (e) { toast('最终封装出错：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); destDraftCacheSave(); }
+  finally { opfFinishTask(task); renderRunButtons(); destDraftCacheSave(); }
 }
 function extractDestEntry(text){
   var F = fence();
@@ -9845,7 +9919,7 @@ async function refineAnalyze(){
   }
   refineInit(); ST.refine.src = src;
   if (!ST.refine.scan) ST.refine.scan = refineScan(src).text;
-  ST.running = true; ST.stopReq = false; renderRunButtons(); refineNote('① 整体分析中…（只读，不会改动任何内容）');
+  var task = opfNewTask('refineAnalyze'); renderRunButtons(); refineNote('① 整体分析中…（只读，不会改动任何内容）');
   try {
     var msg = '[待修改的二创核心（唯一的分析对象；下面的【世界设定参考】不是它的一部分）]\n'
       + '<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
@@ -9866,7 +9940,7 @@ async function refineAnalyze(){
     refineRender(); refineCacheSave();
     toast(j ? (taint0.length ? ('① 分析完成，但材料隔离核对发现 ' + taint0.length + ' 段疑似串台（见分析面板）') : '① 分析完成（概况已列在下方）') : '① 模型返回的不是 JSON，已原样显示', (j && !taint0.length) ? 'success' : 'warning');
   } catch (e) { toast('分析出错：' + (e && e.message ? e.message : e), 'error'); refineNote('分析失败'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function refineFormatAnalysis(j){
   var L = [];
@@ -9919,7 +9993,7 @@ async function refinePlan(){
   if (!src.trim()) { toast('先载入核心文本', 'warning'); return; }
   if (!req) { toast('先写下你的修改意见', 'warning'); return; }
   ST.refine.src = src; ST.refine.request = req;
-  ST.running = true; ST.stopReq = false; renderRunButtons(); refineNote('② 分析你的意见中…（仍然不会改动正文）');
+  var task = opfNewTask('refinePlan'); renderRunButtons(); refineNote('② 分析你的意见中…（仍然不会改动正文）');
   try {
     var msg = '[待修改的二创核心（唯一会被改动的对象）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n[已完成的整体分析]\n' + (ST.refine.analysis || '（无，可先点①）')
@@ -9945,7 +10019,7 @@ async function refinePlan(){
     refineRender(); refineCacheSave(); refineSyncButtons();
     toast(j ? ('② 已给出改法与影响评估——确认无误后可点「' + (getEl('opf-rf-apply') || {}).textContent + '」' + (ST.refine.steps.length > 1 ? '（本次拆成 ' + ST.refine.steps.length + ' 步，逐步落地，避免一次输出太大被截断）' : '')) : '② 模型返回的不是 JSON，已原样显示', j ? 'success' : 'warning');
   } catch (e) { toast('分析意见出错：' + (e && e.message ? e.message : e), 'error'); refineNote('分析意见失败'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function refineFormatPlan(j){
   var L = [];
@@ -9982,7 +10056,7 @@ async function refineSuggest(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var src = refineReadSrc();
   if (!src.trim()) { toast('先载入核心文本', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('refineSuggest'); renderRunButtons();
   try {
     var msg = '[待修改的二创核心（只针对它提方向；不要提世界参考里的规则）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n请给出 3~5 条**不破坏现有设计**的优化方向（每条一行、≤40字、具体可执行），例如补齐缺口、让某条规则更自洽、增加与既有功能的联动。不要输出正文，不要提"重写/重构"，也不要建议"补上世界规则里的某某"（那是参考资料，不属于这个核心）。';
@@ -9997,7 +10071,7 @@ async function refineSuggest(){
     if (box) box.value = list.slice(0, 6).join('\n');
     toast('已把 ' + Math.min(6, list.length) + ' 条方向填进意见框，可挑一条或改写后再点「② 分析这条意见」', 'success');
   } catch (e) { toast('生成方向失败：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function refineApply(mode){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -10013,7 +10087,7 @@ async function refineApply(mode){
   var cur = steps[si] || null;
   var sizeCap = ST.refine.sizeCap || 1200;
   var stepLabel = steps.length ? ('第 ' + (si + 1) + '/' + steps.length + ' 步' + (cur && cur.title ? '（' + cur.title + '）' : '')) : '一步到位';
-  ST.running = true; ST.stopReq = false; renderRunButtons(); refineNote('③ ' + stepLabel + '：正在生成补丁（锚点 + 新内容）…');
+  var task = opfNewTask('refineApply'); renderRunButtons(); refineNote('③ ' + stepLabel + '：正在生成补丁（锚点 + 新内容）…');
   try {
     var doneList = steps.slice(0, si).map(function (s, i) { return (i + 1) + '. [' + (s.done ? '已完成' : '未完成') + '] ' + (s.title || '') + '——' + (s.detail || ''); });
     // ③ 这一步要把整份工作稿交给模型（锚点必须来自这里，不能凭记忆）
@@ -10235,7 +10309,7 @@ async function refineApply(mode){
       : (stepLabel + ' 已落地 ' + res.applied.length + ' 处变更，保真校验通过'), warn ? 'warning' : 'success');
     refineNote('③ ' + stepLabel + ' 完成' + (remain > 0 ? '（还剩 ' + remain + ' 步）' : '（全部完成）') + (warn ? '（' + warn + ' 项待核对）' : ''));
   } catch (e) { toast('置入出错：' + (e && e.message ? e.message : e), 'error'); refineNote('置入失败'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 // 按当前状态刷新 ③ 区按钮文案（分步时显示"第 N 步"）
 function refineSyncButtons(){
@@ -10366,7 +10440,7 @@ async function rxDoParse() {
   if (!txt) { toast('请先粘贴核心全文（含语言格式节）', 'warning'); return; }
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   ST.rx.core = txt;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxDoParse'); renderRunButtons();
   var box0 = getEl('opf-rx-parsed'); if (box0) box0.textContent = 'AI 解析中…（失败会自动回退到脚本解析）';
   var parsed = null, engine = 'ai', notes = [];
   try {
@@ -10383,7 +10457,7 @@ async function rxDoParse() {
   if (!ST.rx.coreName || engine === 'script') ST.rx.coreName = rxDecideCoreName(txt, parsed);
   rxShowParsed(parsed, engine, notes);
   rxBuildItems(parsed);
-  ST.running = false; renderRunButtons(); rxCacheSave();
+  opfFinishTask(task); renderRunButtons(); rxCacheSave();
   toast('解析完成（' + (engine === 'ai' ? 'AI' : '脚本') + '）：' + parsed.formats.length + ' 套格式，已生成 ' + ST.rx.items.length + ' 条正则草稿', parsed.formats.length ? 'success' : 'warning');
 }
 function rxDoParseScript() {
@@ -10887,7 +10961,7 @@ async function rxAutoFixAll() {
     return;
   }
   if (!window.confirm('本地能修的已经修完：\n' + (localLog.join('\n') || '（无）') + '\n\n还剩 ' + left.length + ' 项需要 AI 改写（如 $n 引用越界、mood 未分支、体量偏离、匹配不上范例）。现在让 AI 修吗？')) return;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxAutoFixAll'); renderRunButtons();
   try {
     var byItem = [];
     left.forEach(function (x) { var g = byItem.filter(function (y) { return y.it === x.it; })[0]; if (g) g.list.push(x.is); else byItem.push({ it: x.it, list: [x.is] }); });
@@ -10904,7 +10978,7 @@ async function rxAutoFixAll() {
     toast('自动修复完成：本地 ' + localLog.length + ' 项，AI 修复 ' + okN + ' 项（剩余项见自检区）', okN ? 'success' : 'warning');
   } catch (e) {
     toast('AI 修复出错：' + rxDiagError(e), 'error');
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 // ---------- 生成后修改：用户提要求，AI 只改被要求的部分 ----------
 // 补丁模式（默认）：仍然把完整 CSS 作为输入发给模型，但**只要求它输出要改的规则**，
@@ -10972,7 +11046,7 @@ async function rxRefineItem(item, dir, scope) {
   var text = String(dir || '').trim();
   if (!text) { toast('先写一句修改要求，例如「边框改成金色、字号大一点、去掉动效」', 'warning'); return; }
   var f = rxItemFormat(item);
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxRefineItem'); renderRunButtons();
   var st = getEl('opf-rx-statusline');
   if (st) st.textContent = '按你的要求修改中…';
   try {
@@ -10998,12 +11072,12 @@ async function rxRefineItem(item, dir, scope) {
   } catch (e) {
     toast('修改出错：' + rxDiagError(e), 'error');
     if (st) st.textContent = '修改出错：' + rxDiagError(e).slice(0, 120);
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function rxSuggestItem(item, idx) {
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var box = getEl('opf-rx-chips-' + idx); if (!box) return;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxSuggestItem'); renderRunButtons();
   try {
     var ask = '下面是一个「对话美化正则」当前的 CSS 与骨架。请给出 2~3 条**只针对样式**的具体修改方向（每条一行、≤30字、直接可执行，例如"边框换成暗金色渐变"）。不要输出 CSS 本身。\n\n[当前 CSS]\n' + rxItemCss(item).slice(0, 2000) + '\n\n[骨架]\n' + rxSkeleton(item, rxItemFormat(item));
     var resp = await rxStreamCall(sxMessages(null, ask, null, RX_PAGE_VOICE_CSS), null, { phase: '建议', idleMs: 20000, maxMs: 90000, maxTokens: 1500 });
@@ -11021,7 +11095,7 @@ async function rxSuggestItem(item, idx) {
       box.appendChild(b);
     });
   } catch (e) { toast('生成建议失败：' + rxDiagError(e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 // ---------- 524 / 超时诊断：把 Cloudflare 的 8KB HTML 变成一句人话 ----------
 function rxDiagError(err) {
@@ -11793,7 +11867,7 @@ async function rxGenerate() {
   rxForceSt = !rxTransportUsable(cfgNow);
   if (rxForceSt) toast('当前「生成传输」配置不完整（' + rxTransportWhy(cfgNow) + '），本次改用酒馆主 API 生成；补全后可再试流式', 'warning');
   var streaming = !rxForceSt;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('rxGenerate'); renderRunButtons();
   rxLiveTick.last = 0;
   var log = [];
   var shrink = 1;
@@ -11876,7 +11950,7 @@ async function rxGenerate() {
     toast('生成替换体出错：' + rxDiagError(e) + '（已生成的部分保留，可再点一次续做）', 'error');
     var st3 = getEl('opf-rx-statusline'); if (st3) st3.textContent = '出错：' + rxDiagError(e).slice(0, 160);
   } finally {
-    ST.running = false; renderRunButtons();
+    opfFinishTask(task); renderRunButtons();
     rxRenderItems(); rxCacheSave();
   }
 }
@@ -11925,14 +11999,14 @@ function rxDoCheck(showToast) {
         var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'opf-step-act'; b4.textContent = '✨ AI 修这条';
         b4.addEventListener('click', async function () {
           if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
-          ST.running = true; ST.stopReq = false; renderRunButtons();
+          var task = opfNewTask('rxDoCheck'); renderRunButtons();
           var stl = getEl('opf-rx-statusline'); if (stl) stl.textContent = 'AI 修复：' + x.issue.msg;
           try {
             var ch = await rxAutoFixAi(x.item, [x.issue]);
             rxRenderItems(); rxCacheSave(); rxDoCheck(false);
             toast(ch.length ? ('已修复（' + ch.join('、') + '）') : '模型没有返回可用的修复', ch.length ? 'success' : 'warning');
           } catch (e) { toast('AI 修复出错：' + rxDiagError(e), 'error'); }
-          finally { ST.running = false; renderRunButtons(); }
+          finally { opfFinishTask(task); renderRunButtons(); }
         });
         row.appendChild(b4);
       }
@@ -13657,7 +13731,7 @@ async function atlDoGenerate() {
   var A = atlInit();
   if (!String(A.buf.req || '').trim() && !String(A.buf.ref || '').trim()) { atlStat(ATL_TIPS.needReq); toast('先写一句需求（或粘一段参考），再生成', 'warning'); return; }
   var wasBound = atlBoundItem();          // 生成＝造新的一条：成功后解绑，避免保存时覆盖上一条
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoGenerate'); atlSetRunning(true);
   try {
     var msgs = atlMessages(atlSystem(A.buf.kind, 'gen'), atlGenPrompt());
     var raw = await atlCall(msgs, '生成');
@@ -13689,7 +13763,7 @@ async function atlDoGenerate() {
     atlStat('生成失败：' + atlDiag(e));
     atlStat('生成失败：' + atlDiag(e));
     toast('生成失败：' + atlDiag(e), 'error');
-  } finally { ST.running = false; atlSetRunning(false); }
+  } finally { opfFinishTask(task); atlSetRunning(false); }
 }
 async function atlDoFix() {
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -13698,7 +13772,7 @@ async function atlDoFix() {
   if (!String(A.buf.yaml || '').trim()) { atlStat(ATL_TIPS.needReq); toast('还没有可改的产出：先生成一件，或把工作区里的条目「打开」进来', 'warning'); return; }
   if (!dir) { atlStat(ATL_TIPS.needDir); toast('先写一句改进要求，例如「品质降到优良、补一条反噬代价」', 'warning'); return; }
   var before = String(A.buf.yaml);
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoFix'); atlSetRunning(true);
   try {
     var msgs = atlMessages(atlSystem(A.buf.kind, 'fix'), atlFixPrompt(dir));
     var raw = await atlCall(msgs, '改进');
@@ -13741,14 +13815,14 @@ async function atlDoFix() {
     atlStat('改进失败：' + atlDiag(e));
     atlStat('改进失败：' + atlDiag(e));
     toast('改进失败：' + atlDiag(e), 'error');
-  } finally { ST.running = false; atlSetRunning(false); }
+  } finally { opfFinishTask(task); atlSetRunning(false); }
 }
 async function atlDoSug() {
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var A = atlInit();
   if (!String(A.buf.yaml || '').trim()) { atlStat(ATL_TIPS.needReq); toast('先生成一件，或打开工作区里的条目，再要建议', 'warning'); return; }
   var box = atlEl('opf-atl-chips'); if (!box) return;
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoSug'); atlSetRunning(true);
   try {
     var raw = await atlCall(atlMessages(null, atlSugPrompt()), '建议');
     var list = [];
@@ -13776,7 +13850,7 @@ async function atlDoSug() {
     toast('生成建议失败：' + atlDiag(e), 'error');
   }
   finally {
-    ST.running = false; atlSetRunning(false);
+    opfFinishTask(task); atlSetRunning(false);
     atlRenderCrossNote('idle');
   }
 }
@@ -13795,7 +13869,7 @@ async function atlDoCross() {
   }
   var useWb = !!(atlEl('opf-atl-usewb') && atlEl('opf-atl-usewb').checked);
   var A = atlInit();
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoCross'); atlSetRunning(true);
   atlRenderCrossNote('running');
   atlProgressStart('交火分析');
   var box = atlEl('opf-atl-crossout');
@@ -13822,7 +13896,7 @@ async function atlDoCross() {
     atlStat(aborted ? '交火分析已中止（未产生报告，上次的报告若要保留请先「⧉ 复制报告」）' : '交火分析失败：' + d);
     atlRenderCrossNote('idle');
     toast((aborted ? '已中止：' : '交火分析失败：') + d, aborted ? 'warning' : 'error');
-  } finally { ST.running = false; atlSetRunning(false); atlProgressStop(); }
+  } finally { opfFinishTask(task); atlSetRunning(false); atlProgressStop(); }
 }
 async function atlDoPing() {
   atlStat('连通性自检：调用模型中…');
@@ -14275,7 +14349,7 @@ async function shxSend() {
   shxRenderMsgs();
   await shxPut('messages', { id: userMsg.id, role: 'user', text: text, ts: userMsg.ts, archived: false });
 
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('shxSend'); renderRunButtons();
   var status = getEl('opf-shx-status'); if (status) status.textContent = '她在翻书…';
   try {
     var mem = await shxBuildMemoryBlock(text);
@@ -14299,7 +14373,7 @@ async function shxSend() {
     toast('对话出错：' + (e && e.message ? e.message : e), 'error');
     if (status) status.textContent = '出错：' + (e && e.message ? e.message : e);
   } finally {
-    ST.running = false; renderRunButtons();
+    opfFinishTask(task); renderRunButtons();
     var st2 = getEl('opf-shx-status'); if (st2 && /翻书/.test(st2.textContent)) st2.textContent = '就绪';
   }
 }
@@ -14313,7 +14387,7 @@ async function shxCompress(silent) {
   var feed = toCompress.map(function (m) { return (m.role === 'user' ? (String(cfg.userName || '').trim() || '旅人') : cfg.herName) + '：' + m.text; }).join('\n');
   var ask = '把下面这段你与{{user}}的对话压缩成「记忆条目」，供以后检索。只输出 JSON，不要解释：\n'
     + '{"标题":"≤20字","要点":["≤40字，最多6条"],"关键词":["3~8个"],"情绪":"一句话"}';
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('shxCompress'); renderRunButtons();
   try {
     // 内部工具调用（记忆压缩）也走同一套头部顺序，但不带世界书正文，避免白烧上下文
     var resp = await callModel(sxMessages(ask, '[对话]\n' + feed.slice(0, 12000), null, SHX_PAGE_VOICE));
@@ -14329,7 +14403,7 @@ async function shxCompress(silent) {
     shxRenderMem();
     if (!silent) toast('已压缩 ' + toCompress.length + ' 条消息为 1 条记忆条目', 'success');
   } catch (e) { if (!silent) toast('压缩失败：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function shxRenderMem() {
   var box = getEl('opf-shx-mem'); if (!box) return;

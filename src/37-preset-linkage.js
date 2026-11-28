@@ -79,7 +79,7 @@ async function runPresetLinkage() {
   var stEl = getEl('opf-lk-status');
   var runB = getEl('opf-lk-run');
   var undoB = getEl('opf-lk-undo');
-  ST.running = true; ST.stopReq = false;
+  var task = opfNewTask('runPresetLinkage');
   if (runB) runB.disabled = true;
   renderRunButtons();
   if (repEl) { repEl.style.display = ''; repEl.textContent = '交火处理中…（第一步：审查报告）'; }
@@ -136,7 +136,7 @@ async function runPresetLinkage() {
     if (stEl) stEl.textContent = '失败：' + (e && e.message ? e.message : e);
     toast('交火处理出错：' + (e && e.message ? e.message : e), 'error');
   } finally {
-    ST.running = false;
+    opfFinishTask(task);
     if (runB) runB.disabled = false;
     renderRunButtons();
   }

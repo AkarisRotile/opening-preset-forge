@@ -256,7 +256,7 @@ async function refineAnalyze(){
   }
   refineInit(); ST.refine.src = src;
   if (!ST.refine.scan) ST.refine.scan = refineScan(src).text;
-  ST.running = true; ST.stopReq = false; renderRunButtons(); refineNote('① 整体分析中…（只读，不会改动任何内容）');
+  var task = opfNewTask('refineAnalyze'); renderRunButtons(); refineNote('① 整体分析中…（只读，不会改动任何内容）');
   try {
     var msg = '[待修改的二创核心（唯一的分析对象；下面的【世界设定参考】不是它的一部分）]\n'
       + '<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
@@ -277,7 +277,7 @@ async function refineAnalyze(){
     refineRender(); refineCacheSave();
     toast(j ? (taint0.length ? ('① 分析完成，但材料隔离核对发现 ' + taint0.length + ' 段疑似串台（见分析面板）') : '① 分析完成（概况已列在下方）') : '① 模型返回的不是 JSON，已原样显示', (j && !taint0.length) ? 'success' : 'warning');
   } catch (e) { toast('分析出错：' + (e && e.message ? e.message : e), 'error'); refineNote('分析失败'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function refineFormatAnalysis(j){
   var L = [];
@@ -330,7 +330,7 @@ async function refinePlan(){
   if (!src.trim()) { toast('先载入核心文本', 'warning'); return; }
   if (!req) { toast('先写下你的修改意见', 'warning'); return; }
   ST.refine.src = src; ST.refine.request = req;
-  ST.running = true; ST.stopReq = false; renderRunButtons(); refineNote('② 分析你的意见中…（仍然不会改动正文）');
+  var task = opfNewTask('refinePlan'); renderRunButtons(); refineNote('② 分析你的意见中…（仍然不会改动正文）');
   try {
     var msg = '[待修改的二创核心（唯一会被改动的对象）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n[已完成的整体分析]\n' + (ST.refine.analysis || '（无，可先点①）')
@@ -356,7 +356,7 @@ async function refinePlan(){
     refineRender(); refineCacheSave(); refineSyncButtons();
     toast(j ? ('② 已给出改法与影响评估——确认无误后可点「' + (getEl('opf-rf-apply') || {}).textContent + '」' + (ST.refine.steps.length > 1 ? '（本次拆成 ' + ST.refine.steps.length + ' 步，逐步落地，避免一次输出太大被截断）' : '')) : '② 模型返回的不是 JSON，已原样显示', j ? 'success' : 'warning');
   } catch (e) { toast('分析意见出错：' + (e && e.message ? e.message : e), 'error'); refineNote('分析意见失败'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 function refineFormatPlan(j){
   var L = [];
@@ -393,7 +393,7 @@ async function refineSuggest(){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var src = refineReadSrc();
   if (!src.trim()) { toast('先载入核心文本', 'warning'); return; }
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('refineSuggest'); renderRunButtons();
   try {
     var msg = '[待修改的二创核心（只针对它提方向；不要提世界参考里的规则）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n请给出 3~5 条**不破坏现有设计**的优化方向（每条一行、≤40字、具体可执行），例如补齐缺口、让某条规则更自洽、增加与既有功能的联动。不要输出正文，不要提"重写/重构"，也不要建议"补上世界规则里的某某"（那是参考资料，不属于这个核心）。';
@@ -408,7 +408,7 @@ async function refineSuggest(){
     if (box) box.value = list.slice(0, 6).join('\n');
     toast('已把 ' + Math.min(6, list.length) + ' 条方向填进意见框，可挑一条或改写后再点「② 分析这条意见」', 'success');
   } catch (e) { toast('生成方向失败：' + (e && e.message ? e.message : e), 'error'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function refineApply(mode){
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -424,7 +424,7 @@ async function refineApply(mode){
   var cur = steps[si] || null;
   var sizeCap = ST.refine.sizeCap || 1200;
   var stepLabel = steps.length ? ('第 ' + (si + 1) + '/' + steps.length + ' 步' + (cur && cur.title ? '（' + cur.title + '）' : '')) : '一步到位';
-  ST.running = true; ST.stopReq = false; renderRunButtons(); refineNote('③ ' + stepLabel + '：正在生成补丁（锚点 + 新内容）…');
+  var task = opfNewTask('refineApply'); renderRunButtons(); refineNote('③ ' + stepLabel + '：正在生成补丁（锚点 + 新内容）…');
   try {
     var doneList = steps.slice(0, si).map(function (s, i) { return (i + 1) + '. [' + (s.done ? '已完成' : '未完成') + '] ' + (s.title || '') + '——' + (s.detail || ''); });
     // ③ 这一步要把整份工作稿交给模型（锚点必须来自这里，不能凭记忆）
@@ -646,7 +646,7 @@ async function refineApply(mode){
       : (stepLabel + ' 已落地 ' + res.applied.length + ' 处变更，保真校验通过'), warn ? 'warning' : 'success');
     refineNote('③ ' + stepLabel + ' 完成' + (remain > 0 ? '（还剩 ' + remain + ' 步）' : '（全部完成）') + (warn ? '（' + warn + ' 项待核对）' : ''));
   } catch (e) { toast('置入出错：' + (e && e.message ? e.message : e), 'error'); refineNote('置入失败'); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 // 按当前状态刷新 ③ 区按钮文案（分步时显示"第 N 步"）
 function refineSyncButtons(){

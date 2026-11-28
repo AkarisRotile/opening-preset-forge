@@ -1503,7 +1503,7 @@ async function atlDoGenerate() {
   var A = atlInit();
   if (!String(A.buf.req || '').trim() && !String(A.buf.ref || '').trim()) { atlStat(ATL_TIPS.needReq); toast('先写一句需求（或粘一段参考），再生成', 'warning'); return; }
   var wasBound = atlBoundItem();          // 生成＝造新的一条：成功后解绑，避免保存时覆盖上一条
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoGenerate'); atlSetRunning(true);
   try {
     var msgs = atlMessages(atlSystem(A.buf.kind, 'gen'), atlGenPrompt());
     var raw = await atlCall(msgs, '生成');
@@ -1535,7 +1535,7 @@ async function atlDoGenerate() {
     atlStat('生成失败：' + atlDiag(e));
     atlStat('生成失败：' + atlDiag(e));
     toast('生成失败：' + atlDiag(e), 'error');
-  } finally { ST.running = false; atlSetRunning(false); }
+  } finally { opfFinishTask(task); atlSetRunning(false); }
 }
 async function atlDoFix() {
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
@@ -1544,7 +1544,7 @@ async function atlDoFix() {
   if (!String(A.buf.yaml || '').trim()) { atlStat(ATL_TIPS.needReq); toast('还没有可改的产出：先生成一件，或把工作区里的条目「打开」进来', 'warning'); return; }
   if (!dir) { atlStat(ATL_TIPS.needDir); toast('先写一句改进要求，例如「品质降到优良、补一条反噬代价」', 'warning'); return; }
   var before = String(A.buf.yaml);
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoFix'); atlSetRunning(true);
   try {
     var msgs = atlMessages(atlSystem(A.buf.kind, 'fix'), atlFixPrompt(dir));
     var raw = await atlCall(msgs, '改进');
@@ -1587,14 +1587,14 @@ async function atlDoFix() {
     atlStat('改进失败：' + atlDiag(e));
     atlStat('改进失败：' + atlDiag(e));
     toast('改进失败：' + atlDiag(e), 'error');
-  } finally { ST.running = false; atlSetRunning(false); }
+  } finally { opfFinishTask(task); atlSetRunning(false); }
 }
 async function atlDoSug() {
   if (ST.running) { toast('已有任务进行中（单线程）', 'warning'); return; }
   var A = atlInit();
   if (!String(A.buf.yaml || '').trim()) { atlStat(ATL_TIPS.needReq); toast('先生成一件，或打开工作区里的条目，再要建议', 'warning'); return; }
   var box = atlEl('opf-atl-chips'); if (!box) return;
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoSug'); atlSetRunning(true);
   try {
     var raw = await atlCall(atlMessages(null, atlSugPrompt()), '建议');
     var list = [];
@@ -1622,7 +1622,7 @@ async function atlDoSug() {
     toast('生成建议失败：' + atlDiag(e), 'error');
   }
   finally {
-    ST.running = false; atlSetRunning(false);
+    opfFinishTask(task); atlSetRunning(false);
     atlRenderCrossNote('idle');
   }
 }
@@ -1641,7 +1641,7 @@ async function atlDoCross() {
   }
   var useWb = !!(atlEl('opf-atl-usewb') && atlEl('opf-atl-usewb').checked);
   var A = atlInit();
-  ST.running = true; ST.stopReq = false; atlSetRunning(true);
+  var task = opfNewTask('atlDoCross'); atlSetRunning(true);
   atlRenderCrossNote('running');
   atlProgressStart('交火分析');
   var box = atlEl('opf-atl-crossout');
@@ -1668,7 +1668,7 @@ async function atlDoCross() {
     atlStat(aborted ? '交火分析已中止（未产生报告，上次的报告若要保留请先「⧉ 复制报告」）' : '交火分析失败：' + d);
     atlRenderCrossNote('idle');
     toast((aborted ? '已中止：' : '交火分析失败：') + d, aborted ? 'warning' : 'error');
-  } finally { ST.running = false; atlSetRunning(false); atlProgressStop(); }
+  } finally { opfFinishTask(task); atlSetRunning(false); atlProgressStop(); }
 }
 async function atlDoPing() {
   atlStat('连通性自检：调用模型中…');

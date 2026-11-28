@@ -173,6 +173,8 @@ var ST = {
   stopReq: false,
   abortCtl: null,      // 当前在途流式请求的 AbortController（手动停止时 abort 它）
   stopWaiters: [],     // 在途非流式请求的"停止开关"（手动停止时 reject 它们，立即结束等待）
+  task: null,          // 当前任务上下文（TaskContext：runId + AbortController + aborted）
+  activeRunId: 0,      // 当前持锁任务的 runId；0 = 无任务
   msgs: null,          // 当前分步会话的消息数组
   results: {},         // phaseId -> 文本
   status: {},          // phaseId -> 'wait'|'run'|'ok'|'err'
@@ -182,6 +184,44 @@ var ST = {
   finalJson: null,
   finalText: ''
 };
+// ---------------- 任务上下文（P1-③）：每次生成/分段流程独占锁、停止信号与 runId ----------------
+// 背景：ST.running 是全局单任务锁，ST.stopReq 也是全局的。停止后立即重跑时，旧流程迟到的
+// finally 会把新流程刚拿到的锁清掉；旧流程的流式回调也可能把内容写进新任务的界面。
+// 现在每个流程分配一个 TaskContext（单调递增 runId + 自己的 AbortController + aborted 标志）：
+// 释放锁、落盘、流式回写前都校验 activeRunId === task.runId，旧任务永远动不了新任务。
+var OPF_RUN_SEQ = 0;
+function opfNewTask(label) {
+  OPF_RUN_SEQ++;
+  var task = { runId: OPF_RUN_SEQ, label: String(label || ''), aborted: false, finished: false, ctl: newAbortCtl() };
+  ST.task = task;
+  ST.activeRunId = task.runId;
+  ST.running = true;
+  ST.stopReq = false;
+  return task;
+}
+// 这次任务是否仍持有锁且没被停止（旧任务在新任务开始后一律 false）
+function opfTaskAlive(task) {
+  if (!task || task.aborted || task.finished) return false;
+  return ST.activeRunId === task.runId;
+}
+// 只释放「自己这一次」的锁；新任务已开始时，旧 finally 到这里直接返回（P1-③ 的核心修复）
+function opfFinishTask(task) {
+  if (!task) return false;
+  task.finished = true;
+  if (ST.activeRunId !== task.runId) return false;
+  ST.activeRunId = 0;
+  ST.task = null;
+  ST.running = false;
+  ST.stopReq = false;
+  ST.abortCtl = null;
+  return true;
+}
+// 包一层流式进度回调：任务已经结束时静默丢弃（旧任务的迟到回调不得覆盖新任务界面）。
+// 没有 TaskContext（旧测试/外部脚本直接设 ST.running）时保持原样，零回归。
+function opfTaskNote(task, onProgress) {
+  if (typeof onProgress !== 'function') return null;
+  return function (s) { if (task && !opfTaskAlive(task)) return; onProgress(s); };
+}
 function resetPhase(pid) { ST.status[pid] = 'wait'; }
 function setPhase(pid, st) {
   ST.status[pid] = st;
@@ -543,17 +583,21 @@ function opfEjsLastStat(label) {
 // 否则退化为原来的非流式 generateRaw。
 // 这样"只改了生成、没改封装/交火"这类漏网不会再发生——一处改，处处生效。
 async function callModel(msgs, extraOpts) {
+  var task = ST.task;
+  if (task && !opfTaskAlive(task)) throw new Error('已停止');
   if (genStreamReady()) {
     var ctl = newAbortCtl();
+    if (task) task.ctl = ctl;
     ST.abortCtl = ctl;
     var maxT = (extraOpts && extraOpts.responseLength) ? Number(extraOpts.responseLength) : GEN_MAX_OUTPUT_TOKENS;
     var res;
     try {
       res = await genStreamCall(msgs, null, { maxTokens: maxT, maxMs: 600000, idleMs: 300000, signal: ctl.signal });
     } finally {
-      ST.abortCtl = null;
+      if (ST.abortCtl === ctl) ST.abortCtl = null;
     }
-    if (isStop() || (res && res.aborted)) throw new Error('已停止');
+    if (isStop(task) || (res && res.aborted)) throw new Error('已停止');
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
     var txt = (res && typeof res.text === 'string') ? res.text : '';
     if (!String(txt).trim()) throw new Error('模型返回空（可能被中转截断或安全策略拦下），可重试。');
     return txt;
@@ -567,6 +611,8 @@ async function callModel(msgs, extraOpts) {
   var opts = { prompt: prep.msgs };
   if (extraOpts && typeof extraOpts === 'object') { for (var k in extraOpts) { if (extraOpts[k] !== undefined && extraOpts[k] !== null) opts[k] = extraOpts[k]; } }
   var out = await c.generateRaw(opts);
+  // 落盘前校验：旧任务（已停止/已被新任务顶替）拿到的内容一律丢弃
+  if (task && !opfTaskAlive(task)) throw new Error('已停止');
   if (out === null || out === undefined) throw new Error('主 API 返回为空（可能被中断或未连接）。');
   // 入站统一后处理：还原成真实 EJS，并记录标签数量（少了就如实报警，不静默落地残缺内容）
   return opfEjsRestore(out, { count: prep.count, label: '' });
@@ -688,27 +734,39 @@ function renderTxStatus() {
 //   · 真流式：停顿检测（idleMs 内没有新字节）——比墙钟更准，不必等满 N 秒。
 // onProgress(displayText)：流式档下把「已收到多少字 / 已用多少秒」实时报给界面。
 async function callModelSeg(msgs, label, onProgress) {
+  var task = ST.task;
+  if (task && !opfTaskAlive(task)) throw new Error('已停止');
+  // 流式增量回显加一道任务闸：旧任务的回调迟到时不得覆盖新任务的界面
+  var note = opfTaskNote(task, onProgress);
   var s = getSettings();
   var useStream = genStreamReady();
   // 开关关闭且走非流式档：完全等价于从前的 callModel（不引入任何新超时，零回归）
-  if (!s.segAutoRetry && !useStream) return await callModel(msgs);
+  if (!s.segAutoRetry && !useStream) {
+    var quickOut = await callModel(msgs);
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
+    return quickOut;
+  }
   var timeoutMs = Math.max(15000, (parseInt(s.retryTimeoutSec, 10) || 180) * 1000);
   // 流式的停顿窗口：开了重roll就按用户阈值判停顿；没开则给足 5 分钟，只当防真死的兜底
   var idleMs = s.segAutoRetry ? timeoutMs : Math.max(timeoutMs, 300000);
   var maxTries = s.segAutoRetry ? SEG_RETRY_MAX : 1;
   var lastErr = null;
   for (var attempt = 1; attempt <= maxTries; attempt++) {
-    if (isStop()) throw new Error('已停止');
+    if (isStop(task)) throw new Error('已停止');
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
     try {
       if (useStream) {
         // 每次尝试一个独立的 controller：手动停止时 abort 它，就能立刻掐断在途的流式请求
         var ctl = newAbortCtl();
+        if (task) task.ctl = ctl;
         ST.abortCtl = ctl;
         // 流式：字节在流动就不会 524；idleMs 内没有新字节 → 判定停顿，交给下面的重roll
-        var res = await genStreamCall(msgs, onProgress, { phase: label, idleMs: idleMs, maxMs: 600000, maxTokens: GEN_MAX_OUTPUT_TOKENS, signal: ctl.signal });
-        ST.abortCtl = null;
+        var res = await genStreamCall(msgs, note, { phase: label, idleMs: idleMs, maxMs: 600000, maxTokens: GEN_MAX_OUTPUT_TOKENS, signal: ctl.signal });
+        if (ST.abortCtl === ctl) ST.abortCtl = null;
         // 用户按了停止：哪怕收到了半截内容也算停，不把残稿当成功写进结果
-        if (isStop() || (res && res.aborted)) throw new Error('已停止');
+        if (isStop(task) || (res && res.aborted)) throw new Error('已停止');
+        // 最终落盘前再校验一次：旧任务（已被新任务顶替）收到的内容一律丢弃
+        if (task && !opfTaskAlive(task)) throw new Error('已停止');
         var text = (res && typeof res.text === 'string') ? res.text : '';
         if (res && res.stalled && !String(text).trim()) throw new Error('OPF_SEG_TIMEOUT:' + idleMs);
         if (!String(text).trim()) throw new Error('模型返回空（可能被中转截断或安全策略拦下），可重试。');
@@ -716,14 +774,16 @@ async function callModelSeg(msgs, label, onProgress) {
         return text;
       }
       var out = await callModelWithTimeout(msgs, timeoutMs);
-      if (isStop()) throw new Error('已停止');
+      if (isStop(task)) throw new Error('已停止');
+      if (task && !opfTaskAlive(task)) throw new Error('已停止');
       if (attempt > 1) { toast('【' + (label || '本段') + '】第 ' + attempt + ' 次重roll成功'); }
       return out;
     } catch (e) {
-      ST.abortCtl = null;
+      if (typeof ctl !== 'undefined' && ST.abortCtl === ctl) ST.abortCtl = null;
       lastErr = e;
       // 手动停止优先：绝不因为"停止"触发重roll，也绝不装作成功
-      if (isStop() || (e && e.name === 'AbortError')) throw new Error('已停止');
+      if (isStop(task) || (e && e.name === 'AbortError')) throw new Error('已停止');
+      if (task && !opfTaskAlive(task)) throw new Error('已停止');
       if (!isSegRetryable(e)) throw e;                 // 真实报错（如鉴权/参数）不重roll，直接抛
       if (attempt >= maxTries) break;                  // 达到上限（或开关关闭）退出重试
       opfLog('seg retryable failure, auto-retry', label, attempt, '/', maxTries, e && e.message);
@@ -755,17 +815,23 @@ function newAbortCtl() {
 // 说明：以前「再点一次生成按钮」其实是**死代码**——运行时按钮被设成 disabled，根本点不到；
 // stopReq 也只能在两个阶段之间生效，在途那次请求完全停不下来。
 function stopGeneration() {
-  if (!ST.running) { toast('当前没有正在跑的生成'); return false; }
-  if (ST.stopReq) return true;
+  var task = ST.task;
+  if (!ST.running && !task) { toast('当前没有正在跑的生成'); return false; }
+  if (ST.stopReq || (task && task.aborted)) return true;
+  // 停止信号记在任务自己身上：新任务开始后会复位全局 stopReq，旧任务仍知道"我被停了"
+  if (task) task.aborted = true;
   ST.stopReq = true;
   var cut = [];
   releaseStopWaiters();                             // 立刻结束在途非流式请求的等待（不等墙钟）
   try { if (ST.abortCtl && typeof ST.abortCtl.abort === 'function') { ST.abortCtl.abort(); cut.push('流式'); } } catch (e) { opfErr('stop: abort stream', e); }
+  try {
+    if (task && task.ctl && task.ctl !== ST.abortCtl && typeof task.ctl.abort === 'function') { task.ctl.abort(); cut.push('流式(任务)'); }
+  } catch (e) { opfErr('stop: abort task stream', e); }
   try { abortRawWait().then(function (ok) { if (ok) opfLog('已发送 /abort'); }); cut.push('主 API'); } catch (e) { opfErr('stop: /abort', e); }
   // 立刻把按钮/状态切到"停止中"，让界面马上有反应（真正的收尾在各自 finally 里）
   renderRunButtons();
   toast('已请求停止：正在中止当前请求…', 'warning');
-  opfLog('stopGeneration：已请求停止', cut);
+  opfLog('stopGeneration：已请求停止', cut, task ? ('runId=' + task.runId) : '');
   return true;
 }
 // 值得重roll的失败：超时/停顿、以及网关类与空返回——与 ⑤ 页 rxDiagError 的口径一致
@@ -789,6 +855,7 @@ function segRetryReason(err, timeoutMs) {
 }
 
 async function runOne(phase) {
+  var task = ST.task;
   setPhase(phase.id, 'run');
   var msgs = ST.msgs;
   // 一轮 = 任务（system，阶段规范那一整块） + 本轮输入（user）
@@ -798,9 +865,11 @@ async function runOne(phase) {
     // 流式档下把「已收 N 字 / 已用 Ns」实时写进本步的结果区——
     // 非流式时这条回调不会触发，界面行为与从前一致。
     var resp = await callModelSeg(msgs, phase.title, function (note) {
+      if (task && !opfTaskAlive(task)) return;   // 旧任务的流式进度不得写进新界面
       var pre = ST.elPre && ST.elPre[phase.id];
       if (pre && note) pre.textContent = '◇ ' + note;
     });
+    if (task && !opfTaskAlive(task)) throw new Error('已停止');
     ST.results[phase.id] = resp;
     msgs.push({ role: 'assistant', content: resp });
     // 过长时丢弃最早若干条 assistant 结果，防止超上下文。
@@ -824,13 +893,19 @@ async function runOne(phase) {
   }
 }
 
-function isStop() { return ST.stopReq; }
+// 停止判定：传 task 就只认这次任务自己的停止（旧任务在 ST.stopReq 被新任务复位后仍能退出）；
+// 不传时退回全局标志，兼容旧调用与没有 TaskContext 的测试/外部脚本。
+function isStop(task) {
+  if (task) return !!task.aborted || (ST.task === task && !!ST.stopReq);
+  return !!ST.stopReq;
+}
 function waitTick() { return new Promise(function (r) { setTimeout(r, 0); }); }
 
 async function runAll() {
   if (ST.running) { toast('已经在运行中'); return; }
   var s = getSettings();
-  ST.running = true; ST.stopReq = false; ST.finalJson = null; ST.finalText = '';
+  var task = opfNewTask('开局预设（全流程）');
+  ST.finalJson = null; ST.finalText = '';
   ST._freshDraft = true;
   dirsReset();
   ST.userName = currentUserName();
@@ -861,7 +936,7 @@ async function runAll() {
   } catch (e) {
     toast('生成出错：' + (e && e.message ? e.message : e), 'error');
   } finally {
-    ST.running = false;
+    opfFinishTask(task);
     renderRunButtons();
   }
 }

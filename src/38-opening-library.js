@@ -820,7 +820,7 @@ async function libAiGenerate(category) {
     if (total && !libConfirm('AI 生成会按分类替换当前库里的条目（共 ' + total + ' 条），继续？', true)) return;
   }
   var label = category ? (libGroup(category).label + '条目') : '全套条目';
-  ST.running = true; ST.stopReq = false;
+  var task = opfNewTask('libAiGenerate');
   libSetBusy(true);
   libStatus('AI 正在按概要写' + label + '…（模型返回前页面看起来是静止的）');
   try {
@@ -835,7 +835,7 @@ async function libAiGenerate(category) {
   } catch (e) {
     libStatus('AI 生成出错：' + (e && e.message ? e.message : e));
     toast('AI 生成出错：' + (e && e.message ? e.message : e), 'error');
-  } finally { ST.running = false; libSetBusy(false); }
+  } finally { opfFinishTask(task); libSetBusy(false); }
 }
 // AI 生成期间把页内按钮全禁掉，避免边生成边改库造成两套状态。
 function libSetBusy(on) {

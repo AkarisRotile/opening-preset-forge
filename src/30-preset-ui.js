@@ -243,7 +243,7 @@ async function runFrom(pid){
   for (var i = 0; i < PHASES.length; i++) if (PHASES[i].id === pid) { start = i; break; }
   if (start < 0) return;
   if (start === 0) { renderSteps(); await runAll(); return; }
-  ST.running = true; ST.stopReq = false;
+  var task = opfNewTask('runFrom');
   ST._freshDraft = (start === 0);
   ST.finalJson = null; ST.finalText = "";      // 从中间重跑后旧汇总已经过期，不能留在导出/复制里
   try { renderJsonOut(null, []); } catch (e) {}
@@ -260,7 +260,7 @@ async function runFrom(pid){
     for (var k = 0; k < start; k++) {
       var ph = PHASES[k];
       var had = ST.results[ph.id];
-      if (!had) { toast("前面步骤尚未完成，请先用「生成初稿」", "warning"); ST.running = false; renderRunButtons(); return; }
+      if (!had) { toast("前面步骤尚未完成，请先用「生成初稿」", "warning"); opfFinishTask(task); renderRunButtons(); return; }
       sxTurn(phasePrompt(ph), '按上面的阶段要求，完成「' + ph.title + '」这一栏。若该栏确实没有合适内容，回复“无”。').forEach(function (m) { msgs.push(m); });
       msgs.push({ role: "assistant", content: had });
     }
@@ -273,7 +273,7 @@ async function runFrom(pid){
     }
     if (isStop()) toast("已停止");
   } catch (e) { toast("生成出错：" + (e && e.message ? e.message : e), "error"); }
-  finally { ST.running = false; renderRunButtons(); }
+  finally { opfFinishTask(task); renderRunButtons(); }
 }
 
 function renderJsonOut(obj, warns){
@@ -356,7 +356,7 @@ async function refinePhase(pid, direction){
   if (!ST.results[pid]) { toast("该步还没有可精修的内容，请先“生成初稿”", "warning"); return; }
   var dir = (direction || "").trim();
   if (!dir) dir = "整体打磨：修正设定漏洞、提升与角色/背景的契合度与文笔，条目数量与格式保持不变。";
-  ST.running = true; ST.stopReq = false; setPhase(pid, "run"); renderRunButtons();
+  var task = opfNewTask('refinePhase'); setPhase(pid, "run"); renderRunButtons();
   try {
     var s = getSettings();
     try { ST.contextText = s.includeCard ? collectCardText() : (ST.contextText || ""); } catch (e) { opfErr('refine context', e); }
@@ -390,7 +390,7 @@ async function refinePhase(pid, direction){
   } catch (e) {
     setPhase(pid, "err");
     toast("精修本步出错：" + (e && e.message ? e.message : e), "error");
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 async function suggestPhaseDirections(pid){
   if (ST.running) { toast("已有任务进行中（单线程），请稍候"); return; }
@@ -404,8 +404,7 @@ async function suggestPhaseDirections(pid){
   var askTask = "请针对【" + phase.title + "】这一栏的现有内容，结合开局需求给出 2-3 条只针对本栏的修改方向。每条一行、≤50字、去掉编号外多余的话、直接可点；必须符合世界规则限制。\n[世界规则·创作限制]\n" + WORLD_RULES;
   var askUser = "[开局需求]\n" + demand + "\n[本栏现有内容]\n" + cur;
   var msgs = sxMessages(buildSystemContent() + '\n\n' + buildWorkNote() + '\n\n' + askTask, askUser);
-  var old = ST.running;
-  ST.running = true; ST.stopReq = false; renderRunButtons();
+  var task = opfNewTask('suggestPhaseDirections'); renderRunButtons();
   try {
     var resp = await callModel(msgs);
     var list = [];
@@ -417,7 +416,7 @@ async function suggestPhaseDirections(pid){
     renderPhaseChips(pid, list.slice(0, 3));
   } catch (e) {
     toast("该步建议生成失败：" + (e && e.message ? e.message : e), "error");
-  } finally { ST.running = false; renderRunButtons(); }
+  } finally { opfFinishTask(task); renderRunButtons(); }
 }
 function renderPhaseChips(pid, list){
   var box = getEl("opf-ref-chips-" + pid); if (!box) return;
