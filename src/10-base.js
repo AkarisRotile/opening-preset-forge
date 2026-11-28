@@ -32,7 +32,8 @@ var DEFAULT_SETTINGS = {
   storySchool: 'normal',     // 校园题材的子项：normal | magic
   storyRole: '',             // 血族真祖题材的子项：''(按人设) | butler | maid
   uiTheme: 'frost',          // 界面风格：frost(霜玻璃·默认) | clock(古典机械) | astral(神殿几何)
-  uiLayout: 'auto'           // 界面布局：auto(跟随屏幕) | mobile(强制手机版式) | desktop(强制桌面版式)
+  uiLayout: 'auto',          // 界面布局：auto(跟随屏幕) | mobile(强制手机版式) | desktop(强制桌面版式)
+  uiFontSize: 'md'           // 全局字号：sm(小) | md(标准) | lg(大) | xl(特大)；写到 #opf-shell.dataset.fs
 };
 
 // ---------------- 始弦人设（唯一真源 · 原版预设原文，一字不改） ----------------
@@ -717,6 +718,8 @@ function genTransportLabel() {
 // 配置只有一个入口（⑤ 正则工坊页），这里**只读显示**，不再提供第二份可改控件——
 // 之前 ① 页也放了个选择器、③④⑥⑧ 又什么都没有，才会让人问「传输到底谁决定」。
 function renderTxStatus() {
+  // v2.0-A：舞台外壳的 HUD「API」胶囊接管传输/模型显示（旧顶栏 chip 已移除）
+  try { if (typeof opfHudRefresh === 'function') opfHudRefresh(); } catch (e) {}
   var el = getEl('opf-tx-status'); if (!el) return;
   var cfg = genCfg();
   var t = cfg.transport || 'st';

@@ -367,7 +367,9 @@ function qsHint(text) {
 }
 
 // ---------------- UI ----------------
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var QS_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-preset #opf-body>.opf-hero,#opf-page-preset #opf-body>#opf-qs-card{grid-column:1/-1}',
   '.opf-hero{display:flex;flex-direction:column;gap:7px}',
   '.opf-hero-t{font-size:17px;font-weight:700;letter-spacing:1.5px;color:#ffd9de;text-shadow:0 0 12px rgba(255,77,94,.45)}',
@@ -377,10 +379,10 @@ var QS_CSS = [
   '.opf-card-no{flex:none;font-size:10.5px;letter-spacing:1px;color:#ffd9a8;background:rgba(200,130,40,.14);border:1px solid rgba(255,190,120,.32);border-radius:6px;padding:1px 7px;line-height:1.6}',
   '.opf-card-t{flex:none;font-size:14px;font-weight:600;color:#ffe9ec}',
   '.opf-card-sub{flex:1 1 auto;min-width:0;font-size:11.5px;color:rgba(255,200,208,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.opf-card .opf-opts{padding:0!important}',
-  '.opf-card .opf-sec{padding:0!important}',
+  '.opf-card .opf-opts{padding:0}',
+  '.opf-card .opf-sec{padding:0}',
   '#opf-qs-card{gap:8px}',
-  '.opf-qs-toggle{font-size:13.5px!important;gap:8px!important;padding:2px 0}',
+  '.opf-qs-toggle{font-size:13.5px;gap:8px;padding:2px 0}',
   '.opf-qs-body{display:flex;flex-direction:column;gap:8px}',
   '.opf-qs-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}',
   '.opf-qs-loc{max-width:min(420px,100%);border-radius:8px;padding:5px 8px;font-size:13px;color:#ffeef1;background:rgba(10,2,5,.6);border:1px solid rgba(255,122,138,.3);outline:none}',
@@ -394,7 +396,8 @@ var QS_CSS = [
   '.opf-qs-item.off{opacity:.48}',
   '.opf-qs-item .opf-qs-name{flex:1 1 auto;min-width:0;word-break:break-word}',
   '.opf-qs-item .opf-qs-size{flex:none;font-size:10.5px;color:rgba(255,200,208,.45)}',
-  '.opf-qs-hint{font-size:12px;line-height:1.6;color:rgba(255,200,208,.6);padding:4px 2px}'
+  '.opf-qs-hint{font-size:12px;line-height:1.6;color:rgba(255,200,208,.6);padding:4px 2px}',
+  '}'
 ].join('');
 
 function addQuickStartUI(root) {

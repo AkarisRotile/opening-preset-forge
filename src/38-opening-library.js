@@ -22,7 +22,9 @@ var LIB_GROUPS = [
 ];
 var LIB_RARITY = [['common', '普通'], ['uncommon', '优良'], ['rare', '稀有'], ['epic', '史诗'], ['legendary', '传说'], ['mythic', '神话'], ['only', '唯一']];
 
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var LIB_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-library{font-size:13.5px}',
   // 库列表
   '.lib-kitlist{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto;padding:2px 0}',
@@ -57,12 +59,12 @@ var LIB_CSS = [
   '#opf-lib-editor .lib-editor-hd .lib-cat-t{font-size:13px}',
   '.lib-warn{font-size:12.5px;line-height:1.55;color:#ffd0a0;padding:4px 0;white-space:pre-wrap}',
   // ① 页注入卡
-  '#opf-page-library .opf-card-t{font-size:15px !important}',
-  '#opf-page-library .opf-card-sub{font-size:12px !important;color:rgba(255,200,208,.62) !important}',
-  '#opf-page-library .opf-card-no{font-size:11.5px !important}',
-  '#opf-page-library .opf-dim{font-size:12px !important;line-height:1.6}',
-  '#opf-page-library .opf-btn{font-size:13px !important}',
-  '#opf-page-library .lib-editor-hd .lib-cat-t{font-size:14.5px !important}',
+  '#opf-page-library .opf-card-t{font-size:15px}',
+  '#opf-page-library .opf-card-sub{font-size:12px;color:rgba(255,200,208,.62)}',
+  '#opf-page-library .opf-card-no{font-size:11.5px}',
+  '#opf-page-library .opf-dim{font-size:12px;line-height:1.6}',
+  '#opf-page-library .opf-btn{font-size:13px}',
+  '#opf-page-library .lib-editor-hd .lib-cat-t{font-size:14.5px}',
   '#opf-inject-card .lib-inj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed rgba(255,122,138,.14)}',
   '#opf-inject-card .lib-inj-label{flex:none;min-width:3.2em;font-size:13px;font-weight:600;color:#ffd9de}',
   '#opf-inject-card .lib-inj-count{flex:none;font-size:11.5px;color:rgba(255,200,208,.6)}',
@@ -104,7 +106,8 @@ var LIB_CSS = [
   '.lib-picker-item{display:flex;align-items:center;gap:9px;padding:6px 7px;border-radius:7px;font-size:13.5px;cursor:pointer;line-height:1.45}',
   '.lib-picker-item:hover{background:rgba(255,235,238,.06)}',
   '.lib-picker-item input{accent-color:#ff4d5e;cursor:pointer;flex:none}',
-  '.lib-picker-item .lib-entry-meta{margin-left:auto}'
+  '.lib-picker-item .lib-entry-meta{margin-left:auto}',
+  '}'
 ].join('');
 
 var LIB_HTML = [

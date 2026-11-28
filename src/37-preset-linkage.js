@@ -157,10 +157,13 @@ function undoPresetLinkage() {
 }
 
 // ---------------- UI ----------------
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var LINK_CSS = [
+  '@layer opf-legacy{',
   '#opf-lk-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}',
   '#opf-lk-run,#opf-lk-undo{flex:1 1 140px}',
-  '#opf-lk-report{max-height:340px;min-height:60px;margin-top:6px;font-size:12.5px;line-height:1.6}'
+  '#opf-lk-report{max-height:340px;min-height:60px;margin-top:6px;font-size:12.5px;line-height:1.6}',
+  '}'
 ].join('');
 
 function addPresetLinkageUI(root) {

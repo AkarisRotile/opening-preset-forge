@@ -1,0 +1,78 @@
+/* =====================================================================
+   1. BASE：基础重置与公共尺度（零全局 :root，零 !important）
+   原型里「html, body」那行是独立预览专用，迁入插件时不带（它本来就在层外）。
+   ===================================================================== */
+@layer opf-base {
+  #opf-shell {
+    --opf-font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --opf-font-display: 'Arial Black', 'Bahnschrift', 'Impact', 'Noto Sans SC', sans-serif;
+    --opf-font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    --opf-ease: cubic-bezier(0.18, 0.92, 0.24, 1);
+
+    /* 4 档阅读字号：md 为默认，其余由外壳给 #opf-shell 加 data-fs 覆盖 */
+    --opf-fs-body: 14.5px;
+    --opf-fs-editor: 14.5px;
+    --opf-fs-code: 13.5px;
+    --opf-fs-chat: 15px;
+
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--opf-bg);
+    color: var(--opf-text);
+    font-family: var(--opf-font-sans);
+    font-size: var(--opf-fs-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #opf-shell *, #opf-shell *::before, #opf-shell *::after { box-sizing: border-box; }
+  #opf-shell button, #opf-shell input, #opf-shell textarea, #opf-shell select { font: inherit; color: inherit; }
+  #opf-shell ::-webkit-scrollbar { width: 6px; height: 6px; }
+  #opf-shell ::-webkit-scrollbar-track { background: transparent; }
+  #opf-shell ::-webkit-scrollbar-thumb { background: var(--opf-accent); }
+
+  /* --------------------------------------------------------------------
+     4 档阅读字号（用户指定原文）：md 用上面 #opf-shell 的默认值 14.5/14.5/13.5/15。
+     外壳按设置给 #opf-shell 加 data-fs="sm|lg|xl" 即整体切换；
+     body 正文 / editor 输入框 / code 代码块 / chat 对话气泡。
+     -------------------------------------------------------------------- */
+  #opf-shell[data-fs="sm"] {
+    --opf-fs-body: 13px;
+    --opf-fs-editor: 13px;
+    --opf-fs-code: 12px;
+    --opf-fs-chat: 13.5px;
+  }
+  #opf-shell[data-fs="lg"] {
+    --opf-fs-body: 16px;
+    --opf-fs-editor: 16.5px;
+    --opf-fs-code: 15px;
+    --opf-fs-chat: 16.5px;
+  }
+  #opf-shell[data-fs="xl"] {
+    --opf-fs-body: 17.5px;
+    --opf-fs-editor: 18.5px;
+    --opf-fs-code: 16.5px;
+    --opf-fs-chat: 18px;
+  }
+
+  /* --------------------------------------------------------------------
+     插件宿主适配（不可省）：UI 是整棵注入到酒馆页面里的，所以 #opf-shell
+     必须是铺满视口的浮层并压住酒馆本体；隐藏态用透明度过渡而不是
+     display:none，既保住内部状态，也让下次打开有过渡可看。
+     -------------------------------------------------------------------- */
+  #opf-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 2147480002;
+    height: 100vh;
+    height: 100dvh;
+  }
+  #opf-shell.opf-shell-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity 160ms var(--opf-ease), transform 160ms var(--opf-ease);
+  }
+}

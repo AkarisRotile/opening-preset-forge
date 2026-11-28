@@ -7,10 +7,12 @@
 // 当前角色/人设绑定并刷新酒馆列表；拿不到模块时退回 /api/worldinfo/delete。
 // 页面里再加一道「我确认」勾选，勾选变化会把它重置，避免手滑直接点到删除。
 // ============================================================================
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动；末尾 '}' 是原 media 查询的收尾）
 var STW_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-stw .opf-char-wrap{max-width:1120px;margin:0 auto}',
   '#opf-page-stw .opf-card+.opf-card{margin-top:12px}',
-  '.opf-stw-warn{color:#ffb7be!important;line-height:1.65}',
+  '.opf-stw-warn{color:#ffb7be;line-height:1.65}',
   '.opf-stw-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 6px}',
   '.opf-stw-tools input[type=text]{flex:1 1 210px;min-width:0;height:32px;border-radius:8px;padding:4px 9px;font-size:12.5px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}',
   '.opf-stw-tools input[type=text]:focus{border-color:rgba(255,150,165,.6)}',
@@ -40,6 +42,7 @@ var STW_CSS = [
   '  .opf-stw-tools input[type=text]{flex:1 1 100%}',
   '  .opf-stw-tools .opf-btn{flex:1 1 calc(50% - 4px);min-height:38px}',
   '  .opf-stw-row{font-size:13.5px;padding:8px 7px}',
+  '}',
   '}'
 ].join('');
 

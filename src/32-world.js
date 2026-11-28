@@ -1,7 +1,8 @@
-//@module 32-world — ② 世界书：左缘勾选侧栏 + 分类/搜索 + 尺寸 CSS
+//@module 32-world — ② 世界书：左缘勾选侧栏 + 分类/搜索（旧页 CSS 退入 opf-legacy）
 // ============ 世界书左缘侧栏（懒加载独立浮层，不碰主窗口布局） ============
-var LSIDE_CSS2 = ".opf-wi-cat{font-size:10px;letter-spacing:1px;color:#ffb7be;background:rgba(255,77,94,.10);border:1px solid rgba(255,122,138,.22);border-radius:6px;padding:2px 8px;margin:6px 2px 2px;flex:none}#opf-lside-cat{flex:1 1 90px;min-width:80px;border-radius:7px;padding:4px 6px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}";
-var LSIDE_CSS = "#opf-lside{position:fixed;left:0;top:70px;bottom:70px;width:min(360px,86vw);z-index:2147480003;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(24,4,10,.96),rgba(12,2,6,.97));border:1px solid rgba(255,122,138,.3);border-left:none;border-radius:0 12px 12px 0;box-shadow:6px 0 22px rgba(0,0,0,.4),0 0 18px rgba(255,77,94,.18);transform:translateX(-110%);transition:transform .18s ease;overflow:hidden}#opf-lside.open{transform:translateX(0)}#opf-lside-head{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:600;color:#ffd9de;border-bottom:1px solid rgba(255,122,138,.2);flex:none}#opf-lside-head .t{flex:1}.opf-lside-ico{border:none;background:transparent;color:#ff8a95;cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.opf-lside-ico:hover{background:rgba(255,77,94,.16);color:#fff}#opf-lside-tools{display:flex;gap:4px;padding:6px 8px 2px;flex-wrap:wrap;flex:none}#opf-lside-count{font-size:10px;color:rgba(255,200,208,.7);padding:2px 8px;width:100%}#opf-lside-filter{margin:2px 8px 4px;border-radius:7px;padding:4px 7px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}#opf-lside-list{flex:1 1 auto;overflow-y:auto;padding:2px 6px 8px;min-height:0}.opf-lside-hint{font-size:10.5px;color:rgba(255,200,208,.6);line-height:1.5;padding:10px 12px;white-space:pre-wrap}.opf-wi-row{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;border-radius:6px;cursor:pointer;font-size:10.5px;color:rgba(255,226,230,.88)}.opf-wi-row:hover{background:rgba(255,235,238,.06)}.opf-wi-row input{margin-top:2px;accent-color:#ff4d5e;cursor:pointer}.opf-wi-row .tx{flex:1 1 auto;min-width:0;word-break:break-word;line-height:1.35}.opf-wi-row .ln{flex:none;color:rgba(255,200,208,.42);font-size:9.5px}.opf-wi-row .cst{flex:none;color:#8fd6ff;font-size:9px;padding:0 4px;border:1px solid rgba(120,190,255,.35);border-radius:8px}";
+// v2.0-A 过渡：旧页样式退入 opf-legacy（LSIDE_CSS / LSIDE_CSS2，规则原文与顺序不动）
+var LSIDE_CSS2 = "@layer opf-legacy{" + ".opf-wi-cat{font-size:10px;letter-spacing:1px;color:#ffb7be;background:rgba(255,77,94,.10);border:1px solid rgba(255,122,138,.22);border-radius:6px;padding:2px 8px;margin:6px 2px 2px;flex:none}#opf-lside-cat{flex:1 1 90px;min-width:80px;border-radius:7px;padding:4px 6px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}" + "}";
+var LSIDE_CSS = "@layer opf-legacy{" + "#opf-lside{position:fixed;left:0;top:70px;bottom:70px;width:min(360px,86vw);z-index:2147480003;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(24,4,10,.96),rgba(12,2,6,.97));border:1px solid rgba(255,122,138,.3);border-left:none;border-radius:0 12px 12px 0;box-shadow:6px 0 22px rgba(0,0,0,.4),0 0 18px rgba(255,77,94,.18);transform:translateX(-110%);transition:transform .18s ease;overflow:hidden}#opf-lside.open{transform:translateX(0)}#opf-lside-head{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:600;color:#ffd9de;border-bottom:1px solid rgba(255,122,138,.2);flex:none}#opf-lside-head .t{flex:1}.opf-lside-ico{border:none;background:transparent;color:#ff8a95;cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.opf-lside-ico:hover{background:rgba(255,77,94,.16);color:#fff}#opf-lside-tools{display:flex;gap:4px;padding:6px 8px 2px;flex-wrap:wrap;flex:none}#opf-lside-count{font-size:10px;color:rgba(255,200,208,.7);padding:2px 8px;width:100%}#opf-lside-filter{margin:2px 8px 4px;border-radius:7px;padding:4px 7px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}#opf-lside-list{flex:1 1 auto;overflow-y:auto;padding:2px 6px 8px;min-height:0}.opf-lside-hint{font-size:10.5px;color:rgba(255,200,208,.6);line-height:1.5;padding:10px 12px;white-space:pre-wrap}.opf-wi-row{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;border-radius:6px;cursor:pointer;font-size:10.5px;color:rgba(255,226,230,.88)}.opf-wi-row:hover{background:rgba(255,235,238,.06)}.opf-wi-row input{margin-top:2px;accent-color:#ff4d5e;cursor:pointer}.opf-wi-row .tx{flex:1 1 auto;min-width:0;word-break:break-word;line-height:1.35}.opf-wi-row .ln{flex:none;color:rgba(255,200,208,.42);font-size:9.5px}.opf-wi-row .cst{flex:none;color:#8fd6ff;font-size:9px;padding:0 4px;border:1px solid rgba(120,190,255,.35);border-radius:8px}" + "}";
 function dlcKind(c){
   var idx = c.indexOf("[DLC]");
   if (idx < 0) return "";
@@ -366,7 +367,7 @@ function wpkSetAll(v){ var wb = ST.wb; if (!wb) return; wb.entries.forEach(funct
 function wpkSetConst(){ var wb = ST.wb; if (!wb) return; wb.entries.forEach(function (e){ e.sel = !!e.constant; }); updateSendText(); renderWorldSide(); renderMetaStatus(); }
 function buildWorldSide(){
   if (getEl("opf-lside")) return;
-  var st = document.createElement("style"); st.id = NS + "_css_lside"; st.textContent = LSIDE_CSS + LSIDE_CSS2 + LSIDE_CSS3; document.head.appendChild(st);
+  var st = document.createElement("style"); st.id = NS + "_css_lside"; st.textContent = LSIDE_CSS + LSIDE_CSS2 + LSIDE_CSS3 + LEGACY_LAYOUT_CSS; document.head.appendChild(st);
   var side = document.createElement("div"); side.id = "opf-lside";
   var head = document.createElement("div"); head.id = "opf-lside-head";
   var t = document.createElement("span"); t.className = "t"; t.textContent = "世界书条目 · 勾选发送";
@@ -400,69 +401,20 @@ function buildWorldSideButton(root){
   btn.addEventListener("click", toggleWorldSide);
   var opts = root.querySelectorAll(".opf-opts");
   if (opts && opts.length) { opts[opts.length - 1].appendChild(btn); } else { root.appendChild(btn); }
-  try { injectGlobalSizeCSS(); } catch (e) { opfErr("injectGlobalSizeCSS", e); }
 }
 
-var LSIDE_CSS3 = "#opf-lside{font-size:12.5px;top:60px;bottom:60px}.opf-wi-cat{cursor:pointer;user-select:none;font-size:11.5px;padding:3px 8px}.opf-wi-cat:hover{color:#ff8a95;border-color:rgba(255,150,165,.55);background:rgba(255,90,105,.12)}.opf-wi-row{font-size:11.5px}.opf-wi-row .ln{font-size:10px}.opf-lside-hint{font-size:11.5px}#opf-lside-filter{font-size:12px}#opf-lside-count{font-size:10.5px}.opf-wi-cat-row{display:flex;align-items:center;gap:4px;margin:6px 0 2px;flex:none}.opf-wi-cat-row .opf-wi-cat{flex:1;margin:0}.opf-cat-all{border:none;cursor:pointer;border-radius:6px;padding:1px 7px;font-size:10px;color:#ffd5da;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.3)}.opf-cat-all:hover{background:rgba(255,77,94,.25)}.opf-cat-all.off{color:#ffc0c8;background:rgba(255,255,255,.06)}.opf-wi-row .b{flex:none;color:#b7d7ff;font-size:9px;border:1px solid rgba(140,180,255,.35);border-radius:8px;padding:0 4px}.opf-wi-sub{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none;font-size:11px;font-weight:600;color:#ffd9b0;background:rgba(255,170,90,.10);border:1px solid rgba(255,190,120,.25);border-radius:6px;padding:2px 8px;margin:5px 2px 1px}.opf-wi-sub:hover{color:#fff;background:rgba(255,170,90,.18)}";
-var SIZE_CSS = [
-  // ===== 全局字号（整体上调 2~3px，覆盖所有页面）=====
-  "#opf-shell{font-size:14px!important}",
-  "#opf-shell-title{font-size:17px!important}",
-  ".opf-tab{font-size:14.5px!important;padding:10px 15px!important}",
-  "#opf-shell-close{margin-left:0!important}",
-  // 顶栏传输状态 chip
-  ".opf-tx-status{margin-left:auto!important;flex:none;font-size:13px!important;color:#ffd9de;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.32);border-radius:999px;padding:5px 13px!important;cursor:pointer;white-space:nowrap}",
+var LSIDE_CSS3 = "@layer opf-legacy{" + "#opf-lside{font-size:12.5px;top:60px;bottom:60px}.opf-wi-cat{cursor:pointer;user-select:none;font-size:11.5px;padding:3px 8px}.opf-wi-cat:hover{color:#ff8a95;border-color:rgba(255,150,165,.55);background:rgba(255,90,105,.12)}.opf-wi-row{font-size:11.5px}.opf-wi-row .ln{font-size:10px}.opf-lside-hint{font-size:11.5px}#opf-lside-filter{font-size:12px}#opf-lside-count{font-size:10.5px}.opf-wi-cat-row{display:flex;align-items:center;gap:4px;margin:6px 0 2px;flex:none}.opf-wi-cat-row .opf-wi-cat{flex:1;margin:0}.opf-cat-all{border:none;cursor:pointer;border-radius:6px;padding:1px 7px;font-size:10px;color:#ffd5da;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.3)}.opf-cat-all:hover{background:rgba(255,77,94,.25)}.opf-cat-all.off{color:#ffc0c8;background:rgba(255,255,255,.06)}.opf-wi-row .b{flex:none;color:#b7d7ff;font-size:9px;border:1px solid rgba(140,180,255,.35);border-radius:8px;padding:0 4px}.opf-wi-sub{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none;font-size:11px;font-weight:600;color:#ffd9b0;background:rgba(255,170,90,.10);border:1px solid rgba(255,190,120,.25);border-radius:6px;padding:2px 8px;margin:5px 2px 1px}.opf-wi-sub:hover{color:#fff;background:rgba(255,170,90,.18)}" + "}";
+// v2.0-A 过渡：SIZE_CSS 的字号规则全部交给全局字号机制（uiFontSize / --opf-fs-*），整段删除；
+// 只保留非字号的结构过渡规则，包进 opf-legacy 且不带，让新层样式能压过旧页。
+var LEGACY_LAYOUT_CSS = [
+  "@layer opf-legacy{",
+  "#opf-page-preset #opf-body{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px 22px;align-items:start;max-width:1680px;margin:0 auto;width:100%;padding:16px 20px 20px;overflow:visible;min-height:0}",
+  "#opf-page-preset .opf-col{display:flex;flex-direction:column;gap:10px;min-width:0}",
+  "@media (max-width:920px){#opf-page-preset #opf-body{grid-template-columns:minmax(0,1fr)}}",
+  "#opf-page-preset #opf-actions{position:sticky;bottom:0;z-index:6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",
+  // 顶栏传输状态 chip：外壳（40-shell）仍在用 .opf-tx-status / #opf-tx-status，保留外观，字号交给全局机制
+  ".opf-tx-status{margin-left:auto;flex:none;color:#ffd9de;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.32);border-radius:999px;padding:5px 13px;cursor:pointer;white-space:nowrap}",
   ".opf-tx-status:hover{background:rgba(255,77,94,.26);color:#fff}",
   ".opf-tx-status.opf-tx-stream{color:#baf7cc;background:rgba(60,210,120,.14);border-color:rgba(120,230,150,.42)}",
-  // ===== ① 开局预设 =====
-  "#opf-root{font-size:15px!important}",
-  // ① 页在全屏壳里由 SHELL_CSS 的 #opf-shell #opf-root{width:100%} 铺满；
-  // 宽屏下内容走左右两栏（左＝需求与选项，右＝创作步骤与 JSON），窄屏自动叠成一栏。
-  "#opf-page-preset #opf-body{display:grid!important;grid-template-columns:minmax(300px,380px) minmax(0,1fr)!important;gap:14px 22px!important;align-items:start;max-width:1680px!important;margin:0 auto;width:100%;padding:16px 20px 20px!important;overflow:visible!important;min-height:0!important}",
-  "#opf-page-preset .opf-col{display:flex;flex-direction:column;gap:10px;min-width:0}",
-  "@media (max-width:920px){#opf-page-preset #opf-body{grid-template-columns:minmax(0,1fr)!important}}",
-  "#opf-page-preset #opf-actions{position:sticky!important;bottom:0;z-index:6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",
-  "#opf-title{font-size:16px!important}",
-  ".opf-sec-label{font-size:13px!important;letter-spacing:1px!important}",
-  "#opf-demand{font-size:14px!important;min-height:60px!important}",
-  ".opf-opt{font-size:13.5px!important}",
-  "#opf-meta{font-size:13px!important}",
-  "#opf-pname{font-size:13px!important;width:190px!important}",
-  ".opf-num{font-size:13.5px!important}",
-  // ===== 分步卡片 / 精修 / 按钮（多页共用）=====
-  ".opf-step-title{font-size:14.5px!important}",
-  ".opf-step-sub{font-size:12.5px!important}",
-  ".opf-step-act{font-size:12.5px!important;padding:4px 10px!important}",
-  ".opf-step-body{font-size:13.5px!important}",
-  ".opf-ref-input{font-size:13px!important}",
-  ".opf-ref-tag{font-size:11.5px!important}",
-  ".opf-dir-chip{font-size:13.5px!important}",
-  ".opf-btn{font-size:15px!important;padding:9px 6px!important}",
-  ".opf-dot{font-size:13px!important}",
-  // ===== 通用文本 / 输出框 / 输入框 =====
-  ".opf-dim{font-size:12.5px!important;line-height:1.65!important}",
-  ".opf-char-input{font-size:14px!important}",
-  ".opf-box{font-size:13px!important}",
-  ".opf-char-report{font-size:13px!important}",
-  ".opf-char-tools{font-size:13.5px!important}",
-  ".opf-outnote{font-size:12.5px!important}",
-  "#opf-json-out{font-size:13px!important}",
-  // ===== ② 世界书侧栏 =====
-  "#opf-lside{font-size:13px!important}",
-  ".opf-wi-row{font-size:12.5px!important}",
-  ".opf-wi-row .tx{line-height:1.5!important}",
-  "#opf-lside-filter{font-size:13px!important}",
-  ".opf-lside-hint{font-size:12.5px!important}",
-  "#opf-lside-head{font-size:13.5px!important}",
-  // ===== ⑧ 造物工坊 =====
-  "#opf-page-atelier{font-size:15px!important}",
-  ".atl-space-name{font-size:13.5px!important}",
-  ".atl-item-name{font-size:13px!important}",
-  ".atl-empty{font-size:12.5px!important}",
-  ".atl-cross-note{font-size:12.5px!important}",
-  ".atl-open{font-size:12px!important}",
-  ".atl-item-meta{font-size:12px!important}"
+  "}"
 ].join("");
-function injectGlobalSizeCSS(){
-  try { if (getEl(NS + "_css_size")) return; var st = document.createElement("style"); st.id = NS + "_css_size"; st.textContent = SIZE_CSS; document.head.appendChild(st); } catch (e) { opfErr("injectGlobalSizeCSS", e); }
-}

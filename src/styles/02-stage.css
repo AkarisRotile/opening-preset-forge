@@ -1,0 +1,81 @@
+/* =====================================================================
+   2. STAGE：无框戏剧舞台骨架（三套主题共用同一套 DOM）
+   ===================================================================== */
+@layer opf-stage {
+  #opf-shell .opf-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  #opf-shell .opf-backdrop::before,
+  #opf-shell .opf-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  #opf-shell .opf-motif {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  #opf-shell .opf-bg-word {
+    position: absolute;
+    right: -24px;
+    bottom: -34px;
+    font-family: var(--opf-font-display);
+    font-size: clamp(90px, 13.5vw, 184px);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 0.88;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--opf-word-stroke);
+    transform: rotate(-7deg) skewX(-12deg);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  #opf-shell .opf-hud {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #opf-shell .opf-stage {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 274px minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #opf-shell .opf-rail {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px 24px 18px;
+    gap: 22px;
+    overflow-y: auto;
+  }
+
+  #opf-shell .opf-canvas {
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    padding: 74px 36px 40px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+}

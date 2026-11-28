@@ -121,7 +121,9 @@ function storyPromptBlock() {
 }
 
 // ---------------- UI ----------------
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var STORY_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-preset #opf-body>#opf-story-card{grid-column:1/-1}',
   '.opf-story-tone{display:flex;flex-wrap:wrap;gap:8px}',
   '.opf-tone-btn{flex:1 1 110px;cursor:pointer;border-radius:9px;padding:8px 10px;font-size:13.5px;color:#ffd5da;background:rgba(255,235,238,.05);border:1px solid rgba(255,122,138,.28);transition:all .14s ease;text-align:center}',
@@ -136,8 +138,9 @@ var STORY_CSS = [
   '.opf-story-item .nm{flex:none;font-weight:600}',
   '.opf-story-item .bf{flex:1 1 auto;min-width:0;font-size:11.5px;color:rgba(255,200,208,.55)}',
   '.opf-story-sub{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 8px 2px 26px}',
-  '.opf-story-sub .opf-opt{font-size:12.5px!important}',
-  '.opf-story-now{font-size:12px;color:rgba(255,200,208,.7);line-height:1.6}'
+  '.opf-story-sub .opf-opt{font-size:12.5px}',
+  '.opf-story-now{font-size:12px;color:rgba(255,200,208,.7);line-height:1.6}',
+  '}'
 ].join('');
 
 function storySyncUi() {

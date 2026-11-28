@@ -300,7 +300,8 @@ function atlSkillQualityAudit(t) {
   return issues;
 }
 
-var ATL_CSS = '#opf-page-atelier{font-size:13px}'
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
+var ATL_CSS = '@layer opf-legacy{' + '#opf-page-atelier{font-size:13px}'
   + '#opf-page-atelier .atl-space{border:1px solid rgba(255,122,138,.22);border-radius:10px;margin:7px 0;background:rgba(255,235,238,.03);overflow:hidden}'
   + '#opf-page-atelier .atl-space>summary{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px 9px;cursor:pointer;list-style:none;background:rgba(255,77,94,.06)}'
   + '#opf-page-atelier .atl-space>summary::-webkit-details-marker{display:none}'
@@ -330,7 +331,7 @@ var ATL_CSS = '#opf-page-atelier{font-size:13px}'
   + 'background:rgba(255,196,140,.07);color:#ffe6cf;font-size:12px;line-height:1.65;padding:7px 10px;border-radius:8px;margin:7px 0;white-space:pre-wrap;word-break:break-word}'
   + '@keyframes atlSay{0%{opacity:0;transform:translateY(-3px)}100%{opacity:1;transform:none}}'
   + '#opf-page-atelier #opf-atl-sx.open{animation:atlSay .25s ease-out}'
-  + '#opf-page-atelier .atl-cross-note .atl-sx-line{display:block;margin-top:3px;color:#ffe6cf}';
+  + '#opf-page-atelier .atl-cross-note .atl-sx-line{display:block;margin-top:3px;color:#ffe6cf}' + '}';
 var ATL_HTML = '<div class="opf-char-wrap">'
   + '<div class="opf-sec-label">✦ 造物工坊 · 单件生成 + 长期工作区</div>'
   + '<div class="opf-dim" id="opf-atl-hint">写需求选类型 → 生成 YAML → 自检 → 改进 → 存条目。</div>'

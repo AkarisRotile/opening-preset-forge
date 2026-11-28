@@ -1,3 +1,4 @@
+var OPF_STYLES_CSS = "@layer opf-legacy,opf-base,opf-stage,opf-components,opf-theme,opf-mobile;@layer opf-base{#opf-shell{--opf-font-sans:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;--opf-font-display:'Arial Black','Bahnschrift','Impact','Noto Sans SC',sans-serif;--opf-font-mono:'JetBrains Mono','Cascadia Code','Consolas',monospace;--opf-ease:cubic-bezier(0.18,0.92,0.24,1);--opf-fs-body:14.5px;--opf-fs-editor:14.5px;--opf-fs-code:13.5px;--opf-fs-chat:15px;position:relative;width:100%;height:100%;overflow:hidden;background:var(--opf-bg);color:var(--opf-text);font-family:var(--opf-font-sans);font-size:var(--opf-fs-body);line-height:1.55;-webkit-font-smoothing:antialiased;}#opf-shell *,#opf-shell *::before,#opf-shell *::after{box-sizing:border-box;}#opf-shell button,#opf-shell input,#opf-shell textarea,#opf-shell select{font:inherit;color:inherit;}#opf-shell::-webkit-scrollbar{width:6px;height:6px;}#opf-shell::-webkit-scrollbar-track{background:transparent;}#opf-shell::-webkit-scrollbar-thumb{background:var(--opf-accent);}#opf-shell[data-fs=\"sm\"]{--opf-fs-body:13px;--opf-fs-editor:13px;--opf-fs-code:12px;--opf-fs-chat:13.5px;}#opf-shell[data-fs=\"lg\"]{--opf-fs-body:16px;--opf-fs-editor:16.5px;--opf-fs-code:15px;--opf-fs-chat:16.5px;}#opf-shell[data-fs=\"xl\"]{--opf-fs-body:17.5px;--opf-fs-editor:18.5px;--opf-fs-code:16.5px;--opf-fs-chat:18px;}#opf-shell{position:fixed;inset:0;z-index:2147480002;height:100vh;height:100dvh;}#opf-shell.opf-shell-hidden{opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity 160ms var(--opf-ease),transform 160ms var(--opf-ease);}}@layer opf-stage{#opf-shell .opf-backdrop{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}#opf-shell .opf-backdrop::before,#opf-shell .opf-backdrop::after{content:'';position:absolute;inset:0;pointer-events:none;}#opf-shell .opf-motif{position:absolute;inset:0;pointer-events:none;}#opf-shell .opf-bg-word{position:absolute;right:-24px;bottom:-34px;font-family:var(--opf-font-display);font-size:clamp(90px,13.5vw,184px);font-weight:900;font-style:italic;letter-spacing:-0.02em;line-height:0.88;color:transparent;-webkit-text-stroke:2px var(--opf-word-stroke);transform:rotate(-7deg) skewX(-12deg);user-select:none;white-space:nowrap;}#opf-shell .opf-hud{position:absolute;top:16px;right:24px;z-index:30;display:flex;align-items:center;gap:10px;}#opf-shell .opf-stage{position:relative;z-index:2;display:grid;grid-template-columns:274px minmax(0,1fr);width:100%;height:100%;overflow:hidden;}#opf-shell .opf-rail{display:flex;flex-direction:column;padding:20px 14px 24px 18px;gap:22px;overflow-y:auto;}#opf-shell .opf-canvas{min-width:0;height:100%;overflow-y:auto;padding:74px 36px 40px 20px;display:flex;flex-direction:column;gap:24px;}}@layer opf-components{#opf-shell .opf-textarea,#opf-shell .opf-select,#opf-shell .opf-input{font-size:var(--opf-fs-editor);}#opf-shell .opf-emblem{position:relative;display:inline-flex;flex-direction:column;align-self:flex-start;padding:10px 22px 10px 14px;background:var(--opf-ink);transition:transform 200ms var(--opf-ease),box-shadow 200ms var(--opf-ease);}#opf-shell .opf-emblem-en{font-family:var(--opf-font-mono);font-size:10px;font-weight:800;letter-spacing:0.16em;color:var(--opf-accent);}#opf-shell .opf-emblem-cn{font-size:18px;font-weight:900;letter-spacing:0.04em;color:var(--opf-stark);line-height:1.18;}#opf-shell .opf-hud-card{display:inline-flex;align-items:center;gap:10px;padding:7px 15px;background:var(--opf-ink);border:2px solid var(--opf-stark);cursor:pointer;transition:transform 140ms var(--opf-ease),box-shadow 140ms var(--opf-ease);}#opf-shell .opf-hud-inner{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;white-space:nowrap;}#opf-shell .opf-hud-tag{font-family:var(--opf-font-mono);font-size:10px;padding:1px 6px;background:var(--opf-accent);color:var(--opf-accent-ink);font-weight:900;}#opf-shell .opf-gauge{width:58px;height:8px;background:rgba(255,255,255,0.14);border:1px solid var(--opf-accent);overflow:hidden;}#opf-shell .opf-gauge>i{display:block;height:100%;background:var(--opf-accent);}#opf-shell .opf-theme-bar{display:inline-flex;background:var(--opf-ink);border:2px solid var(--opf-accent);padding:2px;gap:2px;}#opf-shell .opf-theme-btn{border:0;background:transparent;color:var(--opf-text-dim);padding:4px 11px;font-size:11.5px;font-weight:900;cursor:pointer;transition:background-color 140ms var(--opf-ease),color 140ms var(--opf-ease);}#opf-shell .opf-theme-btn>span{display:inline-block;}#opf-shell .opf-theme-btn.is-active{background:var(--opf-accent);color:var(--opf-accent-ink);}#opf-shell .opf-menu{display:flex;flex-direction:column;gap:11px;padding:6px 26px 16px 6px;}#opf-shell .opf-menu-sep{margin:10px 0 2px 4px;font-family:var(--opf-font-mono);font-size:10px;font-weight:900;letter-spacing:0.18em;color:var(--opf-stark);opacity:0.82;}#opf-shell .opf-cmd{position:relative;z-index:1;isolation:isolate;display:flex;align-items:baseline;gap:10px;width:100%;padding:10px 22px 10px 16px;border:0;background:transparent;text-align:left;cursor:pointer;transition:transform 160ms var(--opf-ease),background-color 150ms var(--opf-ease),color 150ms var(--opf-ease),filter 160ms var(--opf-ease);}#opf-shell .opf-cmd-num{font-family:var(--opf-font-display);font-size:13px;font-style:italic;min-width:22px;}#opf-shell .opf-cmd-label{font-size:17px;font-weight:900;letter-spacing:0.03em;white-space:nowrap;}#opf-shell .opf-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:6px;}#opf-shell .opf-hero-title-wrap{position:relative;display:flex;align-items:flex-end;gap:12px;}#opf-shell .opf-hero-num{font-family:var(--opf-font-display);font-size:54px;font-style:italic;line-height:0.82;color:transparent;-webkit-text-stroke:2.5px var(--opf-accent);user-select:none;}#opf-shell .opf-hero-title{margin:0;font-size:34px;font-weight:900;letter-spacing:0.04em;line-height:1;color:var(--opf-stark);}#opf-shell .opf-hero-sub{margin-top:6px;font-family:var(--opf-font-mono);font-size:11px;font-weight:800;letter-spacing:0.16em;color:var(--opf-accent);text-transform:uppercase;}#opf-shell .opf-hero-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}#opf-shell .opf-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:6px 4px;}#opf-shell .opf-node{position:relative;border:0;padding:10px 14px;text-align:left;cursor:pointer;transition:transform 150ms var(--opf-ease),background-color 150ms var(--opf-ease),color 150ms var(--opf-ease);}#opf-shell .opf-node>span{display:block;}#opf-shell .opf-node-k{font-family:var(--opf-font-mono);font-size:10px;font-weight:900;opacity:0.78;}#opf-shell .opf-node-v{font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}#opf-shell .opf-cassette{position:relative;background:var(--opf-ink);border:2px solid var(--opf-border);}#opf-shell .opf-cassette>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;cursor:pointer;user-select:none;}#opf-shell .opf-cassette>summary::-webkit-details-marker{display:none;}#opf-shell .opf-cassette-title{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:14px;letter-spacing:0.05em;}#opf-shell .opf-cassette-arrow{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--opf-accent);color:var(--opf-accent-ink);font-style:normal;transition:transform 160ms var(--opf-ease);}#opf-shell .opf-cassette[open] .opf-cassette-arrow{transform:rotate(90deg);}#opf-shell .opf-chips{display:flex;gap:8px;flex-wrap:wrap;}#opf-shell .opf-chip{padding:2px 10px;background:var(--opf-stark);color:var(--opf-stark-ink);font-size:11px;font-weight:900;}#opf-shell .opf-chip>span{display:inline-block;}#opf-shell .opf-cassette-body{padding:16px;border-top:2px dashed var(--opf-border);display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;background:var(--opf-sheet-alt);}#opf-shell .opf-asymmetric{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);gap:28px;align-items:start;padding-top:14px;}#opf-shell .opf-sheet{position:relative;padding:28px 20px 20px;background:var(--opf-sheet);display:flex;flex-direction:column;gap:14px;z-index:2;}#opf-shell .opf-sheet::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;}#opf-shell .opf-sheet.is-secondary{margin-top:20px;background:var(--opf-sheet-alt);}#opf-shell .opf-ribbon{position:absolute;top:-17px;left:16px;display:inline-flex;align-items:center;gap:8px;padding:5px 18px;font-size:13px;font-weight:900;letter-spacing:0.05em;}#opf-shell .opf-ribbon-meta{position:absolute;top:-12px;right:16px;padding:2px 10px;background:var(--opf-ink);border:1.5px solid var(--opf-accent);color:var(--opf-accent);font-family:var(--opf-font-mono);font-size:11px;font-weight:800;}#opf-shell .opf-textarea,#opf-shell .opf-select{width:100%;padding:12px 14px;background:var(--opf-editor);border:1.5px solid var(--opf-border);color:var(--opf-text);line-height:1.72;outline:none;transition:border-color 140ms var(--opf-ease);}#opf-shell .opf-textarea{min-height:168px;resize:vertical;}#opf-shell .opf-textarea:focus,#opf-shell .opf-select:focus{border-color:var(--opf-stark);}#opf-shell .opf-code{margin:0;padding:14px;background:var(--opf-editor);border-left:4px solid var(--opf-accent);font-family:var(--opf-font-mono);font-size:var(--opf-fs-code);line-height:1.68;color:var(--opf-text);white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;}#opf-shell .opf-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:4px;}#opf-shell .opf-cta{position:relative;border:0;padding:12px 30px;background:var(--opf-accent);color:var(--opf-accent-ink);font-size:16px;font-weight:900;letter-spacing:0.06em;cursor:pointer;transition:transform 140ms var(--opf-ease),background-color 140ms var(--opf-ease),color 140ms var(--opf-ease),filter 140ms var(--opf-ease);}#opf-shell .opf-btn{padding:8px 16px;border:2px solid var(--opf-stark);background:var(--opf-ink);color:var(--opf-stark);font-size:12.5px;font-weight:800;cursor:pointer;transition:transform 130ms var(--opf-ease),background-color 130ms var(--opf-ease),color 130ms var(--opf-ease);}#opf-shell .opf-btn>span{display:inline-block;}#opf-shell .opf-subtabs{display:flex;gap:10px;flex-wrap:wrap;}#opf-shell .opf-subtab{padding:9px 22px;border:2px solid var(--opf-border);background:var(--opf-ink);color:var(--opf-text-dim);font-size:14px;font-weight:900;cursor:pointer;transition:transform 140ms var(--opf-ease),background-color 140ms var(--opf-ease),color 140ms var(--opf-ease);}#opf-shell .opf-subtab>span{display:inline-block;}#opf-shell .opf-rx-preview{width:100%;height:170px;min-height:90px;max-height:70vh;resize:vertical;overflow:auto;border:2px dashed var(--opf-accent);background:var(--opf-editor);}#opf-shell .opf-rx-preview>iframe{display:block;width:100%;height:calc(100% - 12px);border:0;}#opf-shell .opf-chat-stage{display:flex;flex-direction:column;gap:24px;max-width:920px;}#opf-shell .opf-dialogue{position:relative;max-width:84%;padding:24px 24px 16px;background:var(--opf-ink);}#opf-shell .opf-dialogue.is-user{align-self:flex-end;background:var(--opf-sheet);}#opf-shell .opf-speaker{position:absolute;top:-18px;left:18px;padding:4px 22px;font-size:14px;font-weight:900;letter-spacing:0.08em;}#opf-shell .opf-dialogue.is-user .opf-speaker{left:auto;right:18px;}#opf-shell .opf-dialogue-text{white-space:pre-wrap;line-height:1.78;font-size:var(--opf-fs-chat);color:var(--opf-text);}#opf-shell .opf-dialogue-foot{margin-top:12px;padding-top:8px;border-top:1px dashed var(--opf-border);font-family:var(--opf-font-mono);font-size:11px;color:var(--opf-accent);display:flex;gap:14px;flex-wrap:wrap;}#opf-shell .opf-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding:16px 18px;background:var(--opf-sheet);}#opf-shell .opf-composer .opf-textarea{min-height:76px;}#opf-shell .opf-view{display:none;flex-direction:column;gap:22px;}#opf-shell .opf-view.is-active{display:flex;}}@layer opf-base{#opf-shell{--opf-danger:#ff2e5b;--opf-ok:#2ee59d;--opf-warn:#ffbe3b;}}@layer opf-components{#opf-shell .opf-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--opf-ink);border:2px solid var(--opf-border);box-shadow:4px 4px 0 var(--opf-ink);}#opf-shell .opf-search{flex:1 1 220px;min-width:160px;padding:8px 12px;background:var(--opf-editor);border:1.5px solid var(--opf-border);color:var(--opf-text);outline:none;}#opf-shell .opf-search:focus{border-color:var(--opf-stark);}#opf-shell .opf-split-list{display:grid;grid-template-columns:minmax(260px,0.9fr) minmax(0,1.1fr);gap:24px;align-items:start;padding-top:10px;}#opf-shell .opf-list{display:flex;flex-direction:column;gap:8px;max-height:540px;overflow-y:auto;padding:4px 6px 8px 2px;}#opf-shell .opf-list-item{position:relative;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--opf-sheet);border:1.5px solid var(--opf-border);border-left:4px solid var(--opf-border);cursor:pointer;transition:transform 130ms var(--opf-ease),border-color 130ms var(--opf-ease),background-color 130ms var(--opf-ease);}#opf-shell .opf-list-item:hover{border-color:var(--opf-accent);transform:translateX(4px);}#opf-shell .opf-list-item.is-selected{background:var(--opf-ink);border-color:var(--opf-stark);border-left:5px solid var(--opf-accent);box-shadow:4px 4px 0 var(--opf-accent);}#opf-shell .opf-list-item.is-over-cap{border-left-color:var(--opf-danger);opacity:0.78;}#opf-shell .opf-list-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}#opf-shell .opf-list-title{font-weight:800;color:var(--opf-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}#opf-shell .opf-list-sub{font-family:var(--opf-font-mono);font-size:11px;color:var(--opf-text-dim);}#opf-shell .opf-tag{padding:1px 7px;font-family:var(--opf-font-mono);font-size:10.5px;font-weight:800;border:1px solid var(--opf-border);background:var(--opf-editor);color:var(--opf-accent);white-space:nowrap;}#opf-shell .opf-tag.is-danger{border-color:var(--opf-danger);color:var(--opf-danger);}#opf-shell .opf-tag.is-ok{border-color:var(--opf-ok);color:var(--opf-ok);}#opf-shell .opf-tag.is-warn{border-color:var(--opf-warn);color:var(--opf-warn);}#opf-shell .opf-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}#opf-shell .opf-field{display:flex;flex-direction:column;gap:6px;}#opf-shell .opf-field-label{font-size:12px;font-weight:800;color:var(--opf-accent);letter-spacing:0.04em;}#opf-shell .opf-input{width:100%;padding:9px 12px;background:var(--opf-editor);border:1.5px solid var(--opf-border);color:var(--opf-text);outline:none;}#opf-shell .opf-input:focus{border-color:var(--opf-stark);}#opf-shell .opf-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:700;}#opf-shell .opf-switch input{appearance:none;width:38px;height:20px;margin:0;background:var(--opf-editor);border:2px solid var(--opf-border);position:relative;cursor:pointer;transition:background-color 140ms var(--opf-ease),border-color 140ms var(--opf-ease);}#opf-shell .opf-switch input::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--opf-text-dim);transition:transform 140ms var(--opf-ease),background-color 140ms var(--opf-ease);}#opf-shell .opf-switch input:checked{background:var(--opf-accent);border-color:var(--opf-stark);}#opf-shell .opf-switch input:checked::after{transform:translateX(18px);background:var(--opf-accent-ink);}#opf-shell .opf-btn.is-danger{border-color:var(--opf-danger);color:var(--opf-danger);box-shadow:3px 3px 0 var(--opf-danger);}#opf-shell .opf-btn.is-danger:hover{background:var(--opf-danger);color:#fff;}#opf-shell .opf-empty{padding:36px 20px;text-align:center;background:var(--opf-sheet-alt);border:2px dashed var(--opf-border);color:var(--opf-text-dim);display:flex;flex-direction:column;align-items:center;gap:10px;}#opf-shell .opf-empty-title{font-size:16px;font-weight:900;color:var(--opf-stark);letter-spacing:0.06em;}}@layer opf-mobile{@media (max-width:820px){#opf-shell .opf-split-list{grid-template-columns:1fr;}#opf-shell .opf-list{max-height:320px;}}}@layer opf-theme{#opf-shell.opf-theme-frost{--opf-bg:#020c24;--opf-sheet:rgba(7,22,54,0.84);--opf-sheet-alt:rgba(4,14,36,0.88);--opf-editor:#030a1a;--opf-accent:#00e5ff;--opf-accent-ink:#02142b;--opf-stark:#f2fbff;--opf-stark-ink:#031533;--opf-text:#eef7ff;--opf-text-dim:#9ec6ef;--opf-border:rgba(0,229,255,0.42);--opf-ink:#020817;--opf-word-stroke:rgba(0,229,255,0.16);}#opf-shell.opf-theme-frost .opf-backdrop::before{background:linear-gradient(160deg,#0c4bd6 0%,#06277a 58%,#020e2e 100%);clip-path:polygon(0 0,33% 0,19% 100%,0 100%);}#opf-shell.opf-theme-frost .opf-backdrop::after{background:linear-gradient(112deg,transparent 0 24.8%,rgba(0,229,255,0.9) 24.85% 25.15%,rgba(0,229,255,0.16) 25.2% 30%,transparent 30.1% 31.6%,rgba(86,175,255,0.11) 31.7% 36.5%,transparent 36.6% 100%),radial-gradient(circle at 82% 16%,rgba(0,229,255,0.16),transparent 44%);}#opf-shell.opf-theme-frost .opf-motif{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%2300e5ff' stroke-opacity='0.22'%3E%3Ccircle cx='210' cy='150' r='128' stroke-width='1.5'/%3E%3Ccircle cx='210' cy='150' r='108' stroke-width='1' stroke-dasharray='4 8'/%3E%3Ccircle cx='210' cy='150' r='76' stroke-width='1' stroke-opacity='0.14'/%3E%3Cline x1='210' y1='14' x2='210' y2='34' stroke-width='2.5'/%3E%3Cline x1='346' y1='150' x2='326' y2='150' stroke-width='2'/%3E%3Cline x1='210' y1='286' x2='210' y2='266' stroke-width='2'/%3E%3Cline x1='74' y1='150' x2='94' y2='150' stroke-width='2'/%3E%3Cpath d='M222 108 A44 44 0 1 0 222 192 A32 32 0 1 1 222 108 Z' fill='%2300e5ff' fill-opacity='0.12' stroke='none'/%3E%3Ctext x='197' y='52' fill='%2300e5ff' fill-opacity='0.34' font-family='serif' font-size='14' letter-spacing='2'%3EXII%3C/text%3E%3C/g%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='760' viewBox='0 0 290 760'%3E%3Cpath d='M-40,70 C115,210 115,510 -40,690' fill='none' stroke='%2300e5ff' stroke-opacity='0.36' stroke-width='1.5'/%3E%3Cpath d='M-55,90 C92,225 92,500 -55,670' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='1' stroke-dasharray='3 7'/%3E%3C/svg%3E\");background-repeat:no-repeat,no-repeat;background-position:right -30px top -20px,left top;}#opf-shell.opf-theme-frost .opf-emblem{background:linear-gradient(120deg,rgba(6,26,68,0.9),rgba(0,229,255,0.16));border:1.5px solid rgba(0,229,255,0.72);border-left:5px solid var(--opf-accent);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);filter:drop-shadow(0 8px 18px rgba(0,229,255,0.18));}#opf-shell.opf-theme-frost .opf-emblem::after{content:'☽ 00:00';position:absolute;top:6px;right:16px;font-family:var(--opf-font-mono);font-size:10px;color:var(--opf-accent);opacity:0.82;}#opf-shell.opf-theme-frost .opf-hud-card,#opf-shell.opf-theme-frost .opf-theme-bar{transform:skewX(-16deg);background:rgba(4,16,42,0.85);border:1.5px solid rgba(0,229,255,0.65);box-shadow:4px 4px 0 rgba(0,229,255,0.25);}#opf-shell.opf-theme-frost .opf-hud-inner,#opf-shell.opf-theme-frost .opf-theme-btn>span{transform:skewX(16deg);}#opf-shell.opf-theme-frost .opf-menu{gap:8px;padding:4px 14px 16px 2px;}#opf-shell.opf-theme-frost .opf-menu-sep{color:#82f0ff;opacity:0.85;width:158px;padding-bottom:4px;border-bottom:1px solid rgba(0,229,255,0.34);letter-spacing:0.22em;}#opf-shell.opf-theme-frost .opf-cmd{width:auto;align-self:flex-start;padding:9px 26px 9px 18px;background:transparent;color:rgba(182,238,255,0.9);}#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(1){margin-left:2px;}#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(2){margin-left:14px;}#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(3){margin-left:22px;}#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(4){margin-left:20px;}#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(5){margin-left:12px;}#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(6){margin-left:2px;}#opf-shell.opf-theme-frost .opf-cmd::before,#opf-shell.opf-theme-frost .opf-cmd::after{content:'';position:absolute;pointer-events:none;transition:opacity 150ms var(--opf-ease),transform 180ms var(--opf-ease);}#opf-shell.opf-theme-frost .opf-cmd::before{inset:0;z-index:-1;opacity:0;background:linear-gradient(95deg,rgba(0,229,255,0.32),rgba(0,229,255,0.06));clip-path:polygon(14px 0,100% 0,calc(100% - 18px) 100%,0 100%);transform:translateX(-14px);}#opf-shell.opf-theme-frost .opf-cmd::after{inset:5px -8px -5px 8px;z-index:-2;opacity:0;background:#00e5ff;clip-path:polygon(14px 0,100% 0,calc(100% - 18px) 100%,0 100%);transform:translateX(-18px);}#opf-shell.opf-theme-frost .opf-cmd-num{font-family:var(--opf-font-mono);font-size:11px;font-weight:800;color:#00e5ff;opacity:0.78;min-width:18px;}#opf-shell.opf-theme-frost .opf-cmd-label{font-size:20px;font-weight:900;font-style:italic;letter-spacing:0.04em;text-shadow:0 2px 12px rgba(2,10,32,0.85);}#opf-shell.opf-theme-frost .opf-cmd:hover{color:#ffffff;transform:translateX(8px);}#opf-shell.opf-theme-frost .opf-cmd:hover::before{opacity:1;transform:translateX(0);}#opf-shell.opf-theme-frost .opf-cmd.is-active{color:#02122e;padding:11px 30px 11px 22px;transform:translateX(10px) scale(1.04);z-index:5;}#opf-shell.opf-theme-frost .opf-cmd.is-active::before{opacity:1;background:#ffffff;transform:translateX(0);filter:drop-shadow(0 0 14px rgba(0,229,255,0.5));}#opf-shell.opf-theme-frost .opf-cmd.is-active::after{opacity:1;transform:translateX(0);}#opf-shell.opf-theme-frost .opf-cmd.is-active .opf-cmd-num{color:#0a49d6;opacity:1;}#opf-shell.opf-theme-frost .opf-cmd.is-active .opf-cmd-label{text-shadow:none;}#opf-shell.opf-theme-frost .opf-hero-num{transform:skewX(-16deg);}#opf-shell.opf-theme-frost .opf-hero-title{font-style:italic;transform:skewX(-10deg);text-shadow:0 0 24px rgba(0,229,255,0.35),3px 3px 0 #020817;}#opf-shell.opf-theme-frost .opf-node{background:rgba(5,19,50,0.82);color:var(--opf-text-dim);border-bottom:2px solid rgba(0,229,255,0.35);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,10px 50%);padding-left:18px;}#opf-shell.opf-theme-frost .opf-node:first-child{padding-left:12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);}#opf-shell.opf-theme-frost .opf-node.is-done{background:rgba(0,229,255,0.16);color:var(--opf-text);}#opf-shell.opf-theme-frost .opf-node.is-active{background:linear-gradient(120deg,#00e5ff,#80f4ff);color:#02142b;transform:translateY(-5px);filter:drop-shadow(0 6px 14px rgba(0,229,255,0.4));}#opf-shell.opf-theme-frost .opf-sheet{border:1.5px solid rgba(0,229,255,0.65);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.3),0 12px 28px rgba(0,8,28,0.55);}#opf-shell.opf-theme-frost .opf-sheet::before{background:linear-gradient(135deg,rgba(0,229,255,0.36),transparent 60%);transform:translate(-7px,7px);border:1px solid rgba(0,229,255,0.35);}#opf-shell.opf-theme-frost .opf-sheet.is-secondary::before{transform:translate(7px,7px);background:rgba(11,70,199,0.22);}#opf-shell.opf-theme-frost .opf-ribbon{background:linear-gradient(95deg,#00e5ff,#b3f8ff);color:#02142b;font-style:italic;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);filter:drop-shadow(3px 3px 0 #020817);}#opf-shell.opf-theme-frost .opf-cassette{background:rgba(4,16,42,0.86);border:1.5px solid rgba(0,229,255,0.45);}#opf-shell.opf-theme-frost .opf-cassette>summary{background:linear-gradient(90deg,rgba(0,229,255,0.16),transparent 55%);}#opf-shell.opf-theme-frost .opf-cassette-arrow,#opf-shell.opf-theme-frost .opf-chip,#opf-shell.opf-theme-frost .opf-ribbon-meta{transform:skewX(-14deg);}#opf-shell.opf-theme-frost .opf-chip>span{transform:skewX(14deg);}#opf-shell.opf-theme-frost .opf-cta{font-style:italic;background:linear-gradient(100deg,#00e5ff,#66f2ff);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);filter:drop-shadow(0 0 14px rgba(0,229,255,0.45)) drop-shadow(4px 4px 0 #020817);}#opf-shell.opf-theme-frost .opf-cta:hover{background:#ffffff;transform:translate(-2px,-2px);filter:drop-shadow(0 0 18px rgba(0,229,255,0.7)) drop-shadow(5px 5px 0 #00e5ff);}#opf-shell.opf-theme-frost .opf-btn,#opf-shell.opf-theme-frost .opf-subtab{transform:skewX(-14deg);border-color:rgba(0,229,255,0.65);}#opf-shell.opf-theme-frost .opf-btn>span,#opf-shell.opf-theme-frost .opf-subtab>span{transform:skewX(14deg);}#opf-shell.opf-theme-frost .opf-btn:hover,#opf-shell.opf-theme-frost .opf-subtab.is-active{background:var(--opf-accent);color:var(--opf-accent-ink);box-shadow:4px 4px 0 #020817;}#opf-shell.opf-theme-frost .opf-dialogue,#opf-shell.opf-theme-frost .opf-composer{border:1.5px solid rgba(0,229,255,0.65);border-top:3px solid var(--opf-accent);background:rgba(5,19,48,0.9);box-shadow:0 10px 26px rgba(0,8,28,0.55);}#opf-shell.opf-theme-frost .opf-speaker{background:var(--opf-accent);color:var(--opf-accent-ink);font-style:italic;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);}#opf-shell.opf-theme-frost .opf-dialogue.is-user .opf-speaker{background:var(--opf-stark);color:var(--opf-stark-ink);}}@layer opf-theme{#opf-shell.opf-theme-astral{--opf-bg:#08080a;--opf-sheet:#131317;--opf-sheet-alt:#0b0b0e;--opf-editor:#070709;--opf-accent:#e60012;--opf-accent-ink:#ffffff;--opf-stark:#ffffff;--opf-stark-ink:#070709;--opf-text:#f6f6f8;--opf-text-dim:#c6c6d0;--opf-border:rgba(255,255,255,0.34);--opf-ink:#000000;--opf-word-stroke:rgba(230,0,18,0.34);}#opf-shell.opf-theme-astral .opf-backdrop::before{background:#d90012;clip-path:polygon(0 0,39% 0,13% 100%,0 100%);}#opf-shell.opf-theme-astral .opf-backdrop::after{background:linear-gradient(109deg,transparent 0 25.2%,#000000 25.25% 25.9%,#ffffff 25.95% 26.65%,transparent 26.7% 100%),radial-gradient(rgba(230,0,18,0.36) 2px,transparent 2px);background-size:100% 100%,11px 11px;}#opf-shell.opf-theme-astral .opf-motif{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cpolygon points='230,28 244,72 290,72 253,99 267,143 230,116 193,143 207,99 170,72 216,72' fill='%23e60012' fill-opacity='0.22' stroke='%23ffffff' stroke-opacity='0.26' stroke-width='2' transform='rotate(14 230 86)'/%3E%3Cpolygon points='115,180 123,205 150,205 128,220 136,245 115,230 94,245 102,220 80,205 107,205' fill='%23ffffff' fill-opacity='0.14' transform='rotate(-18 115 212)'/%3E%3C/svg%3E\"),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cpolygon points='70,30 82,66 120,66 89,88 101,124 70,102 39,124 51,88 20,66 58,66' fill='%23000000' fill-opacity='0.32' transform='rotate(-12 70 78)'/%3E%3C/svg%3E\");background-repeat:no-repeat,no-repeat;background-position:right 10px top 24px,left 12px bottom 24px;}#opf-shell.opf-theme-astral .opf-emblem{background:#000000;border:3px solid #ffffff;transform:rotate(-3.5deg) skewX(-8deg);box-shadow:6px 6px 0 #000000,10px 10px 0 #ffffff;}#opf-shell.opf-theme-astral .opf-emblem::after{content:'★';position:absolute;top:-11px;right:-9px;font-size:22px;color:#e60012;text-shadow:2px 2px 0 #ffffff;}#opf-shell.opf-theme-astral .opf-hud-card,#opf-shell.opf-theme-astral .opf-theme-bar{transform:rotate(-1.4deg) skewX(-10deg);background:#000000;border:2.5px solid #ffffff;box-shadow:5px 5px 0 #e60012;}#opf-shell.opf-theme-astral .opf-hud-inner,#opf-shell.opf-theme-astral .opf-theme-btn>span{transform:skewX(10deg);}#opf-shell.opf-theme-astral .opf-menu-sep{display:inline-block;align-self:flex-start;margin:12px 0 4px 2px;padding:3px 12px;background:#000000;color:#ffffff;opacity:1;transform:rotate(-2deg) skewX(-10deg);box-shadow:3px 3px 0 rgba(255,255,255,0.85);}#opf-shell.opf-theme-astral .opf-cmd{padding:11px 22px 11px 18px;color:#ffffff;transform:rotate(-2deg) translateX(0);filter:drop-shadow(5px 5px 0 rgba(0,0,0,0.72));}#opf-shell.opf-theme-astral .opf-cmd::before{content:'';position:absolute;inset:0;z-index:-1;background:#000000;clip-path:polygon(2% 7%,100% 0,94% 100%,0 92%);transition:background-color 140ms var(--opf-ease);}#opf-shell.opf-theme-astral .opf-cmd:nth-of-type(even){transform:rotate(1.2deg) translateX(6px);}#opf-shell.opf-theme-astral .opf-cmd:nth-of-type(even)::before{clip-path:polygon(0 2%,97% 7%,100% 94%,3% 100%);}#opf-shell.opf-theme-astral .opf-cmd-num{color:#e60012;}#opf-shell.opf-theme-astral .opf-cmd-label{font-style:italic;}#opf-shell.opf-theme-astral .opf-cmd:hover{transform:rotate(-1.5deg) translateX(9px) scale(1.03);filter:drop-shadow(5px 5px 0 #ffffff) drop-shadow(3px 3px 0 #000000);}#opf-shell.opf-theme-astral .opf-cmd.is-active{color:#000000;padding:13px 38px 13px 18px;transform:rotate(-2.4deg) translateX(10px) scale(1.04);filter:drop-shadow(6px 6px 0 #000000);z-index:6;}#opf-shell.opf-theme-astral .opf-cmd.is-active::before{background:#ffffff;clip-path:polygon(0 5%,100% 0,95% 100%,2% 95%);}#opf-shell.opf-theme-astral .opf-cmd.is-active::after{content:'★';position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(12deg);font-size:16px;color:#e60012;}#opf-shell.opf-theme-astral .opf-hero-num{transform:rotate(-6deg) skewX(-12deg);}#opf-shell.opf-theme-astral .opf-hero-title{font-style:italic;transform:rotate(-2.5deg) skewX(-10deg);text-shadow:4px 4px 0 #000000,8px 8px 0 #e60012;}#opf-shell.opf-theme-astral .opf-node{background:#000000;color:var(--opf-text-dim);border:2px solid rgba(255,255,255,0.35);transform:rotate(-1.8deg) skewX(-8deg);}#opf-shell.opf-theme-astral .opf-node>span{transform:skewX(8deg);}#opf-shell.opf-theme-astral .opf-node:nth-child(even){transform:rotate(1.4deg) skewX(-8deg);}#opf-shell.opf-theme-astral .opf-node.is-done{border-color:#e60012;color:#ffffff;}#opf-shell.opf-theme-astral .opf-node.is-active{background:#e60012;color:#ffffff;border-color:#ffffff;transform:rotate(-3deg) skewX(-8deg) translateY(-7px) scale(1.06);box-shadow:6px 7px 0 #000000;z-index:4;}#opf-shell.opf-theme-astral .opf-sheet{border:3px solid #ffffff;box-shadow:6px 6px 0 #000000;}#opf-shell.opf-theme-astral .opf-sheet::before{background:#e60012;transform:translate(-10px,11px) rotate(-1.8deg);}#opf-shell.opf-theme-astral .opf-sheet.is-secondary{border-color:#e60012;}#opf-shell.opf-theme-astral .opf-sheet.is-secondary::before{background:#ffffff;transform:translate(10px,10px) rotate(1.6deg);}#opf-shell.opf-theme-astral .opf-ribbon{background:#ffffff;color:#000000;border:2.5px solid #000000;font-style:italic;transform:rotate(-3.2deg) skewX(-10deg);box-shadow:5px 5px 0 #e60012;}#opf-shell.opf-theme-astral .opf-sheet.is-secondary .opf-ribbon{background:#e60012;color:#ffffff;border-color:#ffffff;transform:rotate(2.2deg) skewX(-10deg);box-shadow:5px 5px 0 #000000;}#opf-shell.opf-theme-astral .opf-cassette{border:2.5px solid #ffffff;box-shadow:6px 6px 0 #e60012;}#opf-shell.opf-theme-astral .opf-cassette>summary{background:linear-gradient(95deg,#e60012 0 18%,#000000 18.5% 100%);}#opf-shell.opf-theme-astral .opf-chip{transform:rotate(-2deg) skewX(-10deg);}#opf-shell.opf-theme-astral .opf-cta{font-style:italic;background:#e60012;color:#ffffff;clip-path:polygon(5% 0,100% 5%,95% 100%,0 94%);transform:rotate(-2.5deg);filter:drop-shadow(5px 5px 0 #000000) drop-shadow(3px 3px 0 #ffffff);}#opf-shell.opf-theme-astral .opf-cta:hover{background:#ffffff;color:#000000;transform:rotate(-3.5deg) translate(-2px,-3px) scale(1.05);filter:drop-shadow(7px 7px 0 #e60012) drop-shadow(3px 3px 0 #000000);}#opf-shell.opf-theme-astral .opf-btn,#opf-shell.opf-theme-astral .opf-subtab{transform:rotate(-1.5deg) skewX(-10deg);box-shadow:4px 4px 0 #e60012;}#opf-shell.opf-theme-astral .opf-btn:hover,#opf-shell.opf-theme-astral .opf-subtab.is-active{background:#ffffff;color:#000000;border-color:#000000;box-shadow:6px 6px 0 #e60012;}#opf-shell.opf-theme-astral .opf-dialogue,#opf-shell.opf-theme-astral .opf-composer{border:3px solid #ffffff;box-shadow:9px 9px 0 #e60012,13px 13px 0 #000000;}#opf-shell.opf-theme-astral .opf-dialogue.is-user{border-color:#e60012;box-shadow:-9px 9px 0 #ffffff;}#opf-shell.opf-theme-astral .opf-speaker{background:#e60012;color:#ffffff;border:2px solid #ffffff;font-style:italic;transform:rotate(-4deg) skewX(-10deg);box-shadow:5px 5px 0 #000000;}#opf-shell.opf-theme-astral .opf-speaker::before{content:'★ ';}#opf-shell.opf-theme-astral .opf-dialogue.is-user .opf-speaker{background:#ffffff;color:#000000;border-color:#000000;transform:rotate(3deg) skewX(-10deg);box-shadow:5px 5px 0 #e60012;}}@layer opf-theme{#opf-shell.opf-theme-clock{--opf-bg:#111114;--opf-sheet:#191813;--opf-sheet-alt:#12110d;--opf-editor:#0c0b08;--opf-accent:#f5cc00;--opf-accent-ink:#0f0e08;--opf-stark:#fffef4;--opf-stark-ink:#11100a;--opf-text:#fcf9ed;--opf-text-dim:#d2c9a8;--opf-border:rgba(245,204,0,0.52);--opf-ink:#080809;--opf-word-stroke:rgba(245,204,0,0.24);--opf-tv-bars:linear-gradient(90deg,#00d2ff 0 20%,#ff2a85 20% 40%,#f5cc00 40% 60%,#44e660 60% 80%,#ff6b1a 80% 100%);--opf-tv-bars-v:linear-gradient(180deg,#00d2ff 0 20%,#ff2a85 20% 40%,#f5cc00 40% 60%,#44e660 60% 80%,#ff6b1a 80% 100%);}#opf-shell.opf-theme-clock .opf-backdrop::before{background:#f5cc00;clip-path:polygon(0 0,31% 0,21% 100%,0 100%);}#opf-shell.opf-theme-clock .opf-backdrop::after{background:linear-gradient(102deg,transparent 0 25.4%,#080809 25.45% 26.2%,#00d2ff 26.25% 27.1%,#ff2a85 27.15% 28.0%,#44e660 28.05% 28.9%,#ff6b1a 28.95% 29.8%,#080809 29.85% 30.3%,transparent 30.35% 100%);}#opf-shell.opf-theme-clock .opf-motif{background-image:var(--opf-tv-bars),repeating-linear-gradient(0deg,rgba(255,255,255,0.03) 0 1px,transparent 1px 4px),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Ccircle cx='160' cy='60' r='82' fill='none' stroke='%23f5cc00' stroke-opacity='0.22' stroke-width='10' stroke-dasharray='18 10'/%3E%3Ccircle cx='160' cy='60' r='54' fill='none' stroke='%2300d2ff' stroke-opacity='0.24' stroke-width='4'/%3E%3C/svg%3E\");background-size:100% 5px,100% 4px,220px 220px;background-repeat:no-repeat,repeat,no-repeat;background-position:top left,0 0,right -20px top 10px;}#opf-shell.opf-theme-clock .opf-emblem{background:#080809;border:2.5px solid #080809;padding-bottom:15px;box-shadow:5px 5px 0 #080809;}#opf-shell.opf-theme-clock .opf-emblem::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--opf-tv-bars);}#opf-shell.opf-theme-clock .opf-emblem-en::before{content:'● CH-00 · ';color:#ff2a85;}#opf-shell.opf-theme-clock .opf-hud-card,#opf-shell.opf-theme-clock .opf-theme-bar{background:#080809;border:2px solid #f5cc00;box-shadow:4px 4px 0 #f5cc00;}#opf-shell.opf-theme-clock .opf-cmd{background:#080809;color:#fffef4;border:2px solid #080809;border-left:6px solid #fffef4;box-shadow:4px 4px 0 rgba(8,8,9,0.45);}#opf-shell.opf-theme-clock .opf-cmd-num{color:#f5cc00;font-style:normal;}#opf-shell.opf-theme-clock .opf-cmd:hover{background:#1f1e18;border-left-color:#00d2ff;transform:translateX(8px);}#opf-shell.opf-theme-clock .opf-cmd.is-active{background:#fffef4;color:#080809;border:2.5px solid #080809;border-left:0;padding-left:24px;transform:translateX(12px);box-shadow:6px 6px 0 #080809;z-index:5;}#opf-shell.opf-theme-clock .opf-cmd.is-active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:var(--opf-tv-bars-v);}#opf-shell.opf-theme-clock .opf-cmd.is-active .opf-cmd-num{color:#ff2a85;}#opf-shell.opf-theme-clock .opf-menu-sep{color:#080809;opacity:0.92;}#opf-shell.opf-theme-clock .opf-hero-num{font-style:normal;-webkit-text-stroke:2.5px #f5cc00;}#opf-shell.opf-theme-clock .opf-hero-title{text-shadow:4px 4px 0 #080809,6px 6px 0 rgba(245,204,0,0.35);}#opf-shell.opf-theme-clock .opf-node{background:#171611;color:var(--opf-text-dim);border:2px solid rgba(245,204,0,0.35);border-top:4px solid rgba(245,204,0,0.35);}#opf-shell.opf-theme-clock .opf-node.is-done{border-top-color:#44e660;color:var(--opf-text);}#opf-shell.opf-theme-clock .opf-node.is-active{background:#f5cc00;color:#080809;border-color:#080809;border-top:5px solid #ff2a85;transform:translateY(-5px);box-shadow:5px 5px 0 #080809;}#opf-shell.opf-theme-clock .opf-sheet{border:2.5px solid #f5cc00;border-top:6px solid #f5cc00;box-shadow:6px 6px 0 #080809;}#opf-shell.opf-theme-clock .opf-sheet::before{background-image:repeating-conic-gradient(#f5cc00 0% 25%,#080809 0% 50%);background-size:14px 14px;transform:translate(-8px,8px);opacity:0.85;}#opf-shell.opf-theme-clock .opf-sheet.is-secondary::before{transform:translate(8px,8px);background-image:repeating-conic-gradient(#00d2ff 0% 25%,#080809 0% 50%);opacity:0.45;}#opf-shell.opf-theme-clock .opf-ribbon{background:#f5cc00;color:#080809;border:2px solid #080809;box-shadow:4px 4px 0 #080809;}#opf-shell.opf-theme-clock .opf-ribbon::before{content:'';width:10px;height:10px;background:var(--opf-tv-bars);border:1px solid #080809;}#opf-shell.opf-theme-clock .opf-cassette{border:2px solid #f5cc00;box-shadow:5px 5px 0 #080809;}#opf-shell.opf-theme-clock .opf-cassette>summary{background:linear-gradient(90deg,rgba(245,204,0,0.22),#080809 55%);}#opf-shell.opf-theme-clock .opf-cta{background:#f5cc00;color:#080809;border:2.5px solid #080809;box-shadow:5px 5px 0 #080809,9px 9px 0 #ff2a85;}#opf-shell.opf-theme-clock .opf-cta:hover{background:#fffef4;transform:translate(-2px,-2px);box-shadow:6px 6px 0 #080809,11px 11px 0 #00d2ff;}#opf-shell.opf-theme-clock .opf-btn,#opf-shell.opf-theme-clock .opf-subtab{border-color:#f5cc00;box-shadow:3px 3px 0 #080809;}#opf-shell.opf-theme-clock .opf-btn:hover,#opf-shell.opf-theme-clock .opf-subtab.is-active{background:#f5cc00;color:#080809;border-color:#080809;box-shadow:4px 4px 0 #00d2ff;}#opf-shell.opf-theme-clock .opf-dialogue,#opf-shell.opf-theme-clock .opf-composer{border:2.5px solid #f5cc00;border-top:6px solid #f5cc00;box-shadow:6px 6px 0 #080809;}#opf-shell.opf-theme-clock .opf-speaker{background:#f5cc00;color:#080809;border:2px solid #080809;padding-left:26px;box-shadow:4px 4px 0 #080809;}#opf-shell.opf-theme-clock .opf-speaker::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--opf-tv-bars-v);}#opf-shell.opf-theme-clock .opf-dialogue.is-user .opf-speaker{background:#fffef4;color:#080809;}}@layer opf-mobile{@media (max-width:820px){#opf-shell .opf-backdrop::before{clip-path:polygon(0 0,100% 0,100% 18%,0 28%);}#opf-shell .opf-hud{position:relative;top:auto;right:auto;padding:10px 12px 0;flex-wrap:wrap;justify-content:flex-end;}#opf-shell .opf-hud-card,#opf-shell .opf-theme-bar{transform:none;}#opf-shell .opf-hud-inner,#opf-shell .opf-theme-btn>span{transform:none;}#opf-shell{display:flex;flex-direction:column;}#opf-shell .opf-hud{flex:none;}#opf-shell .opf-stage{flex:1 1 auto;height:auto;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:calc(100% - 52px);}#opf-shell .opf-rail{order:2;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;background:var(--opf-ink);border-top:2.5px solid var(--opf-accent);overflow-x:auto;overflow-y:hidden;writing-mode:horizontal-tb;}#opf-shell .opf-emblem,#opf-shell .opf-menu-sep{display:none;}#opf-shell .opf-menu{flex-direction:row;gap:6px;padding:0;}#opf-shell .opf-cmd,#opf-shell .opf-cmd:nth-of-type(n){width:auto;margin-left:0;padding:8px 14px;background:rgba(255,255,255,0.06);color:var(--opf-text);border:1px solid var(--opf-border);transform:none;clip-path:none;filter:none;box-shadow:none;flex-shrink:0;}#opf-shell .opf-cmd::before,#opf-shell .opf-cmd::after{display:none;}#opf-shell .opf-cmd.is-active{padding:8px 16px;background:var(--opf-accent);color:var(--opf-accent-ink);border-color:var(--opf-accent);transform:none;filter:none;box-shadow:none;}#opf-shell .opf-cmd-label{font-size:13.5px;text-shadow:none;}#opf-shell .opf-canvas{order:1;height:auto;min-height:0;padding:16px 14px 28px;gap:18px;}#opf-shell .opf-split-list{grid-template-columns:1fr;}#opf-shell .opf-list{max-height:320px;}#opf-shell .opf-hero-num{font-size:36px;}#opf-shell .opf-hero-title{font-size:24px;transform:none;}#opf-shell .opf-track{grid-template-columns:repeat(3,minmax(0,1fr));}#opf-shell .opf-node,#opf-shell .opf-node:first-child{clip-path:none;transform:none;padding:8px 10px;}#opf-shell .opf-asymmetric{grid-template-columns:1fr;gap:26px;}#opf-shell .opf-sheet.is-secondary{margin-top:0;}#opf-shell .opf-dialogue{max-width:96%;}#opf-shell .opf-composer{grid-template-columns:1fr;}}#opf-shell.opf-layout-mobile .opf-backdrop::before{clip-path:polygon(0 0,100% 0,100% 18%,0 28%);}#opf-shell.opf-layout-mobile .opf-hud{position:relative;top:auto;right:auto;padding:10px 12px 0;flex-wrap:wrap;justify-content:flex-end;}#opf-shell.opf-layout-mobile .opf-hud-card,#opf-shell.opf-layout-mobile .opf-theme-bar{transform:none;}#opf-shell.opf-layout-mobile .opf-hud-inner,#opf-shell.opf-layout-mobile .opf-theme-btn>span{transform:none;}#opf-shell.opf-layout-mobile{display:flex;flex-direction:column;}#opf-shell.opf-layout-mobile .opf-hud{flex:none;}#opf-shell.opf-layout-mobile .opf-stage{flex:1 1 auto;height:auto;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:calc(100% - 52px);}#opf-shell.opf-layout-mobile .opf-rail{order:2;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;background:var(--opf-ink);border-top:2.5px solid var(--opf-accent);overflow-x:auto;overflow-y:hidden;writing-mode:horizontal-tb;}#opf-shell.opf-layout-mobile .opf-emblem,#opf-shell.opf-layout-mobile .opf-menu-sep{display:none;}#opf-shell.opf-layout-mobile .opf-menu{flex-direction:row;gap:6px;padding:0;}#opf-shell.opf-layout-mobile .opf-cmd,#opf-shell.opf-layout-mobile .opf-cmd:nth-of-type(n){width:auto;margin-left:0;padding:8px 14px;background:rgba(255,255,255,0.06);color:var(--opf-text);border:1px solid var(--opf-border);transform:none;clip-path:none;filter:none;box-shadow:none;flex-shrink:0;}#opf-shell.opf-layout-mobile .opf-cmd::before,#opf-shell.opf-layout-mobile .opf-cmd::after{display:none;}#opf-shell.opf-layout-mobile .opf-cmd.is-active{padding:8px 16px;background:var(--opf-accent);color:var(--opf-accent-ink);border-color:var(--opf-accent);transform:none;filter:none;box-shadow:none;}#opf-shell.opf-layout-mobile .opf-cmd-label{font-size:13.5px;text-shadow:none;}#opf-shell.opf-layout-mobile .opf-canvas{order:1;height:auto;min-height:0;padding:16px 14px 28px;gap:18px;}#opf-shell.opf-layout-mobile .opf-split-list{grid-template-columns:1fr;}#opf-shell.opf-layout-mobile .opf-list{max-height:320px;}#opf-shell.opf-layout-mobile .opf-hero-num{font-size:36px;}#opf-shell.opf-layout-mobile .opf-hero-title{font-size:24px;transform:none;}#opf-shell.opf-layout-mobile .opf-track{grid-template-columns:repeat(3,minmax(0,1fr));}#opf-shell.opf-layout-mobile .opf-node,#opf-shell.opf-layout-mobile .opf-node:first-child{clip-path:none;transform:none;padding:8px 10px;}#opf-shell.opf-layout-mobile .opf-asymmetric{grid-template-columns:1fr;gap:26px;}#opf-shell.opf-layout-mobile .opf-sheet.is-secondary{margin-top:0;}#opf-shell.opf-layout-mobile .opf-dialogue{max-width:96%;}#opf-shell.opf-layout-mobile .opf-composer{grid-template-columns:1fr;}}@layer opf-components{#opf-pages{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;}.opf-page{display:none;min-width:0;min-height:0;}.opf-page.active{display:flex;flex-direction:column;gap:22px;flex:1 1 auto;min-height:0;padding:18px 20px 28px;overflow-y:auto;overflow-x:hidden;font-size:var(--opf-fs-body);color:var(--opf-text);line-height:1.6;}.opf-page-ph{padding:40px 16px;text-align:center;color:var(--opf-text-dim);font-size:13.5px;line-height:2.1;white-space:pre-line;}#opf-subbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--opf-ink);border-bottom:2px solid var(--opf-border);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;}.opf-subbar-label{flex:none;margin-right:4px;font-family:var(--opf-font-mono);font-size:10.5px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--opf-accent);}#opf-shell #opf-subbar .opf-subtab{flex:none;padding:7px 16px;border:2px solid var(--opf-border);background:transparent;color:var(--opf-text-dim);font-size:13.5px;font-weight:900;line-height:1.25;cursor:pointer;white-space:nowrap;}#opf-shell #opf-subbar .opf-subtab:hover{border-color:var(--opf-accent);color:var(--opf-text);}#opf-shell #opf-subbar .opf-subtab.active{background:var(--opf-accent);border-color:var(--opf-accent);color:var(--opf-accent-ink);}#opf-projlist{flex:none;display:flex;flex-direction:column;gap:2px;padding:4px 6px 8px 12px;}.opf-proj-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px 4px 0;font-size:11px;color:var(--opf-text-dim);}.opf-proj-add{flex:none;padding:0 7px;border:1px solid var(--opf-border);border-radius:0;background:transparent;color:var(--opf-accent);font-size:13px;line-height:1.7;cursor:pointer;}.opf-proj-add:hover{background:var(--opf-accent);border-color:var(--opf-accent);color:var(--opf-accent-ink);}.opf-proj-row{display:flex;align-items:center;gap:4px;padding:4px 6px;border-left:2px solid transparent;border-radius:0;color:var(--opf-text);font-size:12.5px;cursor:pointer;}.opf-proj-row:hover{background:var(--opf-sheet-alt);}.opf-proj-row.active{background:var(--opf-sheet);border-left-color:var(--opf-accent);color:var(--opf-stark);}.opf-proj-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.opf-proj-del{flex:none;padding:0 4px;border:0;background:transparent;color:var(--opf-text-dim);font-size:11px;line-height:1.6;cursor:pointer;}.opf-proj-del:hover{color:var(--opf-danger);}.opf-proj-empty{padding:2px 0 2px 2px;font-size:11.5px;color:var(--opf-text-dim);}#opf-launcher{position:fixed;right:18px;bottom:18px;z-index:2147480001;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--opf-ink,#14080c);color:var(--opf-text,#ffeef1);border:2px solid var(--opf-accent,#ff4d5e);border-radius:0;box-shadow:4px 4px 0 var(--opf-ink,#0b0406);font-family:var(--opf-font-sans,'Noto Sans SC','Microsoft YaHei',sans-serif);font-size:13px;font-weight:800;letter-spacing:0.04em;line-height:1.2;cursor:pointer;user-select:none;}#opf-launcher:hover{background:var(--opf-accent,#ff4d5e);color:var(--opf-accent-ink,#1a0308);}#opf-launcher .opf-la-dot{width:7px;height:7px;background:var(--opf-accent,#ff4d5e);box-shadow:0 0 8px var(--opf-accent,#ff4d5e);}#opf-launcher.dragging{cursor:grabbing;}#opf-shell #opf-root{position:static;width:100%;max-width:100%;height:auto;min-height:100%;max-height:none;margin:0;border:none;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;}#opf-shell #opf-root.opf-hidden{opacity:1;pointer-events:auto;transform:none;}#opf-shell #opf-root::before{display:none;}#opf-shell #opf-lside{position:static;transform:none;width:100%;max-width:none;height:100%;max-height:none;top:auto;bottom:auto;left:auto;border:none;border-radius:0;box-shadow:none;background:transparent;}#opf-shell #opf-lside.open{transform:none;}#opf-shell .opf-page .opf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:8px 14px;border:1px solid var(--opf-stark);border-radius:0;background:var(--opf-ink);color:var(--opf-stark);box-shadow:none;font-size:12.5px;font-weight:800;line-height:1.2;text-align:center;cursor:pointer;}#opf-shell .opf-page .opf-btn:hover{background:var(--opf-accent);border-color:var(--opf-accent);color:var(--opf-accent-ink);}#opf-shell .opf-page .opf-btn:disabled{opacity:0.5;cursor:not-allowed;}#opf-shell .opf-page .opf-step-act{padding:5px 11px;min-height:30px;border:1px solid var(--opf-border);border-radius:0;background:transparent;color:var(--opf-text);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer;}#opf-shell .opf-page .opf-step-act:hover{border-color:var(--opf-accent);color:var(--opf-accent);}#opf-shell .opf-page .opf-step-act:disabled{opacity:0.5;cursor:not-allowed;}#opf-shell .opf-page .opf-ref-input,#opf-shell .opf-page .opf-char-input,#opf-shell .opf-page .opf-num{width:100%;padding:8px 10px;border:1px solid var(--opf-border);border-radius:0;background:var(--opf-editor);color:var(--opf-text);font-size:var(--opf-fs-editor);line-height:1.5;outline:none;}#opf-shell .opf-page .opf-num{width:76px;font-family:var(--opf-font-mono);text-align:center;}#opf-shell .opf-page .opf-ref-input:focus,#opf-shell .opf-page .opf-char-input:focus,#opf-shell .opf-page .opf-num:focus{border-color:var(--opf-stark);}#opf-shell .opf-page .opf-box,#opf-shell .opf-page .opf-char-report{display:block;width:100%;max-width:100%;min-width:0;max-height:360px;min-height:64px;padding:10px 12px;border:1px solid var(--opf-border);border-radius:0;background:var(--opf-editor);color:var(--opf-text);font-size:var(--opf-fs-body);line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;overflow:auto;}#opf-shell .opf-page .opf-char-report{max-height:300px;}#opf-shell .opf-page .opf-card{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--opf-border);border-left:3px solid var(--opf-accent);border-radius:0;background:var(--opf-sheet);box-shadow:none;}#opf-shell .opf-page .opf-card-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px dashed var(--opf-border);}#opf-shell .opf-page .opf-card-t{font-size:15px;font-weight:900;letter-spacing:0.03em;color:var(--opf-stark);}#opf-shell .opf-page .opf-card-sub{font-family:var(--opf-font-mono);font-size:10.5px;color:var(--opf-text-dim);}#opf-shell .opf-page .opf-step{display:flex;flex-direction:column;gap:10px;}#opf-shell .opf-page .opf-step-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}#opf-shell .opf-page .opf-step-title{font-size:var(--opf-fs-body);font-weight:900;color:var(--opf-text);}#opf-shell .opf-page .opf-step-body{display:flex;flex-direction:column;gap:8px;min-width:0;}#opf-shell .opf-page .opf-step-sub{font-size:11.5px;line-height:1.6;color:var(--opf-text-dim);}#opf-shell .opf-page .opf-sec{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed var(--opf-border);}#opf-shell .opf-page .opf-sec-label{font-family:var(--opf-font-mono);font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--opf-accent);}#opf-shell .opf-page .opf-dim{font-size:var(--opf-fs-body);line-height:1.6;color:var(--opf-text-dim);}#opf-shell .opf-page .opf-opt{display:inline-flex;align-items:center;gap:6px;font-size:var(--opf-fs-body);line-height:1.5;color:var(--opf-text);cursor:pointer;}#opf-shell .opf-page .opf-opt input[type=\"checkbox\"],#opf-shell .opf-page .opf-opt input[type=\"radio\"]{flex:none;width:16px;height:16px;margin:0;accent-color:var(--opf-accent);}#opf-shell .opf-page .opf-outnote{padding:4px 0;font-size:12px;line-height:1.6;color:var(--opf-text-dim);}#opf-shell .opf-page .opf-shx-msg{max-width:92%;padding:8px 10px;border:1px solid var(--opf-border);border-radius:0;background:var(--opf-sheet);color:var(--opf-text);font-size:var(--opf-fs-body);line-height:1.7;}#opf-shell .opf-page .opf-shx-msg.me{align-self:flex-end;background:var(--opf-sheet-alt);}#opf-shell .opf-page .opf-shx-msg.her{align-self:flex-start;background:var(--opf-ink);}#opf-shell .opf-page .opf-shx-who{margin-bottom:3px;font-family:var(--opf-font-mono);font-size:10px;letter-spacing:0.1em;color:var(--opf-accent);opacity:0.82;}#opf-shell .opf-page .opf-shx-text{white-space:pre-wrap;word-break:break-word;color:var(--opf-text);}#opf-shell .opf-page .opf-char-wrap{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1100px;margin:0 auto;padding:4px 6px 24px;}#opf-shell .opf-page .opf-char-wrap.opf-2col{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px 22px;align-items:start;}#opf-shell .opf-page .opf-char-wrap.opf-2col>.opf-col,#opf-shell .opf-page .opf-col{display:flex;flex-direction:column;gap:8px;min-width:0;}#opf-shell .opf-page .opf-char-tools{display:flex;flex-wrap:wrap;gap:8px;}#opf-shell .opf-page .opf-shx-cfg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}#opf-shell .opf-page .opf-shx-cfg .opf-opt{display:inline-flex;align-items:center;gap:6px;font-size:var(--opf-fs-body);}#opf-shell .opf-page .opf-mod-wrap{display:flex;flex-wrap:wrap;gap:8px;}#opf-shell .opf-page .opf-mod{padding:4px 10px;border:1px solid var(--opf-border);background:var(--opf-ink);color:var(--opf-text);font-size:var(--opf-fs-body);cursor:pointer;}#opf-shell .opf-page .opf-mod.on{border-color:var(--opf-accent);color:var(--opf-accent);}@media (max-width:920px){#opf-shell .opf-page .opf-char-wrap.opf-2col{grid-template-columns:minmax(0,1fr);}}#opf-shell .opf-theme-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;}#opf-shell .opf-theme-chip{padding:6px 14px;min-height:32px;border:1.5px solid var(--opf-border);background:var(--opf-ink);color:var(--opf-text-dim);font-size:12.5px;font-weight:800;letter-spacing:0.04em;cursor:pointer;transition:background-color 140ms var(--opf-ease),border-color 140ms var(--opf-ease),color 140ms var(--opf-ease);}#opf-shell .opf-theme-chip:hover{border-color:var(--opf-accent);color:var(--opf-text);}#opf-shell .opf-theme-chip.on{border-color:var(--opf-stark);background:var(--opf-accent);color:var(--opf-accent-ink);}#opf-shell #opf-ui-theme,#opf-shell #opf-ui-layout,#opf-shell #opf-ui-fs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0 2px;}@media (max-width:820px){#opf-shell .opf-page.active{gap:16px;padding:12px 12px 22px;}#opf-shell #opf-subbar{gap:6px;padding:6px 10px;}#opf-shell #opf-subbar .opf-subtab{min-height:40px;padding:7px 12px;font-size:12.5px;}#opf-shell .opf-page .opf-btn,#opf-shell .opf-page .opf-step-act{min-height:44px;}#opf-shell .opf-page .opf-ref-input,#opf-shell .opf-page .opf-char-input,#opf-shell .opf-page .opf-num{min-height:44px;}#opf-shell .opf-page .opf-card,#opf-shell .opf-page .opf-box,#opf-shell .opf-page .opf-char-report{max-width:100%;}#opf-shell #opf-lside{max-height:42vh;overflow:auto;}#opf-launcher{right:12px;bottom:12px;padding:11px 14px;}}}";
 // 版本号唯一真源是 manifest.json：构建时把下面这行写成真实版本；源里的值是占位。
 var OPF_VERSION = "1.27.0";
 //@module 00-header — 文件头与总说明
@@ -51,7 +52,8 @@ var DEFAULT_SETTINGS = {
   storySchool: 'normal',     // 校园题材的子项：normal | magic
   storyRole: '',             // 血族真祖题材的子项：''(按人设) | butler | maid
   uiTheme: 'frost',          // 界面风格：frost(霜玻璃·默认) | clock(古典机械) | astral(神殿几何)
-  uiLayout: 'auto'           // 界面布局：auto(跟随屏幕) | mobile(强制手机版式) | desktop(强制桌面版式)
+  uiLayout: 'auto',          // 界面布局：auto(跟随屏幕) | mobile(强制手机版式) | desktop(强制桌面版式)
+  uiFontSize: 'md'           // 全局字号：sm(小) | md(标准) | lg(大) | xl(特大)；写到 #opf-shell.dataset.fs
 };
 
 // ---------------- 始弦人设（唯一真源 · 原版预设原文，一字不改） ----------------
@@ -736,6 +738,8 @@ function genTransportLabel() {
 // 配置只有一个入口（⑤ 正则工坊页），这里**只读显示**，不再提供第二份可改控件——
 // 之前 ① 页也放了个选择器、③④⑥⑧ 又什么都没有，才会让人问「传输到底谁决定」。
 function renderTxStatus() {
+  // v2.0-A：舞台外壳的 HUD「API」胶囊接管传输/模型显示（旧顶栏 chip 已移除）
+  try { if (typeof opfHudRefresh === 'function') opfHudRefresh(); } catch (e) {}
   var el = getEl('opf-tx-status'); if (!el) return;
   var cfg = genCfg();
   var t = cfg.transport || 'st';
@@ -2068,7 +2072,8 @@ function segUndoTop(holder) {
 }
 
 //@module 30-preset-ui — ① 开局预设：页面 UI + 分步管线 + 每步精修 + 重新汇总
-var OPF_CSS = "#opf-root,#opf-launcher{box-sizing:border-box;font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;letter-spacing:.3px}#opf-root *,#opf-launcher *{box-sizing:border-box}#opf-launcher{position:fixed;right:6px;top:42%;z-index:2147480001;width:38px;height:38px;border-radius:12px 6px 6px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#ffd9de;background:linear-gradient(160deg,rgba(74,10,20,.92),rgba(24,3,8,.88));border:1px solid rgba(255,106,122,.28);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35);font-size:18px;transition:transform .18s ease,box-shadow .18s ease;user-select:none}#opf-launcher:hover{transform:scale(1.08);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35),0 0 24px rgba(255,77,94,.5)}#opf-launcher .opf-la-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#39d353;border:1px solid rgba(0,0,0,.5);display:none}#opf-launcher.running .opf-la-dot{display:block;animation:opfPulse 1s infinite}@keyframes opfPulse{0%,100%{opacity:1}50%{opacity:.25}}#opf-root{position:fixed;z-index:2147480000;width:392px;max-width:calc(100vw - 18px);max-height:min(760px,92vh);display:flex;flex-direction:column;border-radius:14px;color:#fdeef0;overflow:hidden;background:linear-gradient(180deg,rgba(46,6,14,.92) 0%,rgba(30,4,10,.90) 45%,rgba(16,2,6,.94) 100%);border:1px solid rgba(255,122,138,.34);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.55),inset 0 0 42px rgba(255,60,80,.05),0 0 22px rgba(255,77,94,.22);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:opacity .16s ease,transform .16s ease}#opf-root::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,#ff4d5e 18%,#ffd9a8 50%,#c8102e 82%,transparent);box-shadow:0 0 12px rgba(255,90,100,.8);opacity:.9}#opf-root.opf-hidden{opacity:0;pointer-events:none;transform:translateY(6px) scale(.98)}#opf-head{display:flex;align-items:center;gap:6px;padding:8px 10px 7px 12px;cursor:move;user-select:none;background:linear-gradient(90deg,rgba(255,200,210,.10),rgba(200,16,46,.06) 55%,rgba(255,200,210,.04));border-bottom:1px solid rgba(255,122,138,.18)}#opf-title{font-weight:700;font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd9de;text-shadow:0 0 8px rgba(255,77,94,.65)}#opf-title .s{color:#ffb7be;font-size:11px;font-weight:500;margin-left:6px}.opf-ico-btn{border:1px solid transparent;background:rgba(255,255,255,.04);color:#ff8a95;border-radius:7px;cursor:pointer;width:24px;height:22px;font-size:12px;line-height:1;transition:all .14s ease}.opf-ico-btn:hover{background:rgba(255,77,94,.18);color:#fff;border-color:rgba(255,106,122,.28);box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}#opf-body{overflow-y:auto;display:flex;flex-direction:column;min-height:0}#opf-meta{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 12px;font-size:11px;color:rgba(255,230,234,.72);background:rgba(255,255,255,.02);border-bottom:1px dashed rgba(255,122,138,.16)}#opf-meta .tag{padding:1px 6px;border-radius:20px;font-size:10px;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.25);color:#ffc9ce}#opf-meta .tag.ok{color:#a5f0c0;border-color:rgba(120,255,170,.35);background:rgba(60,160,90,.14)}#opf-meta .tag.err{color:#ffd0a3;border-color:rgba(255,170,90,.4);background:rgba(200,110,40,.14)}.opf-sec{padding:8px 12px 6px}.opf-sec-label{font-size:10px;letter-spacing:2px;color:rgba(255,170,180,.62);margin-bottom:6px;text-transform:uppercase;display:flex;align-items:center;gap:6px}.opf-sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,120,135,.35),transparent)}#opf-demand{width:100%;resize:vertical;min-height:44px;max-height:120px;border-radius:9px;padding:7px 9px;color:#ffeef1;font-size:12px;line-height:1.5;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none;transition:border-color .15s ease,box-shadow .15s ease}#opf-demand:focus{border-color:rgba(255,110,125,.6);box-shadow:0 0 10px rgba(255,77,94,.25)}#opf-demand::placeholder{color:rgba(255,210,216,.35)}.opf-opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 12px 6px}.opf-opt{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:rgba(255,226,230,.78);cursor:pointer}.opf-opt input{accent-color:#ff4d5e;cursor:pointer}.opf-num{width:54px;background:rgba(10,2,5,.55);color:#ffeef1;border:1px solid rgba(255,122,138,.25);border-radius:6px;padding:2px 5px;font-size:11px}#opf-pname{width:150px;background:rgba(10,2,5,.55);color:#ffeef1;border:1px solid rgba(255,122,138,.25);border-radius:6px;padding:2px 6px;font-size:11px}.opf-steps{padding:2px 12px 6px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:290px}.opf-step{border-radius:10px;border:1px solid rgba(255,122,138,.18);background:rgba(255,235,238,.035);transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}.opf-step[data-st=run]{background:rgba(255,90,105,.10);border-color:rgba(255,120,135,.5);box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}.opf-step[data-st=ok]{background:rgba(120,230,160,.05);border-color:rgba(140,255,180,.25)}.opf-step[data-st=err]{border-color:rgba(255,150,90,.55)}.opf-step-head{display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:pointer}.opf-idx{width:17px;height:17px;border-radius:6px 2px 6px 2px;flex:none;font-size:10px;font-weight:700;color:#ffd7dc;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(140deg,rgba(200,16,46,.55),rgba(80,10,22,.65));border:1px solid rgba(255,120,135,.35);box-shadow:0 0 6px rgba(255,77,94,.25)}.opf-dot{width:14px;font-size:11px;text-align:center;color:#8e6670;flex:none}.opf-step[data-st=run] .opf-dot{color:#ff8a95;animation:opfPulse 1s infinite}.opf-step[data-st=ok] .opf-dot{color:#7fe6a0}.opf-step[data-st=err] .opf-dot{color:#ffb066}.opf-step-title{flex:1;font-size:12px;color:#ffe9ec}.opf-step-sub{font-size:10px;color:rgba(255,200,208,.45)}.opf-step-act{border:none;background:rgba(255,255,255,.05);color:#ffc0c8;cursor:pointer;border-radius:6px;padding:2px 7px;font-size:10px;transition:all .14s ease}.opf-step-act:hover{background:rgba(255,77,94,.2);color:#fff;box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}.opf-step-body{display:none;padding:4px 9px 8px 30px;font-size:11px;line-height:1.55;color:rgba(255,226,230,.82)}.opf-step.open .opf-step-body{display:block}.opf-step-body pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit}.opf-out{padding:2px 12px 8px}#opf-json-out{max-height:170px;overflow:auto;margin:0;padding:8px 10px;border-radius:9px;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#ffd9de;background:rgba(8,1,4,.72);border:1px solid rgba(255,122,138,.22);box-shadow:inset 0 0 24px rgba(255,60,80,.05)}#opf-actions{display:flex;gap:6px;padding:8px 12px 10px;background:linear-gradient(0deg,rgba(200,16,46,.10),rgba(200,16,46,.02));border-top:1px solid rgba(255,122,138,.18)}.opf-btn{flex:1;cursor:pointer;border-radius:8px;border:1px solid transparent;font-size:12px;padding:7px 4px;color:#fff;letter-spacing:1px;transition:all .15s ease}.opf-btn:hover{filter:brightness(1.12)}.opf-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}.opf-btn.primary{background:linear-gradient(135deg,rgba(255,110,120,.92),rgba(190,16,42,.96));border-color:rgba(255,180,190,.5);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35);text-shadow:0 0 6px rgba(255,255,255,.4)}.opf-btn.ghost{background:rgba(255,235,238,.06);border-color:rgba(255,122,138,.25);color:#ffd5da}.opf-btn.ghost:hover{background:rgba(255,90,105,.14)}@media (max-width:640px){#opf-root{width:calc(100vw - 14px);left:7px !important;right:auto !important}}";
+// v2.0-A 过渡：旧页样式退入 opf-legacy（OPF_CSS / EXTRA_CSS / 拖拽样式，规则原文与顺序不动）
+var OPF_CSS = "@layer opf-legacy{" + "#opf-root,#opf-launcher{box-sizing:border-box;font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;letter-spacing:.3px}#opf-root *,#opf-launcher *{box-sizing:border-box}#opf-launcher{position:fixed;right:6px;top:42%;z-index:2147480001;width:38px;height:38px;border-radius:12px 6px 6px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#ffd9de;background:linear-gradient(160deg,rgba(74,10,20,.92),rgba(24,3,8,.88));border:1px solid rgba(255,106,122,.28);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35);font-size:18px;transition:transform .18s ease,box-shadow .18s ease;user-select:none}#opf-launcher:hover{transform:scale(1.08);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35),0 0 24px rgba(255,77,94,.5)}#opf-launcher .opf-la-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#39d353;border:1px solid rgba(0,0,0,.5);display:none}#opf-launcher.running .opf-la-dot{display:block;animation:opfPulse 1s infinite}@keyframes opfPulse{0%,100%{opacity:1}50%{opacity:.25}}#opf-root{position:fixed;z-index:2147480000;width:392px;max-width:calc(100vw - 18px);max-height:min(760px,92vh);display:flex;flex-direction:column;border-radius:14px;color:#fdeef0;overflow:hidden;background:linear-gradient(180deg,rgba(46,6,14,.92) 0%,rgba(30,4,10,.90) 45%,rgba(16,2,6,.94) 100%);border:1px solid rgba(255,122,138,.34);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.55),inset 0 0 42px rgba(255,60,80,.05),0 0 22px rgba(255,77,94,.22);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:opacity .16s ease,transform .16s ease}#opf-root::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,#ff4d5e 18%,#ffd9a8 50%,#c8102e 82%,transparent);box-shadow:0 0 12px rgba(255,90,100,.8);opacity:.9}#opf-root.opf-hidden{opacity:0;pointer-events:none;transform:translateY(6px) scale(.98)}#opf-head{display:flex;align-items:center;gap:6px;padding:8px 10px 7px 12px;cursor:move;user-select:none;background:linear-gradient(90deg,rgba(255,200,210,.10),rgba(200,16,46,.06) 55%,rgba(255,200,210,.04));border-bottom:1px solid rgba(255,122,138,.18)}#opf-title{font-weight:700;font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd9de;text-shadow:0 0 8px rgba(255,77,94,.65)}#opf-title .s{color:#ffb7be;font-size:11px;font-weight:500;margin-left:6px}.opf-ico-btn{border:1px solid transparent;background:rgba(255,255,255,.04);color:#ff8a95;border-radius:7px;cursor:pointer;width:24px;height:22px;font-size:12px;line-height:1;transition:all .14s ease}.opf-ico-btn:hover{background:rgba(255,77,94,.18);color:#fff;border-color:rgba(255,106,122,.28);box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}#opf-body{overflow-y:auto;display:flex;flex-direction:column;min-height:0}#opf-meta{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 12px;font-size:11px;color:rgba(255,230,234,.72);background:rgba(255,255,255,.02);border-bottom:1px dashed rgba(255,122,138,.16)}#opf-meta .tag{padding:1px 6px;border-radius:20px;font-size:10px;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.25);color:#ffc9ce}#opf-meta .tag.ok{color:#a5f0c0;border-color:rgba(120,255,170,.35);background:rgba(60,160,90,.14)}#opf-meta .tag.err{color:#ffd0a3;border-color:rgba(255,170,90,.4);background:rgba(200,110,40,.14)}.opf-sec{padding:8px 12px 6px}.opf-sec-label{font-size:10px;letter-spacing:2px;color:rgba(255,170,180,.62);margin-bottom:6px;text-transform:uppercase;display:flex;align-items:center;gap:6px}.opf-sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,120,135,.35),transparent)}#opf-demand{width:100%;resize:vertical;min-height:44px;max-height:120px;border-radius:9px;padding:7px 9px;color:#ffeef1;font-size:12px;line-height:1.5;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none;transition:border-color .15s ease,box-shadow .15s ease}#opf-demand:focus{border-color:rgba(255,110,125,.6);box-shadow:0 0 10px rgba(255,77,94,.25)}#opf-demand::placeholder{color:rgba(255,210,216,.35)}.opf-opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 12px 6px}.opf-opt{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:rgba(255,226,230,.78);cursor:pointer}.opf-opt input{accent-color:#ff4d5e;cursor:pointer}.opf-num{width:54px;background:rgba(10,2,5,.55);color:#ffeef1;border:1px solid rgba(255,122,138,.25);border-radius:6px;padding:2px 5px;font-size:11px}#opf-pname{width:150px;background:rgba(10,2,5,.55);color:#ffeef1;border:1px solid rgba(255,122,138,.25);border-radius:6px;padding:2px 6px;font-size:11px}.opf-steps{padding:2px 12px 6px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:290px}.opf-step{border-radius:10px;border:1px solid rgba(255,122,138,.18);background:rgba(255,235,238,.035);transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}.opf-step[data-st=run]{background:rgba(255,90,105,.10);border-color:rgba(255,120,135,.5);box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}.opf-step[data-st=ok]{background:rgba(120,230,160,.05);border-color:rgba(140,255,180,.25)}.opf-step[data-st=err]{border-color:rgba(255,150,90,.55)}.opf-step-head{display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:pointer}.opf-idx{width:17px;height:17px;border-radius:6px 2px 6px 2px;flex:none;font-size:10px;font-weight:700;color:#ffd7dc;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(140deg,rgba(200,16,46,.55),rgba(80,10,22,.65));border:1px solid rgba(255,120,135,.35);box-shadow:0 0 6px rgba(255,77,94,.25)}.opf-dot{width:14px;font-size:11px;text-align:center;color:#8e6670;flex:none}.opf-step[data-st=run] .opf-dot{color:#ff8a95;animation:opfPulse 1s infinite}.opf-step[data-st=ok] .opf-dot{color:#7fe6a0}.opf-step[data-st=err] .opf-dot{color:#ffb066}.opf-step-title{flex:1;font-size:12px;color:#ffe9ec}.opf-step-sub{font-size:10px;color:rgba(255,200,208,.45)}.opf-step-act{border:none;background:rgba(255,255,255,.05);color:#ffc0c8;cursor:pointer;border-radius:6px;padding:2px 7px;font-size:10px;transition:all .14s ease}.opf-step-act:hover{background:rgba(255,77,94,.2);color:#fff;box-shadow:0 0 4px rgba(255,77,94,.35),0 0 12px rgba(200,16,46,.22)}.opf-step-body{display:none;padding:4px 9px 8px 30px;font-size:11px;line-height:1.55;color:rgba(255,226,230,.82)}.opf-step.open .opf-step-body{display:block}.opf-step-body pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit}.opf-out{padding:2px 12px 8px}#opf-json-out{max-height:170px;overflow:auto;margin:0;padding:8px 10px;border-radius:9px;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#ffd9de;background:rgba(8,1,4,.72);border:1px solid rgba(255,122,138,.22);box-shadow:inset 0 0 24px rgba(255,60,80,.05)}#opf-actions{display:flex;gap:6px;padding:8px 12px 10px;background:linear-gradient(0deg,rgba(200,16,46,.10),rgba(200,16,46,.02));border-top:1px solid rgba(255,122,138,.18)}.opf-btn{flex:1;cursor:pointer;border-radius:8px;border:1px solid transparent;font-size:12px;padding:7px 4px;color:#fff;letter-spacing:1px;transition:all .15s ease}.opf-btn:hover{filter:brightness(1.12)}.opf-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}.opf-btn.primary{background:linear-gradient(135deg,rgba(255,110,120,.92),rgba(190,16,42,.96));border-color:rgba(255,180,190,.5);box-shadow:0 0 6px rgba(255,77,94,.55),0 0 18px rgba(200,16,46,.35);text-shadow:0 0 6px rgba(255,255,255,.4)}.opf-btn.ghost{background:rgba(255,235,238,.06);border-color:rgba(255,122,138,.25);color:#ffd5da}.opf-btn.ghost:hover{background:rgba(255,90,105,.14)}@media (max-width:640px){#opf-root{width:calc(100vw - 14px);left:7px;right:auto}}" + "}";
 var OPF_HTML = "<div id=\"opf-body\"><div class=\"opf-hero\"><div class=\"opf-hero-t\">开局预设<span class=\"s\">技能 → 装备 → 道具 → 资产 → 背景 → 汇总</span></div><div id=\"opf-meta\"></div></div><section class=\"opf-card opf-card-qs\" id=\"opf-qs-card\"></section><section class=\"opf-card\" id=\"opf-story-card\"></section><div class=\"opf-col opf-col-a\"><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">01</span><span class=\"opf-card-t\">开局需求</span><span class=\"opf-card-sub\">人设 · 偏好 · 限制</span></div><textarea id=\"opf-demand\" placeholder=\"例如：给一位从迷雾森林走出、想在瓦伦蒂亚城谋生的流浪剑士配齐开局（1级、偏好近战、带一只契约伙伴……）\"></textarea><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-card\"> 带角色卡</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-world\"> 带世界书</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-const\"> 仅常驻</label><label class=\"opf-opt\">注入上限<input type=\"number\" id=\"opf-cap\" class=\"opf-num\" min=\"2000\" max=\"200000\" step=\"1000\"></label><label class=\"opf-opt\">名称<input id=\"opf-pname\" value=\"【自定义开局】\" title=\"开局预设名称（导出 name 字段与文件名）\"></label></div></section><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">02</span><span class=\"opf-card-t\">生成选项</span><span class=\"opf-card-sub\">快出 · 导出 · 世界书来源</span></div><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-quick\"> 快出模式(单次)</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-meta\"> 导出含文件元数据</label><button class=\"opf-step-act\" id=\"opf-wload\" type=\"button\">导入世界书文件</button><button class=\"opf-step-act\" id=\"opf-wclear\" type=\"button\">清世界书</button></div></section><section class=\"opf-card\" id=\"opf-inject-card\"></section></div><div class=\"opf-col opf-col-b\"><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">03</span><span class=\"opf-card-t\">创作步骤</span><span class=\"opf-card-sub\">点标题展开 · 每步可单独精修</span></div><div class=\"opf-steps\" id=\"opf-steps\"></div></section><section class=\"opf-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">04</span><span class=\"opf-card-t\">预设 JSON</span><span class=\"opf-card-sub\">导出后导入自定义开局</span></div><div class=\"opf-out\"><pre id=\"opf-json-out\">尚未生成</pre></div></section></div></div><div id=\"opf-actions\"><button class=\"opf-btn primary\" id=\"opf-btn-run\">▶ 生成初稿</button><button class=\"opf-btn ghost\" id=\"opf-btn-quick\">⚡ 快速初稿</button><button class=\"opf-btn ghost\" id=\"opf-btn-save\">⬇ 导出 .preset.json</button><button class=\"opf-btn ghost\" id=\"opf-btn-copy\">⧉ 复制</button></div>";
 
 function injectStyle(){ if (getEl(NS + "_css")) return; var st = document.createElement("style"); st.id = NS + "_css"; st.textContent = OPF_CSS; document.head.appendChild(st); var st2 = document.createElement("style"); st2.id = NS + "_css_extra"; st2.textContent = EXTRA_CSS; document.head.appendChild(st2); }
@@ -2087,10 +2092,11 @@ function launcher(){
     b.appendChild(dot);
     document.body.appendChild(b);
     try {
+      // v2.0-A 过渡：旧页样式退入 opf-legacy
       if (!getEl("opf_launcher_drag_css")) {
         var st = document.createElement("style");
         st.id = "opf_launcher_drag_css";
-        st.textContent = "#opf-launcher{touch-action:none;cursor:grab;-webkit-user-drag:none;user-drag:none}#opf-launcher.dragging{cursor:grabbing;transform:none!important}";
+        st.textContent = "@layer opf-legacy{" + "#opf-launcher{touch-action:none;cursor:grab;-webkit-user-drag:none;user-drag:none}#opf-launcher.dragging{cursor:grabbing;transform:none}" + "}";
         document.head.appendChild(st);
       }
     } catch (err) { opfErr("launcher drag css", err); }
@@ -2365,7 +2371,8 @@ function renderJsonOut(obj, warns){
 }
 
 // ============ 工作流 v2：分步精修（每步自己的精修框）+ 最后重新汇总 ============
-var EXTRA_CSS = ".opf-dir-chip{display:block;text-align:left;cursor:pointer;border-radius:8px;border:1px solid rgba(255,122,138,.28);background:rgba(255,235,238,.05);color:#ffd5da;font-size:11px;line-height:1.45;padding:5px 8px;margin:3px 0;transition:all .14s ease}.opf-dir-chip:hover{background:rgba(255,77,94,.16);border-color:rgba(255,150,165,.55);box-shadow:0 0 8px rgba(255,77,94,.28)}.opf-dim{font-size:11px;color:rgba(255,200,208,.5);padding:2px 0;line-height:1.5}.opf-step-ref{display:flex;flex-direction:column;gap:4px;padding:2px 9px 8px 30px}.opf-step-ref-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.opf-ref-input{flex:1 1 150px;min-width:110px;border-radius:7px;padding:4px 7px;font-size:10.5px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}.opf-ref-input:focus{border-color:rgba(255,110,125,.6);box-shadow:0 0 6px rgba(255,77,94,.25)}.opf-ref-tag{font-size:9.5px;color:#8fd6ff;background:rgba(60,140,200,.15);border:1px solid rgba(120,190,255,.3);border-radius:10px;padding:0 6px;line-height:1.6}.opf-ref-tag.dirty{color:#ffd9a3;background:rgba(200,130,40,.16);border-color:rgba(255,180,90,.4)}#opf-resum-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}";
+// v2.0-A 过渡：旧页样式退入 opf-legacy（EXTRA_CSS，规则原文不动）
+var EXTRA_CSS = "@layer opf-legacy{" + ".opf-dir-chip{display:block;text-align:left;cursor:pointer;border-radius:8px;border:1px solid rgba(255,122,138,.28);background:rgba(255,235,238,.05);color:#ffd5da;font-size:11px;line-height:1.45;padding:5px 8px;margin:3px 0;transition:all .14s ease}.opf-dir-chip:hover{background:rgba(255,77,94,.16);border-color:rgba(255,150,165,.55);box-shadow:0 0 8px rgba(255,77,94,.28)}.opf-dim{font-size:11px;color:rgba(255,200,208,.5);padding:2px 0;line-height:1.5}.opf-step-ref{display:flex;flex-direction:column;gap:4px;padding:2px 9px 8px 30px}.opf-step-ref-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.opf-ref-input{flex:1 1 150px;min-width:110px;border-radius:7px;padding:4px 7px;font-size:10.5px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}.opf-ref-input:focus{border-color:rgba(255,110,125,.6);box-shadow:0 0 6px rgba(255,77,94,.25)}.opf-ref-tag{font-size:9.5px;color:#8fd6ff;background:rgba(60,140,200,.15);border:1px solid rgba(120,190,255,.3);border-radius:10px;padding:0 6px;line-height:1.6}.opf-ref-tag.dirty{color:#ffd9a3;background:rgba(200,130,40,.16);border-color:rgba(255,180,90,.4)}#opf-resum-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}" + "}";
 var WORLD_RULES = "依据世界书《角色生成》《角色辅助指导》与 装备/道具/技能/资产 之书等条目提炼，生成与精修一律遵守：\n1) 属性 = 天赋基础 + 层级固定 + 等级额外。天赋档位 talentLevel 五选一、中文名一字不差：平庸(20点/耗1转生点)、普通(22/100)、出众(25/200)、卓越(28/300)、天纵奇才(30/114514，正常抽点付不起)；basePoints 每项0-6，五维总和必须=该档点数（20/22/25/28/30）；等级额外 = Lv-1 点（attributePoints）；层级点 = 生命层级(一~七)-1，只结算面板不写表。\n2) 玩家开局最高等级固定10级，只会处于 第一层级_普通(Lv.1-4)/第二层级_中坚(Lv.5-8)/第三层级_精英(Lv.9-12)，层级点 +0/+1/+2；五维单值不得超过所在层级极值（一≤8、二≤10、三≤12），单项逻辑上限20（仅第七层级可达），禁止极端加点。\n3) 开局等级由需求与背景决定（1-10），要符合人设，不要为堆属性乱定级；实力获取/成长经历须在背景中说得通。\n4) 品级严格七等：普通/优良/稀有/史诗/传说/神话 + 唯一（唯一仅表唯一性/出处特殊/不可量产，不代表强度更高）；词条上限按品质：普通1/优良2/稀有2/史诗3/传说3/神话3；自定义条目按品级消耗点数（普通5-30、优良20-60、稀有35-100、史诗80-200、传说150-400、神话300-1000、唯一666），资产另有一套区间：普通100-180、优良180-350、稀有350-700、史诗700-1300、传说1300-2200、神话2200-3000、唯一666；FP 即 reincarnationPoints（不设上限，够付甚至宽裕即可：至少 20000，条目多/资产贵就几万；天赋与全部条目都从它扣）。\n5) 技能分攻击技(消耗[攻击]，造成即时伤害)与动作技(消耗[动作]，禁止即时伤害与威力，用于治疗/控制/增益/减益/功能，可含DoT)；威力仅攻击技必填、动作技禁用；核心功能“伤害”仅攻击技可用；技能标签必须齐三样——关联属性(力量/敏捷/体质/智力/精神)、目标类型(单体/范围:X/自身/环境)、核心功能(伤害/治疗/控制/增益/减益/功能)；消耗字段只给主动技，被动技不写 consume；装备不增减持有者属性，标签写「攻击: N」「防御: N」「防御(部位): N」；装备/道具/技能/资产条目须符合对应“之书”的格式与世界观惯例。\n6) 资产写全：类型/标签/总空间/结算/描述/位置/内部资产（名称/品质/标签/数量/效果/描述/总占用空间），数量与空间必须自洽；金额统一用 Z 计价（如“资产估价: 数值Z 当地货币名”），收益率参考《经济价格指南》资产结算基准。\n7) 伙伴(契约)字段写全：lifeLevel/race/identity/career/personality/like/app/cloth/equip/attributes(strength…mind)/stairway/isContract/affinity/comment/backgroundInfo(≥200字)/skills；没有契约伙伴则 partners=[]。\n8) background.description 为开局剧情（≥500字），须与角色等级、身份、资产、伙伴互相咬合。\n9) 品级英文唯一命名（导出字段用英文）：普通=common、优良=uncommon、稀有=rare、史诗=epic、传说=legendary、神话=mythic、唯一=only；JSON 的 rarity / 资产内部资产的 品质 字段只能出现这七个英文之一。\n10) 写法约束：资源上限不按百分比写，改成固定值（如「HP 上限 +500」）；概率写 d20 阈值；史诗/传说/神话/唯一至少一条「微弱要素/微弱权能/微弱法则」词条且有实际效果；金额统一用 Z 计价（不要写 G）；自定义条目带 isCustom: true、资产带 _隐藏: false；character 不再写 name（姓名取酒馆人设名）。";
 
 function dirsReset(){
@@ -2531,10 +2538,11 @@ function syncSettingsExtra() {
   var rt = getEl('opf-retrytimeout'); if (rt) rt.value = s.retryTimeoutSec || 180;
 }
 
-//@module 32-world — ② 世界书：左缘勾选侧栏 + 分类/搜索 + 尺寸 CSS
+//@module 32-world — ② 世界书：左缘勾选侧栏 + 分类/搜索（旧页 CSS 退入 opf-legacy）
 // ============ 世界书左缘侧栏（懒加载独立浮层，不碰主窗口布局） ============
-var LSIDE_CSS2 = ".opf-wi-cat{font-size:10px;letter-spacing:1px;color:#ffb7be;background:rgba(255,77,94,.10);border:1px solid rgba(255,122,138,.22);border-radius:6px;padding:2px 8px;margin:6px 2px 2px;flex:none}#opf-lside-cat{flex:1 1 90px;min-width:80px;border-radius:7px;padding:4px 6px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}";
-var LSIDE_CSS = "#opf-lside{position:fixed;left:0;top:70px;bottom:70px;width:min(360px,86vw);z-index:2147480003;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(24,4,10,.96),rgba(12,2,6,.97));border:1px solid rgba(255,122,138,.3);border-left:none;border-radius:0 12px 12px 0;box-shadow:6px 0 22px rgba(0,0,0,.4),0 0 18px rgba(255,77,94,.18);transform:translateX(-110%);transition:transform .18s ease;overflow:hidden}#opf-lside.open{transform:translateX(0)}#opf-lside-head{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:600;color:#ffd9de;border-bottom:1px solid rgba(255,122,138,.2);flex:none}#opf-lside-head .t{flex:1}.opf-lside-ico{border:none;background:transparent;color:#ff8a95;cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.opf-lside-ico:hover{background:rgba(255,77,94,.16);color:#fff}#opf-lside-tools{display:flex;gap:4px;padding:6px 8px 2px;flex-wrap:wrap;flex:none}#opf-lside-count{font-size:10px;color:rgba(255,200,208,.7);padding:2px 8px;width:100%}#opf-lside-filter{margin:2px 8px 4px;border-radius:7px;padding:4px 7px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}#opf-lside-list{flex:1 1 auto;overflow-y:auto;padding:2px 6px 8px;min-height:0}.opf-lside-hint{font-size:10.5px;color:rgba(255,200,208,.6);line-height:1.5;padding:10px 12px;white-space:pre-wrap}.opf-wi-row{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;border-radius:6px;cursor:pointer;font-size:10.5px;color:rgba(255,226,230,.88)}.opf-wi-row:hover{background:rgba(255,235,238,.06)}.opf-wi-row input{margin-top:2px;accent-color:#ff4d5e;cursor:pointer}.opf-wi-row .tx{flex:1 1 auto;min-width:0;word-break:break-word;line-height:1.35}.opf-wi-row .ln{flex:none;color:rgba(255,200,208,.42);font-size:9.5px}.opf-wi-row .cst{flex:none;color:#8fd6ff;font-size:9px;padding:0 4px;border:1px solid rgba(120,190,255,.35);border-radius:8px}";
+// v2.0-A 过渡：旧页样式退入 opf-legacy（LSIDE_CSS / LSIDE_CSS2，规则原文与顺序不动）
+var LSIDE_CSS2 = "@layer opf-legacy{" + ".opf-wi-cat{font-size:10px;letter-spacing:1px;color:#ffb7be;background:rgba(255,77,94,.10);border:1px solid rgba(255,122,138,.22);border-radius:6px;padding:2px 8px;margin:6px 2px 2px;flex:none}#opf-lside-cat{flex:1 1 90px;min-width:80px;border-radius:7px;padding:4px 6px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}" + "}";
+var LSIDE_CSS = "@layer opf-legacy{" + "#opf-lside{position:fixed;left:0;top:70px;bottom:70px;width:min(360px,86vw);z-index:2147480003;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(24,4,10,.96),rgba(12,2,6,.97));border:1px solid rgba(255,122,138,.3);border-left:none;border-radius:0 12px 12px 0;box-shadow:6px 0 22px rgba(0,0,0,.4),0 0 18px rgba(255,77,94,.18);transform:translateX(-110%);transition:transform .18s ease;overflow:hidden}#opf-lside.open{transform:translateX(0)}#opf-lside-head{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:600;color:#ffd9de;border-bottom:1px solid rgba(255,122,138,.2);flex:none}#opf-lside-head .t{flex:1}.opf-lside-ico{border:none;background:transparent;color:#ff8a95;cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.opf-lside-ico:hover{background:rgba(255,77,94,.16);color:#fff}#opf-lside-tools{display:flex;gap:4px;padding:6px 8px 2px;flex-wrap:wrap;flex:none}#opf-lside-count{font-size:10px;color:rgba(255,200,208,.7);padding:2px 8px;width:100%}#opf-lside-filter{margin:2px 8px 4px;border-radius:7px;padding:4px 7px;font-size:11px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}#opf-lside-list{flex:1 1 auto;overflow-y:auto;padding:2px 6px 8px;min-height:0}.opf-lside-hint{font-size:10.5px;color:rgba(255,200,208,.6);line-height:1.5;padding:10px 12px;white-space:pre-wrap}.opf-wi-row{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;border-radius:6px;cursor:pointer;font-size:10.5px;color:rgba(255,226,230,.88)}.opf-wi-row:hover{background:rgba(255,235,238,.06)}.opf-wi-row input{margin-top:2px;accent-color:#ff4d5e;cursor:pointer}.opf-wi-row .tx{flex:1 1 auto;min-width:0;word-break:break-word;line-height:1.35}.opf-wi-row .ln{flex:none;color:rgba(255,200,208,.42);font-size:9.5px}.opf-wi-row .cst{flex:none;color:#8fd6ff;font-size:9px;padding:0 4px;border:1px solid rgba(120,190,255,.35);border-radius:8px}" + "}";
 function dlcKind(c){
   var idx = c.indexOf("[DLC]");
   if (idx < 0) return "";
@@ -2899,7 +2907,7 @@ function wpkSetAll(v){ var wb = ST.wb; if (!wb) return; wb.entries.forEach(funct
 function wpkSetConst(){ var wb = ST.wb; if (!wb) return; wb.entries.forEach(function (e){ e.sel = !!e.constant; }); updateSendText(); renderWorldSide(); renderMetaStatus(); }
 function buildWorldSide(){
   if (getEl("opf-lside")) return;
-  var st = document.createElement("style"); st.id = NS + "_css_lside"; st.textContent = LSIDE_CSS + LSIDE_CSS2 + LSIDE_CSS3; document.head.appendChild(st);
+  var st = document.createElement("style"); st.id = NS + "_css_lside"; st.textContent = LSIDE_CSS + LSIDE_CSS2 + LSIDE_CSS3 + LEGACY_LAYOUT_CSS; document.head.appendChild(st);
   var side = document.createElement("div"); side.id = "opf-lside";
   var head = document.createElement("div"); head.id = "opf-lside-head";
   var t = document.createElement("span"); t.className = "t"; t.textContent = "世界书条目 · 勾选发送";
@@ -2933,72 +2941,23 @@ function buildWorldSideButton(root){
   btn.addEventListener("click", toggleWorldSide);
   var opts = root.querySelectorAll(".opf-opts");
   if (opts && opts.length) { opts[opts.length - 1].appendChild(btn); } else { root.appendChild(btn); }
-  try { injectGlobalSizeCSS(); } catch (e) { opfErr("injectGlobalSizeCSS", e); }
 }
 
-var LSIDE_CSS3 = "#opf-lside{font-size:12.5px;top:60px;bottom:60px}.opf-wi-cat{cursor:pointer;user-select:none;font-size:11.5px;padding:3px 8px}.opf-wi-cat:hover{color:#ff8a95;border-color:rgba(255,150,165,.55);background:rgba(255,90,105,.12)}.opf-wi-row{font-size:11.5px}.opf-wi-row .ln{font-size:10px}.opf-lside-hint{font-size:11.5px}#opf-lside-filter{font-size:12px}#opf-lside-count{font-size:10.5px}.opf-wi-cat-row{display:flex;align-items:center;gap:4px;margin:6px 0 2px;flex:none}.opf-wi-cat-row .opf-wi-cat{flex:1;margin:0}.opf-cat-all{border:none;cursor:pointer;border-radius:6px;padding:1px 7px;font-size:10px;color:#ffd5da;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.3)}.opf-cat-all:hover{background:rgba(255,77,94,.25)}.opf-cat-all.off{color:#ffc0c8;background:rgba(255,255,255,.06)}.opf-wi-row .b{flex:none;color:#b7d7ff;font-size:9px;border:1px solid rgba(140,180,255,.35);border-radius:8px;padding:0 4px}.opf-wi-sub{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none;font-size:11px;font-weight:600;color:#ffd9b0;background:rgba(255,170,90,.10);border:1px solid rgba(255,190,120,.25);border-radius:6px;padding:2px 8px;margin:5px 2px 1px}.opf-wi-sub:hover{color:#fff;background:rgba(255,170,90,.18)}";
-var SIZE_CSS = [
-  // ===== 全局字号（整体上调 2~3px，覆盖所有页面）=====
-  "#opf-shell{font-size:14px!important}",
-  "#opf-shell-title{font-size:17px!important}",
-  ".opf-tab{font-size:14.5px!important;padding:10px 15px!important}",
-  "#opf-shell-close{margin-left:0!important}",
-  // 顶栏传输状态 chip
-  ".opf-tx-status{margin-left:auto!important;flex:none;font-size:13px!important;color:#ffd9de;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.32);border-radius:999px;padding:5px 13px!important;cursor:pointer;white-space:nowrap}",
+var LSIDE_CSS3 = "@layer opf-legacy{" + "#opf-lside{font-size:12.5px;top:60px;bottom:60px}.opf-wi-cat{cursor:pointer;user-select:none;font-size:11.5px;padding:3px 8px}.opf-wi-cat:hover{color:#ff8a95;border-color:rgba(255,150,165,.55);background:rgba(255,90,105,.12)}.opf-wi-row{font-size:11.5px}.opf-wi-row .ln{font-size:10px}.opf-lside-hint{font-size:11.5px}#opf-lside-filter{font-size:12px}#opf-lside-count{font-size:10.5px}.opf-wi-cat-row{display:flex;align-items:center;gap:4px;margin:6px 0 2px;flex:none}.opf-wi-cat-row .opf-wi-cat{flex:1;margin:0}.opf-cat-all{border:none;cursor:pointer;border-radius:6px;padding:1px 7px;font-size:10px;color:#ffd5da;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.3)}.opf-cat-all:hover{background:rgba(255,77,94,.25)}.opf-cat-all.off{color:#ffc0c8;background:rgba(255,255,255,.06)}.opf-wi-row .b{flex:none;color:#b7d7ff;font-size:9px;border:1px solid rgba(140,180,255,.35);border-radius:8px;padding:0 4px}.opf-wi-sub{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none;font-size:11px;font-weight:600;color:#ffd9b0;background:rgba(255,170,90,.10);border:1px solid rgba(255,190,120,.25);border-radius:6px;padding:2px 8px;margin:5px 2px 1px}.opf-wi-sub:hover{color:#fff;background:rgba(255,170,90,.18)}" + "}";
+// v2.0-A 过渡：SIZE_CSS 的字号规则全部交给全局字号机制（uiFontSize / --opf-fs-*），整段删除；
+// 只保留非字号的结构过渡规则，包进 opf-legacy 且不带，让新层样式能压过旧页。
+var LEGACY_LAYOUT_CSS = [
+  "@layer opf-legacy{",
+  "#opf-page-preset #opf-body{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px 22px;align-items:start;max-width:1680px;margin:0 auto;width:100%;padding:16px 20px 20px;overflow:visible;min-height:0}",
+  "#opf-page-preset .opf-col{display:flex;flex-direction:column;gap:10px;min-width:0}",
+  "@media (max-width:920px){#opf-page-preset #opf-body{grid-template-columns:minmax(0,1fr)}}",
+  "#opf-page-preset #opf-actions{position:sticky;bottom:0;z-index:6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",
+  // 顶栏传输状态 chip：外壳（40-shell）仍在用 .opf-tx-status / #opf-tx-status，保留外观，字号交给全局机制
+  ".opf-tx-status{margin-left:auto;flex:none;color:#ffd9de;background:rgba(255,77,94,.12);border:1px solid rgba(255,122,138,.32);border-radius:999px;padding:5px 13px;cursor:pointer;white-space:nowrap}",
   ".opf-tx-status:hover{background:rgba(255,77,94,.26);color:#fff}",
   ".opf-tx-status.opf-tx-stream{color:#baf7cc;background:rgba(60,210,120,.14);border-color:rgba(120,230,150,.42)}",
-  // ===== ① 开局预设 =====
-  "#opf-root{font-size:15px!important}",
-  // ① 页在全屏壳里由 SHELL_CSS 的 #opf-shell #opf-root{width:100%} 铺满；
-  // 宽屏下内容走左右两栏（左＝需求与选项，右＝创作步骤与 JSON），窄屏自动叠成一栏。
-  "#opf-page-preset #opf-body{display:grid!important;grid-template-columns:minmax(300px,380px) minmax(0,1fr)!important;gap:14px 22px!important;align-items:start;max-width:1680px!important;margin:0 auto;width:100%;padding:16px 20px 20px!important;overflow:visible!important;min-height:0!important}",
-  "#opf-page-preset .opf-col{display:flex;flex-direction:column;gap:10px;min-width:0}",
-  "@media (max-width:920px){#opf-page-preset #opf-body{grid-template-columns:minmax(0,1fr)!important}}",
-  "#opf-page-preset #opf-actions{position:sticky!important;bottom:0;z-index:6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",
-  "#opf-title{font-size:16px!important}",
-  ".opf-sec-label{font-size:13px!important;letter-spacing:1px!important}",
-  "#opf-demand{font-size:14px!important;min-height:60px!important}",
-  ".opf-opt{font-size:13.5px!important}",
-  "#opf-meta{font-size:13px!important}",
-  "#opf-pname{font-size:13px!important;width:190px!important}",
-  ".opf-num{font-size:13.5px!important}",
-  // ===== 分步卡片 / 精修 / 按钮（多页共用）=====
-  ".opf-step-title{font-size:14.5px!important}",
-  ".opf-step-sub{font-size:12.5px!important}",
-  ".opf-step-act{font-size:12.5px!important;padding:4px 10px!important}",
-  ".opf-step-body{font-size:13.5px!important}",
-  ".opf-ref-input{font-size:13px!important}",
-  ".opf-ref-tag{font-size:11.5px!important}",
-  ".opf-dir-chip{font-size:13.5px!important}",
-  ".opf-btn{font-size:15px!important;padding:9px 6px!important}",
-  ".opf-dot{font-size:13px!important}",
-  // ===== 通用文本 / 输出框 / 输入框 =====
-  ".opf-dim{font-size:12.5px!important;line-height:1.65!important}",
-  ".opf-char-input{font-size:14px!important}",
-  ".opf-box{font-size:13px!important}",
-  ".opf-char-report{font-size:13px!important}",
-  ".opf-char-tools{font-size:13.5px!important}",
-  ".opf-outnote{font-size:12.5px!important}",
-  "#opf-json-out{font-size:13px!important}",
-  // ===== ② 世界书侧栏 =====
-  "#opf-lside{font-size:13px!important}",
-  ".opf-wi-row{font-size:12.5px!important}",
-  ".opf-wi-row .tx{line-height:1.5!important}",
-  "#opf-lside-filter{font-size:13px!important}",
-  ".opf-lside-hint{font-size:12.5px!important}",
-  "#opf-lside-head{font-size:13.5px!important}",
-  // ===== ⑧ 造物工坊 =====
-  "#opf-page-atelier{font-size:15px!important}",
-  ".atl-space-name{font-size:13.5px!important}",
-  ".atl-item-name{font-size:13px!important}",
-  ".atl-empty{font-size:12.5px!important}",
-  ".atl-cross-note{font-size:12.5px!important}",
-  ".atl-open{font-size:12px!important}",
-  ".atl-item-meta{font-size:12px!important}"
+  "}"
 ].join("");
-function injectGlobalSizeCSS(){
-  try { if (getEl(NS + "_css_size")) return; var st = document.createElement("style"); st.id = NS + "_css_size"; st.textContent = SIZE_CSS; document.head.appendChild(st); } catch (e) { opfErr("injectGlobalSizeCSS", e); }
-}
 
 //@module 33-quickstart — ① 页「快速开局」：一键勾好生成所需条目 + 按开局地点智能勾选 + 可视化
 // 设计：地点与专题都从世界书条目名解析（[本体][势力][国家][上级]名称(作者)）。
@@ -3369,7 +3328,9 @@ function qsHint(text) {
 }
 
 // ---------------- UI ----------------
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var QS_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-preset #opf-body>.opf-hero,#opf-page-preset #opf-body>#opf-qs-card{grid-column:1/-1}',
   '.opf-hero{display:flex;flex-direction:column;gap:7px}',
   '.opf-hero-t{font-size:17px;font-weight:700;letter-spacing:1.5px;color:#ffd9de;text-shadow:0 0 12px rgba(255,77,94,.45)}',
@@ -3379,10 +3340,10 @@ var QS_CSS = [
   '.opf-card-no{flex:none;font-size:10.5px;letter-spacing:1px;color:#ffd9a8;background:rgba(200,130,40,.14);border:1px solid rgba(255,190,120,.32);border-radius:6px;padding:1px 7px;line-height:1.6}',
   '.opf-card-t{flex:none;font-size:14px;font-weight:600;color:#ffe9ec}',
   '.opf-card-sub{flex:1 1 auto;min-width:0;font-size:11.5px;color:rgba(255,200,208,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.opf-card .opf-opts{padding:0!important}',
-  '.opf-card .opf-sec{padding:0!important}',
+  '.opf-card .opf-opts{padding:0}',
+  '.opf-card .opf-sec{padding:0}',
   '#opf-qs-card{gap:8px}',
-  '.opf-qs-toggle{font-size:13.5px!important;gap:8px!important;padding:2px 0}',
+  '.opf-qs-toggle{font-size:13.5px;gap:8px;padding:2px 0}',
   '.opf-qs-body{display:flex;flex-direction:column;gap:8px}',
   '.opf-qs-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}',
   '.opf-qs-loc{max-width:min(420px,100%);border-radius:8px;padding:5px 8px;font-size:13px;color:#ffeef1;background:rgba(10,2,5,.6);border:1px solid rgba(255,122,138,.3);outline:none}',
@@ -3396,7 +3357,8 @@ var QS_CSS = [
   '.opf-qs-item.off{opacity:.48}',
   '.opf-qs-item .opf-qs-name{flex:1 1 auto;min-width:0;word-break:break-word}',
   '.opf-qs-item .opf-qs-size{flex:none;font-size:10.5px;color:rgba(255,200,208,.45)}',
-  '.opf-qs-hint{font-size:12px;line-height:1.6;color:rgba(255,200,208,.6);padding:4px 2px}'
+  '.opf-qs-hint{font-size:12px;line-height:1.6;color:rgba(255,200,208,.6);padding:4px 2px}',
+  '}'
 ].join('');
 
 function addQuickStartUI(root) {
@@ -3696,7 +3658,9 @@ function storyPromptBlock() {
 }
 
 // ---------------- UI ----------------
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var STORY_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-preset #opf-body>#opf-story-card{grid-column:1/-1}',
   '.opf-story-tone{display:flex;flex-wrap:wrap;gap:8px}',
   '.opf-tone-btn{flex:1 1 110px;cursor:pointer;border-radius:9px;padding:8px 10px;font-size:13.5px;color:#ffd5da;background:rgba(255,235,238,.05);border:1px solid rgba(255,122,138,.28);transition:all .14s ease;text-align:center}',
@@ -3711,8 +3675,9 @@ var STORY_CSS = [
   '.opf-story-item .nm{flex:none;font-weight:600}',
   '.opf-story-item .bf{flex:1 1 auto;min-width:0;font-size:11.5px;color:rgba(255,200,208,.55)}',
   '.opf-story-sub{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 8px 2px 26px}',
-  '.opf-story-sub .opf-opt{font-size:12.5px!important}',
-  '.opf-story-now{font-size:12px;color:rgba(255,200,208,.7);line-height:1.6}'
+  '.opf-story-sub .opf-opt{font-size:12.5px}',
+  '.opf-story-now{font-size:12px;color:rgba(255,200,208,.7);line-height:1.6}',
+  '}'
 ].join('');
 
 function storySyncUi() {
@@ -4319,10 +4284,13 @@ function undoPresetLinkage() {
 }
 
 // ---------------- UI ----------------
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var LINK_CSS = [
+  '@layer opf-legacy{',
   '#opf-lk-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}',
   '#opf-lk-run,#opf-lk-undo{flex:1 1 140px}',
-  '#opf-lk-report{max-height:340px;min-height:60px;margin-top:6px;font-size:12.5px;line-height:1.6}'
+  '#opf-lk-report{max-height:340px;min-height:60px;margin-top:6px;font-size:12.5px;line-height:1.6}',
+  '}'
 ].join('');
 
 function addPresetLinkageUI(root) {
@@ -4381,7 +4349,9 @@ var LIB_GROUPS = [
 ];
 var LIB_RARITY = [['common', '普通'], ['uncommon', '优良'], ['rare', '稀有'], ['epic', '史诗'], ['legendary', '传说'], ['mythic', '神话'], ['only', '唯一']];
 
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
 var LIB_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-library{font-size:13.5px}',
   // 库列表
   '.lib-kitlist{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto;padding:2px 0}',
@@ -4416,12 +4386,12 @@ var LIB_CSS = [
   '#opf-lib-editor .lib-editor-hd .lib-cat-t{font-size:13px}',
   '.lib-warn{font-size:12.5px;line-height:1.55;color:#ffd0a0;padding:4px 0;white-space:pre-wrap}',
   // ① 页注入卡
-  '#opf-page-library .opf-card-t{font-size:15px !important}',
-  '#opf-page-library .opf-card-sub{font-size:12px !important;color:rgba(255,200,208,.62) !important}',
-  '#opf-page-library .opf-card-no{font-size:11.5px !important}',
-  '#opf-page-library .opf-dim{font-size:12px !important;line-height:1.6}',
-  '#opf-page-library .opf-btn{font-size:13px !important}',
-  '#opf-page-library .lib-editor-hd .lib-cat-t{font-size:14.5px !important}',
+  '#opf-page-library .opf-card-t{font-size:15px}',
+  '#opf-page-library .opf-card-sub{font-size:12px;color:rgba(255,200,208,.62)}',
+  '#opf-page-library .opf-card-no{font-size:11.5px}',
+  '#opf-page-library .opf-dim{font-size:12px;line-height:1.6}',
+  '#opf-page-library .opf-btn{font-size:13px}',
+  '#opf-page-library .lib-editor-hd .lib-cat-t{font-size:14.5px}',
   '#opf-inject-card .lib-inj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed rgba(255,122,138,.14)}',
   '#opf-inject-card .lib-inj-label{flex:none;min-width:3.2em;font-size:13px;font-weight:600;color:#ffd9de}',
   '#opf-inject-card .lib-inj-count{flex:none;font-size:11.5px;color:rgba(255,200,208,.6)}',
@@ -4463,7 +4433,8 @@ var LIB_CSS = [
   '.lib-picker-item{display:flex;align-items:center;gap:9px;padding:6px 7px;border-radius:7px;font-size:13.5px;cursor:pointer;line-height:1.45}',
   '.lib-picker-item:hover{background:rgba(255,235,238,.06)}',
   '.lib-picker-item input{accent-color:#ff4d5e;cursor:pointer;flex:none}',
-  '.lib-picker-item .lib-entry-meta{margin-left:auto}'
+  '.lib-picker-item .lib-entry-meta{margin-left:auto}',
+  '}'
 ].join('');
 
 var LIB_HTML = [
@@ -5914,10 +5885,12 @@ var LIB = { bound: false, ui: null };
 // 当前角色/人设绑定并刷新酒馆列表；拿不到模块时退回 /api/worldinfo/delete。
 // 页面里再加一道「我确认」勾选，勾选变化会把它重置，避免手滑直接点到删除。
 // ============================================================================
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动；末尾 '}' 是原 media 查询的收尾）
 var STW_CSS = [
+  '@layer opf-legacy{',
   '#opf-page-stw .opf-char-wrap{max-width:1120px;margin:0 auto}',
   '#opf-page-stw .opf-card+.opf-card{margin-top:12px}',
-  '.opf-stw-warn{color:#ffb7be!important;line-height:1.65}',
+  '.opf-stw-warn{color:#ffb7be;line-height:1.65}',
   '.opf-stw-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 6px}',
   '.opf-stw-tools input[type=text]{flex:1 1 210px;min-width:0;height:32px;border-radius:8px;padding:4px 9px;font-size:12.5px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none}',
   '.opf-stw-tools input[type=text]:focus{border-color:rgba(255,150,165,.6)}',
@@ -5947,6 +5920,7 @@ var STW_CSS = [
   '  .opf-stw-tools input[type=text]{flex:1 1 100%}',
   '  .opf-stw-tools .opf-btn{flex:1 1 calc(50% - 4px);min-height:38px}',
   '  .opf-stw-row{font-size:13.5px;padding:8px 7px}',
+  '}',
   '}'
 ].join('');
 
@@ -6519,9 +6493,16 @@ function stwRenderPage() {
   stwRenderTrash();
 }
 
-//@module 40-shell — 分页外壳（PAGE_DEFS/建壳/切页）+ 本地缓存
+//@module 40-shell — 分页外壳（PAGE_DEFS/建壳/切页）+ HUD + 本地缓存
 // ============================================================================
-// v1.7.0 全屏分页壳 + 本地缓存 + 二创角色工坊
+// v2.0-A 舞台外壳（与 tools/ui-preview/v2-persona-demo.html 同构）：
+//   #opf-shell.opf-theme-<主题>
+//     .opf-backdrop > .opf-motif + .opf-bg-word（切页更新英文大字）
+//     .opf-hud > API 胶囊 + WB 预算胶囊 + 三主题按钮 + 字号调节 + 收起/关闭
+//     .opf-stage > aside.opf-rail(.opf-emblem + nav.opf-menu + #opf-projlist)
+//                 + main.opf-canvas(#opf-subbar + #opf-pages)
+// 视觉规则全部由构建期常量 OPF_STYLES_CSS 提供（src/styles/*.css，注入 <style id=NS+"_css_v2">）；
+// 本文件只负责 DOM / 切页 / HUD 数据，不再注入任何业务 CSS。
 // ============================================================================
 // 页 id → 显示名。**不带页码圆圈**（用户反馈圆圈数字不好看）。
 var PAGE_DEFS = [
@@ -6537,9 +6518,17 @@ var PAGE_DEFS = [
   { id: "atelier",label: "造物工坊" },
   { id: "settings", label: "设置" }
 ];
-// 世界书是全局参考、设置是全局配置——它们属于顶部 chrome，不进左侧导航。
-// world / settings 仍是 PAGE_DEFS 里的页（容器照建，函数照常工作）。
-//
+// 切页时 .opf-bg-word 显示的英文大字（demo 同构）
+var PAGE_WORDS = {
+  preset: "PROLOGUE", library: "LIBRARY", world: "WORLD", stw: "WORLDBOOK", char: "CHARACTER",
+  destiny: "DESTINY", regex: "REGEX", shixian: "SHIXIAN", refine: "REFINE", atelier: "ATELIER",
+  settings: "SETTINGS"
+};
+// rail 命令编号（纯装饰，取 demo 的数字感觉）
+var PAGE_NUMS = {
+  preset: "01", library: "09", world: "02", stw: "10", char: "03", destiny: "04",
+  regex: "07", shixian: "06", refine: "05", atelier: "08", settings: "11"
+};
 // 带工程草稿的三条创作流水线（工程列表按它判断"当前页能不能建草稿"）
 var CREATE_TYPES = [
   { id: "preset",  label: "开局预设" },
@@ -6548,201 +6537,412 @@ var CREATE_TYPES = [
 ];
 function isCreateType(id) { for (var i = 0; i < CREATE_TYPES.length; i++) if (CREATE_TYPES[i].id === id) return true; return false; }
 // 导航「领域」：**只有命定系统**需要页内一层子标签——
-// 它下面挂着两个服务它的工具（核心精修 = 改已有核心、正则工坊 = 美化核心对话样式），
-// 这两个不进导航栏，点开命定系统页才看得到。
-// 开局预设 / 二创角色 / 命定系统 是**三个并列的页面**（都在导航里，同级）。
+// 它下面挂着两个服务它的工具（核心精修 = 改已有核心、正则工坊 = 美化核心对话样式）。
 var DOMAINS = [
   { nav: "destinyhub", label: "命定系统", remember: "destinyTab", pages: ["destiny", "refine", "regex"],
     tabs: [{ id: "destiny", label: "命定核心" }, { id: "refine", label: "核心精修" }, { id: "regex", label: "正则工坊" }] }
 ];
 function domainOfPage(id) { for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].pages.indexOf(id) >= 0) return DOMAINS[i]; return null; }
 function domainByNav(id) { for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].nav === id) return DOMAINS[i]; return null; }
-// 导航：带 title 的是分组标题。三条创作流水线并列在「创作」组里。
+// 导航分组。rail 里另外把领域子页（destiny/refine/regex）作为二级命令展开，
+// 所以 11 个页面 id 在 .opf-menu 里都有落点（#opf-tab-<id>）。
 var NAV_GROUPS = [
   { title: "创作", items: ["preset", "library", "char", "destinyhub"] },
   { title: "造物", items: ["atelier"] },
   { title: "对话", items: ["shixian"] },
-  { title: "管理", items: ["stw"] }
+  { title: "管理", items: ["stw"] },
+  { title: "全局", items: ["world", "settings"] }
 ];
-// 外壳第二层样式（覆盖 SHELL_CSS 里那套横向标签）：左侧竖向分组导航 + 顶部 chrome。
-// 单独一份并在 SHELL_CSS 之后注入，避免去动那条几千字符的老 CSS 字符串。
-var SHELL_CSS2 = [
-  "#opf-shell-body{flex:1;min-height:0;display:flex;align-items:stretch}",
-  "#opf-nav{flex:none;width:200px;display:flex;flex-direction:column;gap:2px;padding:10px 8px 16px;overflow-y:auto;overflow-x:hidden;border-right:1px solid rgba(255,122,138,.18);background:rgba(20,3,8,.5);scrollbar-width:thin}",
-  ".opf-nav-group{flex:none;font-size:11px;letter-spacing:2px;color:rgba(255,170,180,.5);padding:12px 10px 5px;text-transform:uppercase}",
-  "#opf-nav .opf-tab{display:block;width:100%;flex:none;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border:1px solid transparent;border-radius:8px;background:transparent;color:#ffc9cf;padding:9px 12px!important;cursor:pointer;min-height:0;transition:background .14s ease,color .14s ease}",
-  "#opf-nav .opf-tab:hover{background:rgba(255,235,238,.08);color:#fff}",
-  "#opf-nav .opf-tab.active{background:linear-gradient(90deg,rgba(255,77,94,.30),rgba(255,77,94,.05));color:#fff;border-color:rgba(255,150,165,.45);box-shadow:inset 3px 0 0 #ff4d5e}",
-  ".opf-chrome-btn{flex:none;border:1px solid rgba(255,122,138,.3);background:rgba(255,235,238,.06);color:#ffc9cf;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}",
-  ".opf-chrome-btn:hover{background:rgba(255,77,94,.22);color:#fff}",
-  // 「分段创作」的类型切换子栏（只在创作页显示）
-  "#opf-subbar{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(30,5,12,.55);border-bottom:1px solid rgba(255,122,138,.16);overflow-x:auto;scrollbar-width:thin}",
-  ".opf-subbar-label{flex:none;font-size:11.5px;letter-spacing:2px;color:rgba(255,170,180,.55);text-transform:uppercase;margin-right:4px}",
-  ".opf-subtab{flex:none;border:1px solid rgba(255,122,138,.26);background:rgba(255,235,238,.05);color:#ffc9cf;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background .14s ease,color .14s ease}",
-  ".opf-subtab:hover{background:rgba(255,77,94,.18);color:#fff}",
-  ".opf-subtab.active{background:linear-gradient(180deg,rgba(255,77,94,.32),rgba(255,77,94,.12));color:#fff;border-color:rgba(255,150,165,.6)}",
-  // ③ 二创角色的可选结构维度（复选框胶囊）
-  ".opf-mod-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0}",
-  ".opf-mod{font-size:12.5px!important;padding:4px 10px!important;border:1px solid rgba(255,122,138,.28);border-radius:999px;background:rgba(255,235,238,.05);color:#ffc9cf;cursor:pointer}",
-  ".opf-mod:hover{background:rgba(255,77,94,.16);color:#fff}",
-  ".opf-mod.on{background:rgba(255,77,94,.2);border-color:rgba(255,150,165,.6);color:#fff}",
-  // 侧栏工程（草稿）列表
-  "#opf-projlist{flex:none;display:flex;flex-direction:column;gap:2px;padding:0 4px 8px 16px}",
-  ".opf-proj-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:rgba(255,170,180,.5);padding:4px 4px 4px 0}",
-  ".opf-proj-add{flex:none;border:1px solid rgba(255,122,138,.3);background:rgba(255,235,238,.06);color:#ffc9cf;border-radius:6px;padding:0 7px;font-size:12px;line-height:1.7;cursor:pointer}",
-  ".opf-proj-add:hover{background:rgba(255,77,94,.25);color:#fff}",
-  ".opf-proj-row{display:flex;align-items:center;gap:4px;border-radius:6px;padding:4px 6px;cursor:pointer;font-size:12.5px;color:rgba(255,226,230,.8)}",
-  ".opf-proj-row:hover{background:rgba(255,235,238,.08)}",
-  ".opf-proj-row.active{background:rgba(255,77,94,.18);color:#fff;box-shadow:inset 2px 0 0 #ff4d5e}",
-  ".opf-proj-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-  ".opf-proj-del{flex:none;border:none;background:transparent;color:rgba(255,160,170,.55);cursor:pointer;font-size:11px;padding:0 3px;border-radius:4px;line-height:1.6}",
-  ".opf-proj-del:hover{color:#fff;background:rgba(255,77,94,.3)}",
-  ".opf-proj-empty{font-size:11.5px;color:rgba(255,200,208,.45);padding:2px 0 2px 2px}",
-  // 分段创作页（①③④）统一模板：左控制 / 右产出。用两类选择器压过 .opf-char-wrap 的单栏定义。
-  ".opf-char-wrap.opf-2col{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px 22px;max-width:1680px;align-items:start}",
-  ".opf-char-wrap.opf-2col .opf-col{display:flex;flex-direction:column;gap:8px;min-width:0}",
-  "@media (max-width:920px){.opf-char-wrap.opf-2col{grid-template-columns:minmax(0,1fr)}}",
-  "@media (max-width:860px){#opf-nav{width:140px;padding:8px 6px 12px}.opf-nav-group{font-size:10px;padding:9px 6px 3px}#opf-nav .opf-tab{font-size:12.5px;padding:7px 8px!important}.opf-chrome-btn{padding:6px 8px;font-size:11.5px}}"
-].join("");
+var NAV_GROUP_EN = { "创作": "MAIN", "造物": "FORGE", "对话": "DIALOG", "管理": "SYSTEM", "全局": "GLOBAL" };
+// 主题键向后兼容 frost / astral / clock（设置里的值不变，只是换了展示文案）
+var OPF_THEMES = [
+  { id: "frost", label: "P3R 影时间", title: "P3R 影时间（霜玻璃 · 默认）" },
+  { id: "astral", label: "P5R 预告信", title: "P5R 预告信（神殿几何）" },
+  { id: "clock", label: "P4G 深夜电视", title: "P4G 深夜电视（古典机械）" }
+];
+// 全局字号：#opf-shell.dataset.fs = sm|md|lg|xl（DEFAULT_SETTINGS.uiFontSize 持久化）
+var OPF_FONT_SIZES = [
+  { id: "sm", label: "小" },
+  { id: "md", label: "标准" },
+  { id: "lg", label: "大" },
+  { id: "xl", label: "特大" }
+];
+function opfThemeKey() {
+  var t = "frost";
+  try { t = getSettings().uiTheme || "frost"; } catch (e) {}
+  for (var i = 0; i < OPF_THEMES.length; i++) if (OPF_THEMES[i].id === t) return t;
+  return "frost";
+}
+function opfThemeMeta(id) { for (var i = 0; i < OPF_THEMES.length; i++) if (OPF_THEMES[i].id === id) return OPF_THEMES[i]; return OPF_THEMES[0]; }
+function opfFontSizeKey() {
+  var v = "md";
+  try { v = getSettings().uiFontSize || "md"; } catch (e) {}
+  for (var i = 0; i < OPF_FONT_SIZES.length; i++) if (OPF_FONT_SIZES[i].id === v) return v;
+  return "md";
+}
+function opfFontSizeMeta(id) { for (var i = 0; i < OPF_FONT_SIZES.length; i++) if (OPF_FONT_SIZES[i].id === id) return OPF_FONT_SIZES[i]; return OPF_FONT_SIZES[1]; }
+function opfEl(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+// 统一注入外置 CSS（构建期由 src/styles/*.css 生成 OPF_STYLES_CSS；单测/旧包没有就跳过）
+function opfInjectStyles() {
+  var id = NS + "_css_v2";
+  if (getEl(id)) return;
+  var css = "";
+  try { if (typeof OPF_STYLES_CSS === "string") css = OPF_STYLES_CSS; } catch (e) { css = ""; }
+  if (!css) return;
+  try { var st = document.createElement("style"); st.id = id; st.textContent = css; document.head.appendChild(st); } catch (e) { opfErr("shell styles", e); }
+}
 
-var SHELL_CSS = "#opf-shell{position:fixed;inset:0;height:100vh;height:100dvh;z-index:2147480002;display:flex;flex-direction:column;color:#fdeef0;font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;letter-spacing:.3px;background:linear-gradient(180deg,#18040b 0%,#0d0206 55%,#0a0105 100%);border:none;transition:opacity .16s ease,transform .16s ease}#opf-shell.opf-shell-hidden{opacity:0;pointer-events:none;transform:translateY(12px)}#opf-shell *{box-sizing:border-box}#opf-shell-head{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;flex:none;background:rgba(46,6,14,.6);border-bottom:1px solid rgba(255,122,138,.28)}#opf-shell-head::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ff4d5e 18%,#ffd9a8 50%,#c8102e 82%,transparent);box-shadow:0 0 12px rgba(255,90,100,.8)}#opf-shell-title{font-size:15px;font-weight:600;color:#ffd9de;text-shadow:0 0 10px rgba(255,77,94,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#opf-shell-close{margin-left:auto;flex:none;border:1px solid rgba(255,122,138,.35);background:rgba(255,77,94,.14);color:#ff8a95;width:40px;height:40px;min-width:40px;border-radius:10px;font-size:16px;cursor:pointer}#opf-shell-close:hover{background:rgba(255,77,94,.3);color:#fff}#opf-nav{display:flex;gap:5px;padding:8px 10px 0;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin;scrollbar-color:rgba(255,122,138,.4) transparent}.opf-tab{flex:none;border:1px solid rgba(255,122,138,.26);background:rgba(255,235,238,.05);color:#ffc9cf;border-radius:10px 10px 0 0;padding:9px 13px;font-size:12.5px;line-height:1.2;cursor:pointer;white-space:nowrap;min-height:40px}.opf-tab.active{background:linear-gradient(180deg,rgba(255,77,94,.26),rgba(255,77,94,.07));color:#fff;border-color:rgba(255,150,165,.65);box-shadow:inset 0 2px 0 #ff4d5e}.opf-tab.placeholder{opacity:.6;border-style:dashed}#opf-pages{flex:1;min-height:0;position:relative}.opf-page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px 14px;display:none;scrollbar-width:thin}.opf-page.active{display:block}.opf-page-ph{padding:32px 16px;text-align:center;color:rgba(255,200,208,.55);font-size:13.5px;line-height:2.2;white-space:pre-line}#opf-shell #opf-root{position:static;width:100%;max-width:100%;height:auto;min-height:100%;max-height:none;margin:0;border:none;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}#opf-shell #opf-root.opf-hidden{opacity:1;pointer-events:auto;transform:none}#opf-shell #opf-root::before{display:none}#opf-shell #opf-lside{position:static;transform:none;width:100%;max-width:none;height:100%;top:auto;bottom:auto;left:auto;border:none;border-radius:0;box-shadow:none;background:transparent}#opf-shell #opf-lside.open{transform:none}.opf-char-wrap{display:flex;flex-direction:column;gap:8px;max-width:860px;margin:0 auto}.opf-char-input{width:100%;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#ffeef1;background:rgba(10,2,5,.55);border:1px solid rgba(255,122,138,.25);outline:none;resize:vertical}.opf-char-input:focus{border-color:rgba(255,110,125,.6);box-shadow:0 0 6px rgba(255,77,94,.25)}#opf-char-demand{min-height:56px}#opf-char-ref{min-height:48px;font-size:12px}.opf-char-tools{display:flex;gap:6px;flex-wrap:wrap}.opf-char-tools .opf-btn{flex:1 1 130px;min-height:44px;font-size:13px}.opf-box{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:6px 0 0;padding:10px 12px;border:1px solid rgba(255,122,138,.32);border-radius:10px;background:rgba(10,2,5,.62);box-shadow:inset 0 0 14px rgba(255,60,80,.05);color:#ffeef1;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;overflow:auto}.opf-char-report{max-height:300px;min-height:64px}#opf-char-out{max-height:56vh;min-height:140px;font-size:12.5px;scrollbar-width:thin}.opf-char-copyrow{margin-top:6px}#opf-dest-demand{min-height:56px}#opf-dest-ref{min-height:48px;font-size:12px}#opf-dest-out{max-height:56vh;min-height:140px;font-size:12.5px;scrollbar-width:thin}#opf-dest-ejswrap{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;line-height:1.5;color:#ffc9cf;background:rgba(60,140,200,.10);border:1px dashed rgba(120,190,255,.35);border-radius:8px;padding:7px 9px;cursor:pointer}#opf-dest-ejswrap input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:#3c8cc8}.opf-rx-preview{display:block;width:100%;max-width:100%;height:150px;min-height:90px;box-sizing:border-box;resize:vertical;overflow:auto;border:1px dashed rgba(255,122,138,.3);border-radius:8px;padding:0;margin:4px 0;background:rgba(10,2,5,.5);font-size:12px}.opf-rx-preview>iframe{display:block;width:100%;height:calc(100% - 12px);border:0;background:transparent}#opf-rx-items select.opf-ref-input{flex:0 0 auto;min-width:120px}#opf-rx-core{min-height:90px}.opf-shx-cfg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0}.opf-shx-cfg .opf-opt{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#ffc9cf}.opf-shx-cfg .opf-ref-input{min-width:130px}.opf-shx-log{max-height:46vh;min-height:160px;overflow:auto;border:1px solid rgba(255,122,138,.28);border-radius:10px;background:rgba(10,2,5,.55);padding:8px 10px;display:flex;flex-direction:column;gap:8px}.opf-shx-msg{padding:7px 9px;border-radius:9px;font-size:12.5px;line-height:1.7}.opf-shx-msg.me{background:rgba(255,77,94,.10);border:1px solid rgba(255,122,138,.22);align-self:flex-end;max-width:86%}.opf-shx-msg.her{background:rgba(120,190,255,.08);border:1px solid rgba(120,190,255,.25);align-self:flex-start;max-width:92%}.opf-shx-who{font-size:10px;letter-spacing:1px;opacity:.65;margin-bottom:3px}.opf-shx-text{white-space:pre-wrap;word-break:break-word}#opf-shx-input{min-height:56px}.opf-shx-wblist{max-height:220px;overflow:auto;border:1px solid rgba(255,122,138,.2);border-radius:8px;padding:5px 7px;margin-top:5px}@media (max-width:760px){#opf-shell-head{padding:6px 8px}#opf-shell-title{font-size:13px}#opf-shell-close{width:40px;height:40px}.opf-tab{padding:8px 10px;font-size:11.5px;min-height:40px}.opf-page{padding:8px 8px 12px}#opf-shell #opf-root{font-size:13px}.opf-page .opf-btn{min-height:44px}.opf-char-tools .opf-btn{min-height:46px}.opf-wi-row{min-height:40px}.opf-wi-row input{width:18px;height:18px}#opf-lside-tools{gap:6px}#opf-lside-tools .opf-step-act{min-height:40px;font-size:12px}}";
+// ---------------- 主题 / 字号 ----------------
+function opfShellApplyTheme() {
+  var sh = getEl("opf-shell");
+  if (!sh) return;
+  var t = opfThemeKey();
+  OPF_THEMES.forEach(function (x) { sh.classList.toggle("opf-theme-" + x.id, x.id === t); });
+  try { sh.setAttribute("data-theme", t); } catch (e) {}
+  try { if (typeof opfHudSyncTheme === "function") opfHudSyncTheme(); } catch (e) {}
+}
+function opfShellApplyFontSize(save) {
+  var sh = getEl("opf-shell");
+  var id = opfFontSizeKey();
+  if (sh) {
+    try { sh.dataset.fs = id; } catch (e) { try { sh.setAttribute("data-fs", id); } catch (e2) {} }
+  }
+  if (save) { try { saveSettings(); } catch (e) {} }
+  try { if (typeof opfHudSyncFont === "function") opfHudSyncFont(); } catch (e) {}
+  try { if (typeof opfFontPickRender === "function") opfFontPickRender(); } catch (e) {}
+}
+function opfSetFontSize(id, save) {
+  var ok = false;
+  for (var i = 0; i < OPF_FONT_SIZES.length; i++) if (OPF_FONT_SIZES[i].id === id) ok = true;
+  if (!ok) return;
+  try { getSettings().uiFontSize = id; } catch (e) {}
+  opfShellApplyFontSize(save !== false);
+}
+function opfStepFontSize(dir) {
+  var cur = opfFontSizeKey();
+  var i = 0;
+  for (var k = 0; k < OPF_FONT_SIZES.length; k++) if (OPF_FONT_SIZES[k].id === cur) i = k;
+  var nx = clamp(i + (dir > 0 ? 1 : -1), 0, OPF_FONT_SIZES.length - 1);
+  opfSetFontSize(OPF_FONT_SIZES[nx].id, true);
+}
+function opfSetTheme(id, save) {
+  var ok = false;
+  for (var i = 0; i < OPF_THEMES.length; i++) if (OPF_THEMES[i].id === id) ok = true;
+  if (!ok) return;
+  try { getSettings().uiTheme = id; } catch (e) {}
+  if (save !== false) { try { saveSettings(); } catch (e) {} }
+  try { if (typeof opfSkinTheme === "function") opfSkinTheme(); else opfShellApplyTheme(); } catch (e) { opfShellApplyTheme(); }
+}
+// 设置页「界面字号」选择器（#opf-ui-fs；风格与 #opf-ui-theme 一致）
+function opfFontPickRender() {
+  var pick = getEl("opf-fs-pick");
+  if (!pick) return;
+  pick.textContent = "";
+  var cur = opfFontSizeKey();
+  OPF_FONT_SIZES.forEach(function (f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opf-theme-chip" + (cur === f.id ? " on" : "");
+    b.textContent = f.label;
+    b.title = "字号：" + f.label;
+    b.setAttribute("aria-pressed", cur === f.id ? "true" : "false");
+    b.addEventListener("click", function () { opfSetFontSize(f.id, true); });
+    pick.appendChild(b);
+  });
+}
+function opfInstallFontSizeUI() {
+  var wrap = document.querySelector("#opf-page-settings .opf-char-wrap");
+  if (!wrap) return;
+  var box = getEl("opf-ui-fs");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "opf-shx-cfg";
+    box.id = "opf-ui-fs";
+    box.appendChild(opfEl("div", "opf-sec-label", "界面字号"));
+    var pick = opfEl("div", "opf-theme-pick");
+    pick.id = "opf-fs-pick";
+    box.appendChild(pick);
+    var theme = getEl("opf-ui-theme");
+    if (theme && theme.parentNode === wrap) wrap.insertBefore(box, theme.nextSibling || null);
+    else wrap.insertBefore(box, wrap.firstChild);
+  }
+  opfFontPickRender();
+}
 
-
-// ---------------- 手机端导航抽屉（MOBILE-SPEC §4/§5） ----------------
-// 只负责 DOM / 行为 / class 切换；抽屉与遮罩的视觉全部在 96-mobile.js 的 @media (max-width:720px) 里。
-var OPF_WORLD_LABEL_FULL = "▤ 世界书";
-var OPF_WORLD_LABEL_MOBILE = "▤";
-var OPF_MOBILE_MQ = null;
-var OPF_MOBILE_MQ_KEY = "";
-// 统一判定条件由 96 的 OPF_MOBILE_MEDIA 提供；96 尚未加载时退回纯宽度断点。
-function opfMobileMQString() {
-  try { if (typeof OPF_MOBILE_MEDIA !== "undefined" && OPF_MOBILE_MEDIA) return String(OPF_MOBILE_MEDIA); } catch (e) {}
-  return "(max-width:720px)";
+// ---------------- HUD：API 通道 / 世界书预算 / 主题 / 字号 / 收起关闭 ----------------
+function opfFmtK(n) {
+  n = Number(n) || 0;
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "m";
+  if (n >= 1000) return (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, "") + "k";
+  return String(Math.round(n));
 }
-function opfMobileMQ() {
-  var q = opfMobileMQString();
-  if (!OPF_MOBILE_MQ || OPF_MOBILE_MQ_KEY !== q) {
-    try { if (typeof window !== "undefined" && window.matchMedia) { OPF_MOBILE_MQ = window.matchMedia(q); OPF_MOBILE_MQ_KEY = q; } } catch (e) { OPF_MOBILE_MQ = null; }
+function opfTransportShort() {
+  var cfg = null;
+  try { cfg = (typeof rxCfg === "function") ? rxCfg() : null; } catch (e) { cfg = null; }
+  if (!cfg) return { label: "API 通道", model: "" };
+  var label = cfg.transport === "server" ? "服务端转发" : (cfg.transport === "direct" ? "浏览器直连" : "酒馆主 API");
+  var model = "";
+  if (cfg.transport === "server") model = cfg.model || "";
+  else if (cfg.transport === "direct") model = cfg.chatModel || cfg.model || "";
+  if (!model) {
+    // 酒馆主 API：跟随当前会话模型；拿不到就明确写出来源
+    try {
+      var c = getCtx();
+      model = (c && (c.model || (c.chatCompletionSettings && (c.chatCompletionSettings.openai_model || c.chatCompletionSettings.claude_model)))) || "";
+    } catch (e) { model = ""; }
+    if (!model) model = "酒馆当前模型";
   }
-  return OPF_MOBILE_MQ;
+  return { label: label, model: String(model) };
 }
-// 判定优先走 96 的模式引擎（settings.uiLayout: auto|mobile|desktop），没有引擎时退回媒体查询。
-function isMobileShell() {
-  try { if (typeof opfLayoutIsMobile === "function") return !!opfLayoutIsMobile(); } catch (e) {}
-  var mq = opfMobileMQ();
-  return !!(mq && mq.matches);
-}
-function isMobileNavOpen() { var sh = getEl("opf-shell"); return !!(sh && sh.classList && sh.classList.contains("opf-nav-open")); }
-function openMobileNav() {
-  if (!isMobileShell()) return;
-  var sh = getEl("opf-shell"); if (!sh) return;
-  sh.classList.add("opf-nav-open");
-  var btn = getEl("opf-nav-toggle");
-  if (btn) { btn.textContent = "✕"; btn.title = "关闭菜单"; btn.setAttribute("aria-expanded", "true"); }
-}
-function closeMobileNav() {
-  var sh = getEl("opf-shell"); if (sh && sh.classList) sh.classList.remove("opf-nav-open");
-  var btn = getEl("opf-nav-toggle");
-  if (btn) { btn.textContent = "☰"; btn.title = "菜单"; btn.setAttribute("aria-expanded", "false"); }
-}
-function toggleMobileNav() { if (isMobileNavOpen()) closeMobileNav(); else openMobileNav(); }
-// 顶栏精简 + 断点同步。桌面把新控件内联 display:none，即使 96 的样式还没注入也不会占位/露出来。
-function syncMobileChrome() {
-  var mob = isMobileShell();
-  var wbtn = getEl("opf-chrome-world");
-  if (wbtn) {
-    var label = mob ? OPF_WORLD_LABEL_MOBILE : OPF_WORLD_LABEL_FULL;
-    if (wbtn.textContent !== label) wbtn.textContent = label;
-    if (wbtn.getAttribute("aria-label") !== "世界书") wbtn.setAttribute("aria-label", "世界书");
+// 世界书上下文预算：已勾选条目正文总字数 vs settings.capChars（真实数据，不用定时器）
+function opfWbBudget() {
+  var cap = 30000;
+  try { cap = Number(getSettings().capChars) || 30000; } catch (e) {}
+  var chars = 0, n = 0, wb = null;
+  try { wb = (typeof ST !== "undefined" && ST) ? ST.wb : null; } catch (e) { wb = null; }
+  if (wb && wb.entries && wb.entries.length) {
+    for (var i = 0; i < wb.entries.length; i++) {
+      var e = wb.entries[i];
+      if (!e || !e.sel) continue;
+      chars += String(e.content || "").length;
+      n++;
+    }
   }
-  var tx = getEl("opf-tx-status");
-  if (tx && tx.getAttribute("aria-label") !== "传输状态") tx.setAttribute("aria-label", "传输状态");
-  var tgl = getEl("opf-nav-toggle");
-  if (tgl) tgl.style.display = mob ? "" : "none";
-  var mask = getEl("opf-nav-mask");
-  if (mask) mask.style.display = mob ? "" : "none";
-  if (!mob) closeMobileNav();
+  return { chars: chars, count: n, cap: cap, pct: cap > 0 ? Math.min(100, Math.round(chars / cap * 100)) : 0, over: chars > cap };
 }
-var OPF_MOBILE_BOUND = false;
-function bindMobileShell() {
-  if (OPF_MOBILE_BOUND) return;
-  OPF_MOBILE_BOUND = true;
-  var mq = opfMobileMQ();
-  if (mq) {
-    var onChange = function () { syncMobileChrome(); };
-    try { if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange); } catch (e) {}
-  }
-  // Esc 收起抽屉（只在手机且抽屉确实打开时）
+function opfHudRefresh() {
+  var sh = getEl("opf-shell");
+  if (!sh) return;
+  // API 通道
   try {
-    document.addEventListener("keydown", function (ev) {
-      if (!isMobileShell() || !isMobileNavOpen()) return;
-      if (ev.key === "Escape" || ev.key === "Esc" || ev.keyCode === 27) closeMobileNav();
-    });
+    var api = getEl("opf-hud-api-text");
+    if (api) {
+      var tx = opfTransportShort();
+      api.textContent = tx.label + (tx.model ? " · " + tx.model : "");
+    }
   } catch (e) {}
+  // 世界书预算
+  try {
+    var wb = opfWbBudget();
+    var wt = getEl("opf-hud-wb-text");
+    var bar = getEl("opf-hud-wb-bar");
+    var card = getEl("opf-hud-wb");
+    if (wt) wt.textContent = opfFmtK(wb.chars) + " / " + opfFmtK(wb.cap);
+    if (bar) bar.style.width = wb.pct + "%";
+    if (card) {
+      card.classList.toggle("is-over", wb.over);
+      card.title = "世界书上下文预算：" + wb.count + " 条已勾选，" + wb.chars + " / " + wb.cap + " 字符" + (wb.over ? "（已超出上限）" : "") + "；点击去世界书页";
+    }
+  } catch (e) {}
+  opfHudSyncTheme();
+  opfHudSyncFont();
+}
+function opfHudSyncTheme() {
+  var sh = getEl("opf-shell");
+  if (!sh) return;
+  var t = opfThemeKey();
+  var btns = document.querySelectorAll("#opf-hud-theme .opf-theme-btn");
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("is-active", btns[i].getAttribute("data-theme") === t);
+}
+function opfHudSyncFont() {
+  var el = getEl("opf-hud-fs-show");
+  if (!el) return;
+  var m = opfFontSizeMeta(opfFontSizeKey());
+  el.textContent = "字·" + m.label;
+  el.title = "当前字号：" + m.label + "（点 A−/A+ 调整）";
+}
+function opfHudSetCollapsed(v) {
+  var sh = getEl("opf-shell");
+  if (!sh) return;
+  var collapsed = !!v;
+  sh.classList.toggle("opf-hud-collapsed", collapsed);
+  var ids = ["opf-hud-api", "opf-hud-wb", "opf-hud-theme", "opf-hud-fs"];
+  for (var i = 0; i < ids.length; i++) {
+    var n = getEl(ids[i]);
+    if (n) n.style.display = collapsed ? "none" : "";
+  }
+  var lab = getEl("opf-hud-toggle-label");
+  if (lab) lab.textContent = collapsed ? "展开" : "收起";
+  var tg = getEl("opf-hud-toggle");
+  if (tg) tg.title = collapsed ? "展开 HUD" : "收起 HUD";
+}
+function opfHudToggle() {
+  var sh = getEl("opf-shell");
+  var collapsed = !!(sh && sh.classList && sh.classList.contains("opf-hud-collapsed"));
+  opfHudSetCollapsed(!collapsed);
+}
+function opfHudCard(id, tag, title) {
+  var card = opfEl("div", "opf-hud-card");
+  card.id = id;
+  if (title) card.title = title;
+  var inner = opfEl("div", "opf-hud-inner");
+  inner.appendChild(opfEl("span", "opf-hud-tag", tag));
+  card.appendChild(inner);
+  card.__opfInner = inner;
+  return card;
+}
+function opfBuildHud() {
+  var hud = opfEl("div", "opf-hud");
+  hud.id = "opf-hud";
+  // API 通道：显示实际传输 + 模型，点击去设置页
+  var api = opfHudCard("opf-hud-api", "API", "生成传输 / 模型（点击去设置页）");
+  var apiInner = api.__opfInner;
+  var apiText = opfEl("span", "");
+  apiText.id = "opf-hud-api-text";
+  apiText.textContent = "读取中…";
+  apiInner.appendChild(apiText);
+  api.addEventListener("click", function () { try { switchPage("settings"); } catch (e) {} });
+  hud.appendChild(api);
+  // 世界书预算
+  var wb = opfHudCard("opf-hud-wb", "WB", "世界书上下文预算");
+  var wbInner = wb.__opfInner;
+  var gauge = opfEl("span", "opf-gauge");
+  var bar = document.createElement("i");
+  bar.id = "opf-hud-wb-bar";
+  bar.style.width = "0%";
+  gauge.appendChild(bar);
+  wbInner.appendChild(gauge);
+  var wbText = opfEl("span", "");
+  wbText.id = "opf-hud-wb-text";
+  wbText.textContent = "0 / 30k";
+  wbInner.appendChild(wbText);
+  wb.addEventListener("click", function () { try { switchPage("world"); } catch (e) {} });
+  hud.appendChild(wb);
+  // 三主题
+  var bar2 = opfEl("div", "opf-theme-bar");
+  bar2.id = "opf-hud-theme";
+  OPF_THEMES.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opf-theme-btn";
+    b.setAttribute("data-theme", t.id);
+    b.title = t.title;
+    var sp = opfEl("span", "", t.label);
+    b.appendChild(sp);
+    b.addEventListener("click", function () { opfSetTheme(t.id, true); });
+    bar2.appendChild(b);
+  });
+  hud.appendChild(bar2);
+  // 字号调节（A− / 当前档 / A+）
+  var fsBar = opfEl("div", "opf-theme-bar");
+  fsBar.id = "opf-hud-fs";
+  var minus = document.createElement("button");
+  minus.type = "button"; minus.className = "opf-theme-btn"; minus.id = "opf-hud-fs-minus"; minus.textContent = "A−"; minus.title = "调小全局字号";
+  minus.addEventListener("click", function () { opfStepFontSize(-1); });
+  var show = document.createElement("button");
+  show.type = "button"; show.className = "opf-theme-btn"; show.id = "opf-hud-fs-show"; show.textContent = "字·标准";
+  show.title = "点击循环切换字号";
+  show.addEventListener("click", function () { opfStepFontSize(1); });
+  var plus = document.createElement("button");
+  plus.type = "button"; plus.className = "opf-theme-btn"; plus.id = "opf-hud-fs-plus"; plus.textContent = "A+"; plus.title = "调大全局字号";
+  plus.addEventListener("click", function () { opfStepFontSize(1); });
+  fsBar.appendChild(minus); fsBar.appendChild(show); fsBar.appendChild(plus);
+  hud.appendChild(fsBar);
+  // 收起
+  var tgl = opfHudCard("opf-hud-toggle", "HUD", "收起 HUD");
+  var tglInner = tgl.__opfInner;
+  var tglLab = opfEl("span", "", "收起");
+  tglLab.id = "opf-hud-toggle-label";
+  tglInner.appendChild(tglLab);
+  tgl.addEventListener("click", function () { opfHudToggle(); });
+  hud.appendChild(tgl);
+  // 关闭（收整个外壳）
+  var close = opfHudCard("opf-shell-close", "×", "关闭");
+  var closeInner = close.__opfInner;
+  closeInner.appendChild(opfEl("span", "", "关闭"));
+  close.addEventListener("click", function () { try { hidePanel(); } catch (e) {} });
+  hud.appendChild(close);
+  return hud;
 }
 
+// ---------------- 建壳 ----------------
+function opfNavButton(id, label, word, num, isSub) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.id = "opf-tab-" + id;
+  b.className = "opf-cmd" + (isSub ? " is-sub" : "");
+  b.setAttribute("data-view", id);
+  if (word) b.setAttribute("data-word", word);
+  b.title = label + (isSub ? "（命定子页）" : "");
+  var n = opfEl("span", "opf-cmd-num", num || "");
+  var l = opfEl("span", "opf-cmd-label", label);
+  b.appendChild(n); b.appendChild(l);
+  b.addEventListener("click", function () { switchPage(id); });
+  return b;
+}
 function buildShell(){
   if (getEl("opf-shell")) return;
-  try { if (!getEl(NS + "_css_shell")) { var st = document.createElement("style"); st.id = NS + "_css_shell"; st.textContent = SHELL_CSS; document.head.appendChild(st); } } catch (e) { opfErr("shell css", e); }
-  try { if (!getEl(NS + "_css_shell2")) { var st2 = document.createElement("style"); st2.id = NS + "_css_shell2"; st2.textContent = SHELL_CSS2; document.head.appendChild(st2); } } catch (e) { opfErr("shell css2", e); }
-  var shell = document.createElement("div"); shell.id = "opf-shell"; shell.className = "opf-shell-hidden";
+  opfInjectStyles();
+  var shell = document.createElement("div");
+  shell.id = "opf-shell";
+  shell.className = "opf-shell-hidden";
+  shell.classList.add("opf-theme-" + opfThemeKey());
+  try { shell.setAttribute("data-theme", opfThemeKey()); } catch (e) {}
+  try { shell.dataset.fs = opfFontSizeKey(); } catch (e) { try { shell.setAttribute("data-fs", opfFontSizeKey()); } catch (e2) {} }
 
-  // ---- 顶部全局 chrome：标题 ·（右）传输状态 · 世界书 · 设置 · 关闭 ----
-  var head = document.createElement("div"); head.id = "opf-shell-head";
-  // 手机端 ☰：顶栏首位；桌面由 CSS/内联样式隐藏，不占位（MOBILE-SPEC §4）
-  var navToggle = document.createElement("button"); navToggle.type = "button"; navToggle.id = "opf-nav-toggle";
-  navToggle.className = "opf-chrome-btn"; navToggle.title = "菜单"; navToggle.textContent = "☰";
-  navToggle.setAttribute("aria-expanded", "false"); navToggle.setAttribute("aria-controls", "opf-nav");
-  navToggle.addEventListener("click", function () { toggleMobileNav(); });
-  head.appendChild(navToggle);
-  var title = document.createElement("div"); title.id = "opf-shell-title"; title.textContent = "✦ 始弦的魔法大典";
-  var tx = document.createElement("button"); tx.type = "button"; tx.id = "opf-tx-status"; tx.className = "opf-tx-status opf-tx-st"; tx.textContent = "传输：—";
-  tx.addEventListener("click", function () { closeMobileNav(); switchPage("settings"); });
-  var wbtn = document.createElement("button"); wbtn.type = "button"; wbtn.id = "opf-chrome-world"; wbtn.className = "opf-chrome-btn"; wbtn.textContent = "▤ 世界书";
-  wbtn.title = "打开世界书条目勾选（决定哪些条目发送给 AI；勾选与导入自动缓存）";
-  wbtn.addEventListener("click", function () { closeMobileNav(); toggleWorldSide(); });
-  var gear = document.createElement("button"); gear.type = "button"; gear.id = "opf-chrome-settings"; gear.className = "opf-chrome-btn"; gear.textContent = "⚙";
-  gear.title = "设置：生成传输 / API / 模型";
-  gear.addEventListener("click", function () { closeMobileNav(); switchPage("settings"); });
-  var close = document.createElement("button"); close.type = "button"; close.id = "opf-shell-close"; close.title = "关闭"; close.textContent = "✕";
-  close.addEventListener("click", function () { closeMobileNav(); hidePanel(); });
-  head.appendChild(title); head.appendChild(tx); head.appendChild(wbtn); head.appendChild(gear); head.appendChild(close);
-  shell.appendChild(head);
+  // ---- 背景舞台：motif + 英文大字 ----
+  var backdrop = opfEl("div", "opf-backdrop");
+  backdrop.appendChild(opfEl("div", "opf-motif"));
+  var bgWord = opfEl("div", "opf-bg-word", PAGE_WORDS[currentPage()] || "CODEX");
+  bgWord.id = "opf-bg-word";
+  backdrop.appendChild(bgWord);
+  shell.appendChild(backdrop);
 
-  // ---- 页内子标签栏：内容按当前「领域」动态渲染（见 renderSubbar），不进导航栏 ----
-  var subbar = document.createElement("div"); subbar.id = "opf-subbar"; subbar.style.display = "none";
-  shell.appendChild(subbar);
+  // ---- HUD ----
+  shell.appendChild(opfBuildHud());
 
-  // ---- 主体：左侧分组导航 + 右侧内容区 ----
-  var bodyWrap = document.createElement("div"); bodyWrap.id = "opf-shell-body";
-  var nav = document.createElement("nav"); nav.id = "opf-nav";
+  // ---- 舞台：左 rail + 右 canvas ----
+  var stage = opfEl("div", "opf-stage");
+  var rail = opfEl("aside", "opf-rail");
+  var emblem = opfEl("div", "opf-emblem");
+  emblem.appendChild(opfEl("span", "opf-emblem-en", "SHIXIAN CODEX // v2.0"));
+  emblem.appendChild(opfEl("span", "opf-emblem-cn", "始弦的魔法大典"));
+  rail.appendChild(emblem);
+
+  var nav = document.createElement("nav");
+  nav.id = "opf-nav";
+  nav.className = "opf-menu";
   var byId = {}; PAGE_DEFS.forEach(function (p) { byId[p.id] = p; });
   NAV_GROUPS.forEach(function (g) {
-    // 带 title 的渲染分组标题；不带 title 的就是顶层单项（命定系统自成一项）
-    if (g.title) { var gt = document.createElement("div"); gt.className = "opf-nav-group"; gt.textContent = g.title; nav.appendChild(gt); }
+    var en = NAV_GROUP_EN[g.title] || "";
+    nav.appendChild(opfEl("div", "opf-menu-sep", (en ? en + " // " : "") + g.title));
     g.items.forEach(function (id) {
-      var d = domainByNav(id);           // 领域入口（destinyhub）
+      var d = domainByNav(id);
       var p = byId[id];
       var label = d ? d.label : (p ? p.label : id);
-      var t = document.createElement("button"); t.type = "button"; t.id = "opf-tab-" + id; t.className = "opf-tab";
-      t.textContent = label;
-      t.title = d ? (label + "（页内有子标签）") : label;
-      t.addEventListener("click", function () { switchPage(id); });
-      nav.appendChild(t);
+      var word = d ? "DESTINY" : (PAGE_WORDS[id] || "");
+      var num = d ? PAGE_NUMS["destiny"] : PAGE_NUMS[id];
+      nav.appendChild(opfNavButton(id, label, word, num, false));
+      // 领域子页也进菜单：11 个页面 id 全都有 #opf-tab-<id>
+      if (d) d.tabs.forEach(function (t) {
+        nav.appendChild(opfNavButton(t.id, t.label, PAGE_WORDS[t.id] || "", PAGE_NUMS[t.id], true));
+      });
     });
-    // 工程（草稿）列表挂在「创作」组末尾：按当前创作页显示对应类型的草稿
-    if (g.title === "创作") { var pl = document.createElement("div"); pl.id = "opf-projlist"; nav.appendChild(pl); }
   });
-  bodyWrap.appendChild(nav);
+  rail.appendChild(nav);
+  // 工程（草稿）列表仍挂在 rail 内（渲染逻辑在 36-projects）
+  var proj = opfEl("div", "");
+  proj.id = "opf-projlist";
+  rail.appendChild(proj);
+  stage.appendChild(rail);
 
-  // 手机端：点任意 .opf-tab 后收起抽屉（MOBILE-SPEC §4）
-  nav.addEventListener("click", function (ev) {
-    var t = ev.target;
-    while (t && t !== nav) { if (t.classList && t.classList.contains("opf-tab")) { closeMobileNav(); return; } t = t.parentNode; }
-  });
-  var pages = document.createElement("div"); pages.id = "opf-pages";
+  var canvas = opfEl("main", "opf-canvas");
+  // 过渡期：命定系统页内子标签栏（新视觉下由 src/styles 的 #opf-subbar 过渡样式承接）
+  var subbar = opfEl("div", "");
+  subbar.id = "opf-subbar";
+  subbar.style.display = "none";
+  canvas.appendChild(subbar);
+  var pages = document.createElement("div");
+  pages.id = "opf-pages";
   PAGE_DEFS.forEach(function (p) {
-    var d = document.createElement("div"); d.id = "opf-page-" + p.id; d.className = "opf-page";
+    var d = document.createElement("div");
+    d.id = "opf-page-" + p.id;
+    d.className = "opf-page opf-view";
     if (p.id === "preset") {
       var root = document.createElement("div"); root.id = "opf-root"; root.className = ""; root.style.display = "flex"; root.innerHTML = OPF_HTML;
       d.appendChild(root);
@@ -6773,16 +6973,11 @@ function buildShell(){
     }
     pages.appendChild(d);
   });
-  bodyWrap.appendChild(pages);
-  shell.appendChild(bodyWrap);
-
-  // 手机抽屉遮罩：挂手机 class 由 CSS 控制显隐，点它收起抽屉（MOBILE-SPEC §4）
-  var navMask = document.createElement("div"); navMask.id = "opf-nav-mask";
-  navMask.addEventListener("click", closeMobileNav);
-  shell.appendChild(navMask);
-
+  canvas.appendChild(pages);
+  stage.appendChild(canvas);
+  shell.appendChild(stage);
   document.body.appendChild(shell);
-  try { bindMobileShell(); syncMobileChrome(); } catch (e) { opfErr("mobile shell", e); }
+
   launcher();
   var root = getEl("opf-root");
   bindPanel(root);
@@ -6804,10 +6999,38 @@ function buildShell(){
   try { buildWorldSide(); } catch (e) { opfErr("buildWorldSide", e); }
   try { stwBindPage(); } catch (e) { opfErr("stw page", e); }
   try { opfSkinBoot(); } catch (e) { opfErr("skin boot", e); }
+  // 设置页字号选择器（插在「界面风格」之后；布局选择器由 96 随后再插）
+  try { opfInstallFontSizeUI(); } catch (e) { opfErr("font ui", e); }
+  // HUD 数据接线：世界书勾选/勾选变更后刷新预算（不装定时器）
+  try { opfHudHookWorldbook(); } catch (e) { opfErr("hud hooks", e); }
+  try { opfShellApplyTheme(); } catch (e) { opfErr("theme", e); }
+  try { opfShellApplyFontSize(false); } catch (e) { opfErr("font size", e); }
+  try { opfHudRefresh(); } catch (e) { opfErr("hud refresh", e); }
+  // 手机版式：HUD 默认收起（demo 的 .opf-hud 在窄屏会占两行以上，收起后先露「HUD/关闭」，
+  // 点「展开」再调 API / 预算 / 主题 / 字号；不会遮挡 canvas 与底部 rail）
+  try { if (isMobileShell()) opfHudSetCollapsed(true); } catch (e) {}
   if (getSettings().visible) showPanel();
 }
+// 世界书预算依赖 ST.wb / capChars：在渲染世界书侧栏、发送文本、meta 状态之后刷新 HUD。
+// 用轻包装而不是改 32-world 的文件（那块归 legacy-forge），也不装高频定时器。
+function opfHudHookWorldbook() {
+  if (typeof renderWorldSide === "function" && !renderWorldSide.__opfHud) {
+    var o1 = renderWorldSide;
+    var w1 = function () { try { return o1.apply(this, arguments); } finally { try { opfHudRefresh(); } catch (e) {} } };
+    w1.__opfHud = 1; renderWorldSide = w1;
+  }
+  if (typeof updateSendText === "function" && !updateSendText.__opfHud) {
+    var o2 = updateSendText;
+    var w2 = function () { try { return o2.apply(this, arguments); } finally { try { opfHudRefresh(); } catch (e) {} } };
+    w2.__opfHud = 1; updateSendText = w2;
+  }
+  if (typeof renderMetaStatus === "function" && !renderMetaStatus.__opfHud) {
+    var o3 = renderMetaStatus;
+    var w3 = function () { try { return o3.apply(this, arguments); } finally { try { opfHudRefresh(); } catch (e) {} } };
+    w3.__opfHud = 1; renderMetaStatus = w3;
+  }
+}
 // 页内子标签栏：按当前页所属「领域」渲染；不在任何领域里的页就隐藏它。
-// 用重建的方式（而不是预先建好再显隐），因为两个领域的标签集不同。
 function renderSubbar(activeId) {
   var sb = getEl("opf-subbar"); if (!sb) return;
   sb.textContent = "";
@@ -6818,12 +7041,14 @@ function renderSubbar(activeId) {
   sb.appendChild(slabel);
   d.tabs.forEach(function (t) {
     var b = document.createElement("button"); b.type = "button"; b.id = "opf-subtab-" + t.id;
-    b.className = "opf-subtab" + (t.id === activeId ? " active" : "");
-    b.textContent = t.label; b.title = "切到" + t.label;
+    b.className = "opf-subtab" + (t.id === activeId ? " active is-active" : "");
+    b.title = "切到" + t.label;
+    b.appendChild(opfEl("span", "", t.label));
     b.addEventListener("click", function () { switchPage(t.id); });
     sb.appendChild(b);
   });
 }
+// 切页：更新背景大字 / 主题与字号 / rail 高亮 / HUD，再调各页渲染。保留领域入口语义。
 function switchPage(id, force){
   var s = getSettings();
   // 领域入口（destinyhub）→ 落到该领域上次用的子页
@@ -6837,18 +7062,30 @@ function switchPage(id, force){
   var dPage = domainOfPage(id);
   if (dPage) s[dPage.remember] = id;   // 记住领域内的子页
   saveSettings();
+  var shell = getEl("opf-shell");
+  if (!shell) return;
+  try { shell.setAttribute("data-page", id); } catch (e) {}
+  var bgWord = getEl("opf-bg-word");
+  if (bgWord) bgWord.textContent = PAGE_WORDS[id] || "CODEX";
+  opfShellApplyFontSize(false);
   var pages = getEl("opf-pages"); if (!pages) return;
-  [].forEach.call(pages.children, function (d) { d.classList.toggle("active", d.id === "opf-page-" + id); });
-  // 左侧导航高亮：领域入口在其任一子页都保持高亮
+  [].forEach.call(pages.children, function (d) {
+    var on = d.id === "opf-page-" + id;
+    d.classList.toggle("active", on);
+    d.classList.toggle("is-active", on);
+  });
+  // 左侧 rail 高亮：领域入口在其任一子页都保持高亮；命定子页各自高亮
   var nav = getEl("opf-nav");
   if (nav) [].forEach.call(nav.children, function (t) {
-    var tid = String(t.id || "").replace(/^opf-tab-/, "");
+    if (!t.id || t.id.indexOf("opf-tab-") !== 0) return;
+    var tid = String(t.id).replace(/^opf-tab-/, "");
     var dn = domainByNav(tid);
-    t.classList.toggle("active", (t.id === "opf-tab-" + id) || !!(dn && dn.pages.indexOf(id) >= 0));
+    var on = (t.id === "opf-tab-" + id) || !!(dn && dn.pages.indexOf(id) >= 0);
+    t.classList.toggle("is-active", on);
+    t.classList.toggle("active", on);
   });
   renderSubbar(id);
-  try { opfSkinSubbar(); } catch (e) { opfErr("skin subbar", e); }
-  try { opfSkinNavSync(); } catch (e) { opfErr("skin nav", e); }
+  try { opfHudRefresh(); } catch (e) { opfErr("hud refresh", e); }
   try { renderProjList(); } catch (e) { opfErr("renderProjList", e); }
   if (id === "world") { try { buildWorldSide(); renderWorldSide(); } catch (e) {} }
   if (id === "stw") { try { stwRenderPage(); } catch (e) {} }
@@ -6858,10 +7095,28 @@ function switchPage(id, force){
   if (id === "regex") { try { rxRenderItems(); } catch (e) {} }
   if (id === "shixian") { try { renderShxWb(); renderShxMsgs(); shxRenderMem(); } catch (e) {} }
   if (id === "atelier") { try { atlRender(); } catch (e) {} }
-  // 手机端：切页完成后收起导航抽屉（MOBILE-SPEC §4）
-  if (isMobileShell()) closeMobileNav();
 }
 function currentPage(){ return getSettings().activePage || "preset"; }
+
+// 兼容旧调用：抽屉导航已移除，统一由 src/styles/07-mobile.css 的布局类接管。
+var OPF_MOBILE_MQ = null;
+var OPF_MOBILE_MQ_KEY = "";
+function opfMobileMQString() {
+  try { if (typeof OPF_MOBILE_MEDIA !== "undefined" && OPF_MOBILE_MEDIA) return String(OPF_MOBILE_MEDIA); } catch (e) {}
+  return "(max-width:820px)";
+}
+function opfMobileMQ() {
+  var q = opfMobileMQString();
+  if (!OPF_MOBILE_MQ || OPF_MOBILE_MQ_KEY !== q) {
+    try { if (typeof window !== "undefined" && window.matchMedia) { OPF_MOBILE_MQ = window.matchMedia(q); OPF_MOBILE_MQ_KEY = q; } } catch (e) { OPF_MOBILE_MQ = null; }
+  }
+  return OPF_MOBILE_MQ;
+}
+function isMobileShell() {
+  try { if (typeof opfLayoutIsMobile === "function") return !!opfLayoutIsMobile(); } catch (e) {}
+  var mq = opfMobileMQ();
+  return !!(mq && mq.matches);
+}
 
 // ---------------- 本地缓存（localStorage，跨会话保留） ----------------
 var LS_WORLD_KEY = OPF_KEY_WORLDCACHE;   // 受管键：真源在 12-storage 的 OPF_STORE.managedKeys
@@ -7008,6 +7263,186 @@ function worldCacheRestore(){
   }
 }
 
+
+//@module 41-ui-kit — 业务页 DOM 积木工厂（零依赖 / 经典脚本 / 只产结构不产样式）
+// v2.0 起业务页只许拼积木、不许自己写 CSS：结构从这里出，皮肤全在
+// src/styles/03-components.css 与 03b-components-extra.css 的 @layer 里。
+// 约定：不 innerHTML；不设配色/圆角/阴影内联样式；根节点挂 data-opf 钩子；文本走 textContent。
+function opfUiEl(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+function opfUiAppend(box, children) {
+  if (!box || children == null || children === false) return box;
+  var list = Object.prototype.toString.call(children) === '[object Array]' ? children : [children];
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i]; if (c == null || c === false) continue;
+    if (c.nodeType || c.tagName) box.appendChild(c);
+    else if (typeof c === 'string' || typeof c === 'number') box.appendChild(document.createTextNode(String(c)));
+    else if (c.label != null || c.onClick) box.appendChild(opfUiBtn(c.label, c));
+  }
+  return box;
+}
+function opfUiAction(a) {
+  if (!a) return null;
+  if (a.nodeType || a.tagName) return a;
+  return typeof a === 'string' ? opfUiBtn(a) : opfUiBtn(a.label, a);
+}
+function opfUiOn(node, ev, fn) { if (node && fn) node.addEventListener(ev, fn); return node; }
+// 页眉：编号 + 标题 + 副标题 + 右侧工具（tools 项 cta=true 用主操作 .opf-cta）
+function opfUiHero(opts) {
+  var o = opts || {};
+  var hero = opfUiEl('header', 'opf-hero'); hero.setAttribute('data-opf', 'hero');
+  var wrap = opfUiEl('div', 'opf-hero-title-wrap');
+  if (o.num != null) wrap.appendChild(opfUiEl('span', 'opf-hero-num', o.num));
+  var box = opfUiEl('div'); box.appendChild(opfUiEl('h1', 'opf-hero-title', o.title || ''));
+  if (o.sub) box.appendChild(opfUiEl('div', 'opf-hero-sub', o.sub));
+  wrap.appendChild(box); hero.appendChild(wrap);
+  if (o.tools && o.tools.length) {
+    var tools = opfUiEl('div', 'opf-hero-tools');
+    for (var i = 0; i < o.tools.length; i++) {
+      var t = o.tools[i]; if (!t) continue;
+      if (t.nodeType || t.tagName) { tools.appendChild(t); continue; }
+      if (!t.cta) { tools.appendChild(opfUiBtn(t.label, t)); continue; }
+      var c = opfUiEl('button', 'opf-cta', t.label); c.type = 'button';
+      c.setAttribute('data-opf', 'cta'); tools.appendChild(opfUiOn(c, 'click', t.onClick));
+    }
+    hero.appendChild(tools);
+  }
+  return hero;
+}
+// 六段管线：nodes 项为 {k,v,done,active,onClick}，也可直接给节点
+function opfUiTrack(nodes) {
+  var box = opfUiEl('div', 'opf-track'); box.setAttribute('data-opf', 'track');
+  var list = nodes || [];
+  for (var i = 0; i < list.length; i++) {
+    var n = list[i];
+    if (!n) continue;
+    if (n.nodeType || n.tagName) { box.appendChild(n); continue; }
+    var b = opfUiEl('button', 'opf-node' + (n.done ? ' is-done' : '') + (n.active ? ' is-active' : ''));
+    b.type = 'button'; b.setAttribute('data-opf', 'node');
+    var k = n.k != null ? n.k : (i + 1 < 10 ? '0' + (i + 1) : String(i + 1));
+    b.appendChild(opfUiEl('span', 'opf-node-k', k)); b.appendChild(opfUiEl('span', 'opf-node-v', n.v != null ? n.v : (n.label != null ? n.label : '')));
+    box.appendChild(opfUiOn(b, 'click', n.onClick));
+  }
+  return box;
+}
+// 高阶折页条：<details> + 标题 + 右侧 chips + 展开后的 body
+function opfUiCassette(opts) {
+  var o = opts || {};
+  var d = opfUiEl('details', 'opf-cassette'); d.setAttribute('data-opf', 'cassette');
+  var sum = opfUiEl('summary'), title = opfUiEl('span', 'opf-cassette-title');
+  title.appendChild(opfUiEl('span', 'opf-cassette-arrow', '▶')); title.appendChild(document.createTextNode(' ' + (o.title || '')));
+  sum.appendChild(title);
+  if (o.chips && o.chips.length) {
+    var chips = opfUiEl('span', 'opf-chips');
+    for (var i = 0; i < o.chips.length; i++) {
+      var c = o.chips[i];
+      if (!c) continue;
+      var chip = opfUiEl('span', 'opf-chip' + (c.tone ? ' is-' + c.tone : ''));
+      chip.appendChild(opfUiEl('span', '', c.label != null ? c.label : c));
+      chips.appendChild(chip);
+    }
+    sum.appendChild(chips);
+  }
+  d.appendChild(sum);
+  var body = opfUiEl('div', 'opf-cassette-body');
+  opfUiAppend(body, o.body); d.appendChild(body);
+  if (o.open) d.open = true;
+  return d;
+}
+// 工作纸面：ribbon（左上）+ meta（右上）+ children
+function opfUiSheet(opts) {
+  var o = opts || {};
+  var s = opfUiEl('div', 'opf-sheet' + (o.secondary ? ' is-secondary' : ''));
+  s.setAttribute('data-opf', 'sheet');
+  if (o.ribbon) s.appendChild(opfUiEl('div', 'opf-ribbon', o.ribbon));
+  if (o.meta) s.appendChild(opfUiEl('div', 'opf-ribbon-meta', o.meta));
+  return opfUiAppend(s, o.children);
+}
+// 普通按钮：文字必须包 <span>（主题里的斜切补偿靠 .opf-btn > span）
+function opfUiBtn(label, opts) {
+  var o = opts || {};
+  var b = opfUiEl('button', 'opf-btn' + (o.danger ? ' is-danger' : ''));
+  b.type = 'button'; b.setAttribute('data-opf', 'btn'); b.appendChild(opfUiEl('span', '', label == null ? '' : label));
+  if (o.title) b.title = String(o.title);
+  return opfUiOn(b, 'click', o.onClick);
+}
+// 页内子标签：tabs 项为 {id,label}，active 为当前 id，onPick(id) 回调
+function opfUiSubtabs(tabs, active, onPick) {
+  var box = opfUiEl('div', 'opf-subtabs'); box.setAttribute('data-opf', 'subtabs');
+  (tabs || []).forEach(function (t, i) {
+    if (!t) return;
+    var id = t.id != null ? t.id : String(i);
+    var b = opfUiEl('button', 'opf-subtab' + (id === active ? ' is-active' : ''));
+    b.type = 'button'; b.setAttribute('data-id', String(id)); b.appendChild(opfUiEl('span', '', t.label || ''));
+    opfUiOn(b, 'click', function () { if (onPick) onPick(id); });
+    box.appendChild(b);
+  });
+  return box;
+}
+// 工具条：search 为占位文案（给了才出输入框），actions 支持节点或 {label,danger,onClick}
+function opfUiToolbar(opts) {
+  var o = opts || {};
+  var box = opfUiEl('div', 'opf-toolbar'); box.setAttribute('data-opf', 'toolbar');
+  if (o.search != null) {
+    var inp = opfUiEl('input', 'opf-search');
+    inp.type = 'search'; inp.placeholder = String(o.search); inp.setAttribute('aria-label', String(o.search) || '搜索');
+    opfUiOn(inp, 'input', function () { if (o.onSearch) o.onSearch(inp.value); });
+    box.appendChild(inp);
+  }
+  var acts = o.actions || [];
+  for (var i = 0; i < acts.length; i++) { var a = opfUiAction(acts[i]); if (a) box.appendChild(a); }
+  return box;
+}
+// 左列表条目：title / sub / tags / selected / overCap / onClick
+function opfUiListItem(opts) {
+  var o = opts || {};
+  var it = opfUiEl('div', 'opf-list-item' + (o.selected ? ' is-selected' : '') + (o.overCap ? ' is-over-cap' : ''));
+  it.setAttribute('data-opf', 'list-item');
+  var main = opfUiEl('div', 'opf-list-main'); main.appendChild(opfUiEl('div', 'opf-list-title', o.title || ''));
+  if (o.sub) main.appendChild(opfUiEl('div', 'opf-list-sub', o.sub));
+  it.appendChild(main);
+  (o.tags || []).forEach(function (t) {
+    if (t == null) return;
+    var tag = opfUiEl('span', 'opf-tag' + (t.tone ? ' is-' + t.tone : '')); tag.textContent = String(t.label != null ? t.label : t);
+    it.appendChild(tag);
+  });
+  return opfUiOn(it, 'click', o.onClick);
+}
+// 开关：.opf-switch 内原生 input[type=checkbox]（03b 的滑轨 ::after 靠它）
+function opfUiSwitch(opts) {
+  var o = opts || {};
+  var lab = opfUiEl('label', 'opf-switch'); lab.setAttribute('data-opf', 'switch');
+  var inp = opfUiEl('input'); inp.type = 'checkbox'; inp.checked = !!o.checked;
+  opfUiOn(inp, 'change', function () { if (o.onChange) o.onChange(!!inp.checked); });
+  lab.appendChild(inp); lab.appendChild(document.createTextNode(' ' + (o.label || '')));
+  return lab;
+}
+// 空状态：标题 + 说明 + 可选操作
+function opfUiEmpty(opts) {
+  var o = opts || {};
+  var box = opfUiEl('div', 'opf-empty'); box.setAttribute('data-opf', 'empty'); box.appendChild(opfUiEl('div', 'opf-empty-title', o.title || ''));
+  if (o.desc) { var desc = opfUiEl('div', '', o.desc); desc.setAttribute('data-opf', 'empty-desc'); box.appendChild(desc); }
+  var act = opfUiAction(o.action);
+  if (act) box.appendChild(act);
+  return box;
+}
+// 聊天立牌：speaker / text / foot / user（用户侧靠 .is-user 右对齐）
+function opfUiDialogue(opts) {
+  var o = opts || {};
+  var d = opfUiEl('div', 'opf-dialogue' + (o.user ? ' is-user' : ''));
+  d.setAttribute('data-opf', 'dialogue');
+  if (o.speaker) d.appendChild(opfUiEl('div', 'opf-speaker', o.speaker)); d.appendChild(opfUiEl('div', 'opf-dialogue-text', o.text == null ? '' : o.text));
+  if (o.foot != null) {
+    var f = opfUiEl('div', 'opf-dialogue-foot'); var items = typeof o.foot === 'string' ? [o.foot] : (o.foot || []);
+    for (var i = 0; i < items.length; i++) f.appendChild(opfUiEl('span', '', items[i]));
+    d.appendChild(f);
+  }
+  return d;
+}
 
 //@module 50-char — ③ 二创角色工坊
 // ============================================================================
@@ -12982,7 +13417,8 @@ function atlSkillQualityAudit(t) {
   return issues;
 }
 
-var ATL_CSS = '#opf-page-atelier{font-size:13px}'
+// v2.0-A 过渡：旧页样式退入 opf-legacy（原规则与顺序不动）
+var ATL_CSS = '@layer opf-legacy{' + '#opf-page-atelier{font-size:13px}'
   + '#opf-page-atelier .atl-space{border:1px solid rgba(255,122,138,.22);border-radius:10px;margin:7px 0;background:rgba(255,235,238,.03);overflow:hidden}'
   + '#opf-page-atelier .atl-space>summary{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px 9px;cursor:pointer;list-style:none;background:rgba(255,77,94,.06)}'
   + '#opf-page-atelier .atl-space>summary::-webkit-details-marker{display:none}'
@@ -13012,7 +13448,7 @@ var ATL_CSS = '#opf-page-atelier{font-size:13px}'
   + 'background:rgba(255,196,140,.07);color:#ffe6cf;font-size:12px;line-height:1.65;padding:7px 10px;border-radius:8px;margin:7px 0;white-space:pre-wrap;word-break:break-word}'
   + '@keyframes atlSay{0%{opacity:0;transform:translateY(-3px)}100%{opacity:1;transform:none}}'
   + '#opf-page-atelier #opf-atl-sx.open{animation:atlSay .25s ease-out}'
-  + '#opf-page-atelier .atl-cross-note .atl-sx-line{display:block;margin-top:3px;color:#ffe6cf}';
+  + '#opf-page-atelier .atl-cross-note .atl-sx-line{display:block;margin-top:3px;color:#ffe6cf}' + '}';
 var ATL_HTML = '<div class="opf-char-wrap">'
   + '<div class="opf-sec-label">✦ 造物工坊 · 单件生成 + 长期工作区</div>'
   + '<div class="opf-dim" id="opf-atl-hint">写需求选类型 → 生成 YAML → 自检 → 改进 → 存条目。</div>'
@@ -15172,53 +15608,23 @@ function shxPickFile() {
   inp.click();
 }
 
-//@module 95-ui-skin — 视觉皮肤（阅览台 · 雪松黄铜 + 始弦红）
+//@module 95-ui-skin — 主题应用 + 设置页外观入口（v2.0-A：CSS 已迁 src/styles）
 // ============================================================================
-// 只做「看起来怎样」：配色、页头、左右分栏、按钮分级。不碰任何业务逻辑。
-// 全部以覆盖层形式工作：
-//   · 一份样式表在 buildShell 末尾注入，排在所有老样式之后，靠顺序覆盖同权重规则；
-//   · 页头 / 分栏 / 按钮文案由本文件在 shell 建好后补到 DOM 上，不改各页 HTML 常量。
-// 想退回去：删掉 95 这块与 40-shell 里那两处 opfSkin* 调用即可。
+// 本文件不再注入任何 CSS（原 OPF_SKIN_CSS 10 万字符 / OPF_LAYOUT_FIX_CSS /
+// 页头与按钮改字的 MutationObserver / 60ms 全量按钮重写 已全部删除）。
+// 只保留必要逻辑：
+//   · opfSkinTheme()   把 settings.uiTheme（frost/astral/clock）写成 #opf-shell 的 .opf-theme-* 类
+//   · opfSkinThemeUI() 设置页「界面风格」选择器（#opf-ui-theme）
+//   · opfSkinBoot()    建壳后的入口（兼容旧调用；不再注入 CSS / 不再改 DOM 文案）
+// 三套视觉规则见 src/styles/04-theme-frost.css、05-theme-astral.css、06-theme-clock.css。
+// 新代码请优先调 40-shell 的 opfSetTheme() / opfShellApplyTheme()。
 // ============================================================================
-var OPF_SKIN_CSS = "/* =====================================================================\n   95-ui-skin 样式层（由预览稿合并而来）\n   阅览台 · 雪松黄铜底 + 始弦红记忆点；只覆盖视觉，不动业务\n   ===================================================================== */\n﻿/* ==========================================================================\n   重设计层 · 阅览台 direction（预览用，未进 src）\n   目标：压掉红色噪点，把层级交给「金线 + 纸色文字 + 衬线标题」，\n   红色只留给主操作；统一页头、卡片、按钮、状态与导航。\n   ========================================================================== */\n:root{\n  --ink-0:#0c0609;\n  --ink-1:#120910;\n  --ink-2:#180d13;\n  --ink-3:#21131a;\n  --line:rgba(216,178,116,.13);\n  --line-2:rgba(216,178,116,.26);\n  --tx:#f2e7de;\n  --tx-2:#c9ada6;\n  --tx-3:#94787a;\n  --gold:#d8b274;\n  --gold-2:#a88450;\n  --red:#d9485b;\n  --red-2:#b12a3c;\n  --ok:#7fc9a0;\n  --warn:#e2b46a;\n  --err:#e07a63;\n  --serif:\"Noto Serif SC\",\"Source Han Serif SC\",\"Songti SC\",\"SimSun\",serif;\n  --sans:\"Noto Sans SC\",\"Microsoft YaHei\",sans-serif;\n}\n\n/* ---------- 外壳 ---------- */\n#opf-shell{\n  background:\n    radial-gradient(1100px 460px at 24% -12%, rgba(216,178,116,.070), transparent 62%),\n    radial-gradient(900px 500px at 88% 0%, rgba(217,72,91,.10), transparent 58%),\n    linear-gradient(180deg,#10070c 0%,#0b0509 60%,#090408 100%) !important;\n  font-family:var(--sans) !important;\n  letter-spacing:0 !important;\n}\n#opf-shell-head{\n  height:58px; padding:0 18px !important; gap:12px !important;\n  background:linear-gradient(180deg, rgba(28,14,21,.92), rgba(20,10,16,.92)) !important;\n  border-bottom:1px solid var(--line) !important;\n  backdrop-filter:blur(10px);\n}\n#opf-shell-head::before{\n  height:1px !important;\n  background:linear-gradient(90deg, transparent, rgba(216,178,116,.55) 20%, rgba(217,72,91,.55) 62%, transparent) !important;\n  box-shadow:none !important;\n}\n#opf-shell-title{\n  font-family:var(--serif) !important;\n  font-size:18px !important; font-weight:600 !important;\n  letter-spacing:2px !important; color:var(--tx) !important;\n  text-shadow:none !important;\n  display:flex; align-items:center; gap:11px;\n}\n#opf-shell-title::after{\n  content:\"OPENING ARCHIVE\";\n  font-family:var(--sans); font-size:9px; font-weight:500;\n  letter-spacing:2.6px; color:rgba(216,178,116,.45);\n  padding-left:12px; border-left:1px solid var(--line-2);\n}\n\n#opf-shell-close{\n  width:34px !important; height:34px !important; min-width:34px !important;\n  border-radius:9px !important; font-size:14px !important;\n  border:1px solid var(--line) !important; background:rgba(255,255,255,.03) !important;\n  color:var(--tx-2) !important;\n}\n#opf-shell-close:hover{background:rgba(217,72,91,.20) !important; color:#fff !important; border-color:rgba(217,72,91,.5) !important;}\n.opf-chrome-btn{\n  height:32px; padding:0 12px !important;\n  border-radius:8px !important; font-size:12.5px !important;\n  border:1px solid var(--line) !important;\n  background:rgba(255,255,255,.028) !important;\n  color:var(--tx-2) !important; letter-spacing:.4px;\n}\n.opf-chrome-btn:hover{background:rgba(216,178,116,.10) !important; color:var(--tx) !important; border-color:var(--line-2) !important;}\n#opf-chrome-settings{width:34px; padding:0 !important; font-size:15px !important;}\n/* 传输状态：紧凑药丸 + 状态点 */\n#opf-tx-status.opf-tx-status{\n  margin-left:auto !important;\n  height:30px; padding:0 12px !important;\n  font-size:12px !important; letter-spacing:.3px;\n  color:var(--tx-2) !important;\n  background:rgba(255,255,255,.025) !important;\n  border:1px solid var(--line) !important;\n  border-radius:999px !important;\n  display:inline-flex; align-items:center; gap:7px;\n}\n#opf-tx-status::before{\n  content:\"\"; width:6px; height:6px; border-radius:50%; flex:none;\n  background:var(--ok); box-shadow:0 0 6px rgba(127,201,160,.7);\n}\n#opf-tx-status.opf-tx-stream::before{background:var(--warn); box-shadow:0 0 6px rgba(226,180,106,.7);}\n#opf-tx-status:hover{background:rgba(216,178,116,.10) !important; color:var(--tx) !important;}\n\n/* ---------- 左侧导航 ---------- */\n#opf-nav{\n  width:236px !important; padding:10px 12px 18px !important;\n  gap:1px !important;\n  border-right:1px solid var(--line) !important;\n  background:linear-gradient(180deg, rgba(255,255,255,.014), transparent 40%) !important;\n}\n.opf-nav-group{\n  font-family:var(--sans); font-size:9.5px !important; font-weight:600;\n  letter-spacing:2.8px !important; color:rgba(216,178,116,.52) !important;\n  padding:16px 10px 7px !important;\n}\n#opf-nav .opf-tab{\n  height:36px; padding:0 10px !important;\n  border-radius:8px !important; border:1px solid transparent !important;\n  background:transparent !important;\n  color:var(--tx-2) !important; font-size:13.5px !important;\n  letter-spacing:.6px; transition:background .13s ease,color .13s ease;\n  display:flex; align-items:center;\n}\n#opf-nav .opf-tab:hover{background:rgba(255,255,255,.045) !important; color:var(--tx) !important;}\n#opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(216,178,116,.13), rgba(216,178,116,.035)) !important;\n  color:#fbf1e4 !important;\n  border-color:transparent !important;\n  box-shadow:inset 2px 0 0 var(--gold) !important;\n}\n/* 草稿区 */\n#opf-projlist{padding:10px 2px 0 !important; margin-top:10px; border-top:1px solid var(--line);}\n.opf-proj-head{\n  padding:2px 8px 6px !important; font-size:9.5px !important; letter-spacing:2.2px;\n  color:rgba(216,178,116,.52) !important; text-transform:uppercase;\n}\n.opf-proj-add{\n  border:1px solid var(--line) !important; background:rgba(255,255,255,.03) !important;\n  color:var(--tx-2) !important; border-radius:6px !important;\n  width:20px; height:20px; padding:0 !important; line-height:18px !important; font-size:12px !important;\n}\n.opf-proj-add:hover{background:rgba(216,178,116,.16) !important; color:#fff !important;}\n.opf-proj-row{\n  height:30px; padding:0 8px !important; border-radius:7px !important;\n  font-size:12.5px !important; color:var(--tx-3) !important;\n}\n.opf-proj-row:hover{background:rgba(255,255,255,.04) !important; color:var(--tx-2) !important;}\n.opf-proj-row.active{\n  background:rgba(216,178,116,.08) !important; color:var(--tx) !important;\n  box-shadow:inset 2px 0 0 rgba(216,178,116,.55) !important;\n}\n.opf-proj-empty{font-size:11.5px !important; color:var(--tx-3) !important;}\n\n/* ---------- 页面容器与页头 ---------- */\n.opf-page{padding:0 !important;}\n.opf-ph{\n  max-width:1500px; margin:0 auto; padding:26px 30px 14px;\n  display:flex; align-items:flex-end; justify-content:space-between; gap:24px;\n}\n.opf-ph-eyebrow{\n  display:flex; align-items:center; gap:8px;\n  font-size:10.5px; letter-spacing:2.4px; color:rgba(216,178,116,.62);\n  text-transform:uppercase; margin-bottom:9px;\n}\n.opf-ph-eyebrow::before{content:\"\"; width:18px; height:1px; background:rgba(216,178,116,.55);}\n.opf-ph-title{\n  margin:0; font-family:var(--serif); font-size:28px; font-weight:600;\n  letter-spacing:2px; color:var(--tx); line-height:1.15;\n}\n.opf-ph-desc{\n  margin:8px 0 0; font-size:13px; line-height:1.7; color:var(--tx-3); max-width:64ch;\n}\n.opf-ph-side{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding-bottom:2px;}\n.opf-ph-rule{\n  height:1px; max-width:1500px; margin:0 auto; background:linear-gradient(90deg, rgba(216,178,116,.28), rgba(216,178,116,.05) 60%, transparent);\n}\n/* 顶部 meta 标签（从预设页正文迁出） */\n.opf-ph-side #opf-meta{\n  display:flex !important; flex-wrap:wrap; justify-content:flex-end; gap:6px !important;\n  padding:0 !important; background:none !important; border:none !important;\n  font-size:12px !important; color:var(--tx-3) !important;\n}\n#opf-meta .tag{\n  display:inline-flex; align-items:center; gap:6px;\n  height:26px; padding:0 10px !important;\n  border-radius:999px !important; font-size:11.5px !important; letter-spacing:.3px;\n  color:var(--tx-2) !important; background:rgba(255,255,255,.028) !important;\n  border:1px solid var(--line) !important;\n}\n#opf-meta .tag::before{content:\"\"; width:5px; height:5px; border-radius:50%; background:var(--gold-2); flex:none;}\n#opf-meta .tag.ok{color:#bfe8d0 !important; border-color:rgba(127,201,160,.32) !important; background:rgba(127,201,160,.07) !important;}\n#opf-meta .tag.ok::before{background:var(--ok);}\n#opf-meta .tag.err{color:#f0c9a8 !important; border-color:rgba(226,180,106,.34) !important; background:rgba(226,180,106,.07) !important;}\n#opf-meta .tag.err::before{background:var(--warn);}\n\n/* ---------- 内容区排版 ---------- */\n#opf-page-preset #opf-body{\n  max-width:1500px; margin:0 auto; width:100% !important;\n  padding:6px 30px 18px !important;\n  gap:16px 22px !important;\n  grid-template-columns:minmax(310px,392px) minmax(0,1fr) !important;\n}\n.opf-char-wrap, .opf-char-wrap.opf-2col{\n  max-width:1500px; margin:0 auto; padding:6px 30px 40px;\n}\n.opf-char-wrap.opf-2col{grid-template-columns:minmax(320px,400px) minmax(0,1fr) !important; gap:16px 24px !important;}\n.opf-char-wrap > .opf-col, .opf-char-wrap.opf-2col .opf-col{gap:12px !important;}\n.opf-char-wrap:not(.opf-2col){display:block; max-width:980px;}\n\n/* ---------- 卡片 ---------- */\n.opf-card{\n  background:linear-gradient(180deg, rgba(255,255,255,.030), rgba(255,255,255,.012)) !important;\n  border:1px solid var(--line) !important;\n  border-radius:12px !important;\n  box-shadow:none !important;\n  padding:14px 16px 15px !important;\n  gap:10px !important;\n}\n.opf-card-hd{\n  gap:10px !important; padding-bottom:10px !important;\n  border-bottom:1px solid rgba(216,178,116,.10);\n  align-items:baseline !important;\n}\n.opf-card-no{\n  font-family:var(--serif); font-size:12px !important; font-weight:600;\n  color:var(--gold) !important; background:transparent !important;\n  border:1px solid var(--line-2) !important; border-radius:5px !important;\n  min-width:24px; height:22px; display:inline-flex !important; align-items:center; justify-content:center;\n  padding:0 5px !important; letter-spacing:0 !important;\n}\n.opf-card-t{\n  font-family:var(--serif) !important; font-size:16px !important; font-weight:600 !important;\n  letter-spacing:1.2px; color:var(--tx) !important;\n}\n.opf-card-sub{font-size:11.5px !important; color:var(--tx-3) !important; letter-spacing:.2px;}\n\n/* 分区小标题 */\n.opf-sec-label{\n  font-size:11px !important; letter-spacing:2px !important;\n  color:rgba(216,178,116,.68) !important;\n  text-transform:none !important;\n  margin-bottom:7px !important;\n}\n.opf-sec-label::after{background:linear-gradient(90deg, rgba(216,178,116,.22), transparent) !important;}\n.opf-dim{font-size:12px !important; color:var(--tx-3) !important; line-height:1.65 !important;}\n\n/* ---------- 表单 ---------- */\n#opf-demand, .opf-char-input, .opf-ref-input, .opf-qs-loc{\n  background:rgba(9,4,7,.72) !important;\n  border:1px solid rgba(216,178,116,.16) !important;\n  border-radius:8px !important;\n  color:var(--tx) !important;\n  font-family:var(--sans) !important;\n  font-size:13px !important;\n  line-height:1.65 !important;\n  transition:border-color .14s ease, box-shadow .14s ease;\n}\n#opf-demand:focus, .opf-char-input:focus, .opf-ref-input:focus, .opf-qs-loc:focus{\n  border-color:rgba(216,178,116,.52) !important;\n  box-shadow:0 0 0 3px rgba(216,178,116,.10) !important;\n  outline:none !important;\n}\n#opf-demand::placeholder, .opf-char-input::placeholder, .opf-ref-input::placeholder{color:rgba(200,175,170,.42) !important;}\n.opf-char-input{padding:9px 11px !important;}\n.opf-opt{font-size:12.5px !important; color:var(--tx-2) !important; gap:6px !important;}\n.opf-opt input[type=checkbox]{accent-color:var(--gold) !important; width:14px; height:14px;}\n.opf-num, #opf-pname{\n  background:rgba(9,4,7,.72) !important; border:1px solid rgba(216,178,116,.16) !important;\n  border-radius:7px !important; color:var(--tx) !important; font-size:12.5px !important;\n}\n#opf-pname{width:190px !important;}\n.opf-ref-tag{font-size:11px !important; border-radius:999px !important; color:var(--gold) !important; background:rgba(216,178,116,.08) !important; border-color:var(--line-2) !important;}\n.opf-ref-tag.dirty{color:var(--warn) !important; background:rgba(226,180,106,.08) !important; border-color:rgba(226,180,106,.28) !important;}\n\n/* ---------- 按钮：毛玻璃薄片 ---------- */\n.opf-btn{\n  position:relative;\n  font-family:var(--sans); font-size:13px !important; letter-spacing:.9px;\n  height:34px !important; min-height:0 !important; padding:0 15px !important;\n  border-radius:9px !important;\n  border:1px solid rgba(255,255,255,.13) !important;\n  background:\n    linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.026) 55%, rgba(255,255,255,.045)) !important;\n  backdrop-filter:blur(12px) saturate(125%); -webkit-backdrop-filter:blur(12px) saturate(125%);\n  color:#efe3d8 !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.17), inset 0 -1px 0 rgba(0,0,0,.28), 0 6px 18px rgba(0,0,0,.28) !important;\n  display:inline-flex; align-items:center; justify-content:center; gap:7px;\n  transition:background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease, box-shadow .16s ease;\n}\n.opf-btn:hover{\n  background:\n    linear-gradient(180deg, rgba(255,255,255,.125), rgba(255,255,255,.04) 55%, rgba(255,255,255,.06)) !important;\n  border-color:rgba(255,255,255,.22) !important;\n  color:#fff5ec !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 8px 22px rgba(0,0,0,.32) !important;\n}\n.opf-btn:active{transform:translateY(1px) scale(.995);}\n.opf-btn.primary{\n  background:\n    linear-gradient(180deg, rgba(214,96,106,.62), rgba(150,44,56,.52) 58%, rgba(120,32,44,.55)) !important;\n  border:1px solid rgba(255,190,180,.30) !important;\n  color:#fff3ee !important;\n  font-weight:600 !important;\n  text-shadow:0 1px 0 rgba(0,0,0,.28) !important;\n  box-shadow:inset 0 1px 0 rgba(255,222,208,.28), inset 0 -1px 0 rgba(0,0,0,.3), 0 8px 24px rgba(120,24,36,.38) !important;\n}\n.opf-btn.primary:hover{\n  background:\n    linear-gradient(180deg, rgba(226,110,120,.70), rgba(160,50,62,.58) 58%, rgba(130,36,48,.6)) !important;\n  border-color:rgba(255,200,190,.4) !important;\n}\n.opf-btn.ghost{\n  background:\n    linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012)) !important;\n  border:1px solid rgba(255,255,255,.10) !important;\n  color:rgba(240,226,216,.8) !important;\n}\n.opf-btn.ghost:hover{\n  background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.022)) !important;\n  border-color:rgba(255,255,255,.18) !important;\n  color:#fff3ea !important;\n}\n.opf-btn:disabled{opacity:.36 !important;}\n/* 小按钮 */\n.opf-step-act{\n  height:26px; padding:0 9px !important; border-radius:6px !important;\n  font-size:11.5px !important; letter-spacing:.3px;\n  border:1px solid rgba(255,255,255,.08) !important;\n  background:rgba(255,255,255,.035) !important;\n  color:rgba(238,222,212,.72) !important;\n  display:inline-flex; align-items:center;\n  transition:background .14s ease, color .14s ease, border-color .14s ease;\n}\n.opf-step-act:hover{background:rgba(255,255,255,.08) !important; color:#fff3ea !important; border-color:rgba(255,255,255,.16) !important; box-shadow:none !important;}\n\n/* ---------- 步骤列表 ---------- */\n.opf-steps{gap:7px !important; padding:0 !important; max-height:none !important;}\n.opf-step{\n  border-radius:9px !important;\n  border:1px solid rgba(216,178,116,.11) !important;\n  background:rgba(255,255,255,.018) !important;\n}\n.opf-step[data-st=run]{\n  background:linear-gradient(90deg, rgba(217,72,91,.10), rgba(255,255,255,.018)) !important;\n  border-color:rgba(217,72,91,.38) !important;\n  box-shadow:inset 2px 0 0 var(--red) !important;\n}\n.opf-step[data-st=ok]{background:rgba(127,201,160,.045) !important; border-color:rgba(127,201,160,.20) !important;}\n.opf-step[data-st=err]{border-color:rgba(226,180,106,.38) !important;}\n.opf-step-head{padding:8px 10px !important; gap:8px !important;}\n.opf-idx{\n  width:20px !important; height:20px !important; border-radius:5px !important;\n  font-family:var(--serif); font-size:11px !important;\n  color:var(--gold) !important;\n  background:rgba(216,178,116,.07) !important;\n  border:1px solid var(--line-2) !important;\n  box-shadow:none !important;\n}\n.opf-step-title{font-size:13.5px !important; color:var(--tx) !important; letter-spacing:.4px;}\n.opf-step-sub{font-size:11.5px !important; color:var(--tx-3) !important;}\n.opf-dot{font-size:12px !important; color:rgba(216,178,116,.4) !important;}\n.opf-step-body{font-size:13px !important; color:var(--tx-2) !important; line-height:1.7 !important;}\n\n/* ---------- 故事基调 / 题材 ---------- */\n.opf-story-tone{gap:10px !important;}\n.opf-tone-btn{\n  height:56px !important; border-radius:9px !important;\n  background:rgba(255,255,255,.025) !important;\n  border:1px solid var(--line) !important;\n  color:var(--tx-2) !important; font-size:13.5px !important;\n  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;\n}\n.opf-tone-btn:hover{background:rgba(216,178,116,.08) !important; border-color:var(--line-2) !important;}\n.opf-tone-btn.active{\n  background:linear-gradient(180deg, rgba(216,178,116,.20), rgba(168,132,80,.10)) !important;\n  border-color:rgba(216,178,116,.58) !important;\n  color:#fff6ea !important; box-shadow:inset 0 0 0 1px rgba(255,232,190,.08) !important;\n}\n.opf-tone-btn .t{font-size:10.5px !important; letter-spacing:1px; opacity:.62 !important; margin-top:0 !important;}\n.opf-story-list{\n  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr));\n  gap:4px 8px !important; max-height:none !important; padding:0 !important;\n}\n@media (min-width:1240px){.opf-story-list{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}}\n.opf-story-item{min-width:0;}\n.opf-story-item .bf{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}\n.opf-story-item{\n  padding:6px 9px !important; border-radius:7px !important;\n  font-size:12.5px !important; align-items:center !important;\n  border:1px solid transparent !important;\n  color:var(--tx-2) !important;\n}\n.opf-story-item:hover{background:rgba(255,255,255,.045) !important;}\n.opf-story-item.on{background:rgba(216,178,116,.09) !important; border-color:rgba(216,178,116,.28) !important; color:var(--tx) !important;}\n.opf-story-item input{margin-top:0 !important; accent-color:var(--gold) !important;}\n.opf-story-item .nm{font-weight:600 !important; font-size:12.5px !important;}\n.opf-story-item .bf{font-size:11px !important; color:var(--tx-3) !important;}\n.opf-story-now{font-size:12px !important; color:var(--tx-3) !important;}\n.opf-story-sub{padding:4px 6px 2px 24px !important;}\n\n/* ---------- 快速开局 ---------- */\n.opf-qs-toggle{font-size:13px !important;}\n.opf-qs-item{font-size:12.5px !important; color:var(--tx-2) !important; border-radius:6px !important;}\n.opf-qs-item:hover{background:rgba(255,255,255,.04) !important;}\n.opf-qs-group{color:var(--gold) !important; border-left-color:rgba(216,178,116,.5) !important; font-size:11.5px !important;}\n.opf-qs-stat, #opf-qs-stat{font-size:11.5px !important;}\n\n/* ---------- 底部操作条（常驻，不随滚动消失） ---------- */\n#opf-shell #opf-actions{\n  position:fixed !important; left:236px; right:0; bottom:14px !important; z-index:9;\n  max-width:1440px; width:calc(100% - 236px - 48px) !important; margin:0 auto !important;\n  padding:10px 12px 10px 18px !important;\n  border:1px solid var(--line-2) !important; border-radius:12px !important;\n  background:linear-gradient(180deg, rgba(30,16,23,.94), rgba(18,9,14,.95)) !important;\n  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);\n  box-shadow:0 12px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05) !important;\n  display:flex !important; align-items:center; gap:8px !important;\n}\n#opf-actions::before{\n  content:\"六段管线 · 全部完成后可导出预设\";\n  font-size:11.5px; letter-spacing:.6px; color:var(--tx-3); margin-right:auto;\n  padding-left:4px;\n}\n#opf-actions .opf-btn{flex:0 0 auto !important;}\n#opf-actions .opf-btn.primary{min-width:150px;}\n#opf-actions #opf-btn-quick, #opf-actions #opf-btn-save, #opf-actions #opf-btn-copy{min-width:0;}\n#opf-page-preset #opf-body{padding-bottom:120px !important;}\n/* 本地动作（导出/封装/存条目）用黄铜描边，不再用满金块压过主操作 */\n#opf-btn-save, #opf-char-final, #opf-dest-final, #opf-atl-save, #opf-atl-download{\n  background:\n    linear-gradient(180deg, rgba(222,190,142,.20), rgba(180,144,96,.07)) !important;\n  border:1px solid rgba(222,190,142,.34) !important;\n  color:#f0d9b6 !important; font-weight:600 !important;\n  box-shadow:inset 0 1px 0 rgba(255,240,214,.20), 0 6px 18px rgba(0,0,0,.26) !important;\n  text-shadow:none !important;\n}\n#opf-btn-save:hover, #opf-char-final:hover, #opf-dest-final:hover, #opf-atl-save:hover, #opf-atl-download:hover{\n  background:linear-gradient(180deg, rgba(232,200,152,.28), rgba(190,152,102,.10)) !important;\n  border-color:rgba(232,200,152,.48) !important;\n  color:#fff2dc !important;\n}\n#opf-btn-save:hover, #opf-char-final:hover, #opf-dest-final:hover, #opf-atl-save:hover, #opf-atl-download:hover{\n  background:\n    linear-gradient(180deg, rgba(211,177,132,.18), rgba(211,177,132,.03) 55%),\n    linear-gradient(180deg,#221c18,#171312) !important;\n  border-color:rgba(211,177,132,.52) !important;\n  color:#fff1d8 !important;\n}\n#opf-btn-save:hover, #opf-char-final:hover, #opf-dest-final:hover, #opf-atl-save:hover, #opf-atl-download:hover{filter:brightness(1.06);}\n\n/* ---------- 输出面板 ---------- */\n#opf-json-out, .opf-box, #opf-char-report, #opf-char-out, #opf-dest-reviewbox{\n  background:rgba(9,4,7,.62) !important;\n  border:1px solid var(--line) !important;\n  border-radius:9px !important;\n  color:var(--tx-2) !important;\n  font-family:\"Cascadia Code\",\"Consolas\",monospace !important;\n  font-size:12px !important; line-height:1.7 !important;\n  box-shadow:none !important;\n}\n#opf-json-out{color:#e6cfae !important;}\n\n/* ---------- 空态 / 占位 ---------- */\n.opf-page-ph{color:var(--tx-3) !important;}\n.atl-empty{color:var(--tx-3) !important; line-height:1.8 !important;}\n\n/* ---------- 滚动条 ---------- */\n#opf-shell ::-webkit-scrollbar{width:8px; height:8px;}\n#opf-shell ::-webkit-scrollbar-track{background:transparent;}\n#opf-shell ::-webkit-scrollbar-thumb{background:rgba(216,178,116,.16); border-radius:8px;}\n#opf-shell ::-webkit-scrollbar-thumb:hover{background:rgba(216,178,116,.30);}\n\n/* ---------- 页内子标签（命定系统）：安静的段标签，不再是一排红药丸 ---------- */\n#opf-subbar{\n  padding:0 30px !important; max-width:1500px; margin:0 auto !important;\n  background:transparent !important; border:none !important;\n  gap:2px !important; align-items:center !important;\n}\n.opf-subbar-label{\n  display:none !important;\n}\n.opf-subtab{\n  height:30px; padding:0 13px !important; border-radius:7px !important;\n  border:1px solid transparent !important; background:transparent !important;\n  color:var(--tx-3) !important; font-size:12.5px !important; letter-spacing:.5px;\n  display:inline-flex; align-items:center;\n}\n.opf-subtab:hover{background:rgba(255,255,255,.045) !important; color:var(--tx-2) !important;}\n.opf-subtab.active{\n  background:rgba(216,178,116,.10) !important;\n  border-color:rgba(216,178,116,.26) !important;\n  color:var(--gold) !important;\n}\n\n/* ---------- 快速开局：压成一行开关 ---------- */\n#opf-qs-card{\n  flex-direction:row !important; flex-wrap:wrap; align-items:center !important;\n  gap:6px 16px !important; padding:11px 16px 11px !important;\n}\n#opf-qs-card .opf-card-hd{\n  flex:1 1 auto; border-bottom:none !important; padding-bottom:0 !important;\n}\n#opf-qs-card .opf-qs-toggle{\n  flex:none; margin-left:auto; font-size:12.5px !important; color:var(--tx-2) !important;\n  padding:5px 10px 5px 12px; border:1px solid var(--line); border-radius:999px;\n  background:rgba(255,255,255,.02);\n}\n#opf-qs-card .opf-qs-body{flex:1 1 100%;}\n#opf-qs-card .opf-card-sub{display:none;}\n\n/* ---------- 工具按钮组：排成整齐的工具条 ---------- */\n.opf-char-tools{\n  display:flex !important; flex-wrap:wrap; justify-content:flex-start;\n  gap:8px !important;\n}\n.opf-char-tools .opf-btn{\n  flex:0 0 auto !important; min-height:32px !important; height:32px !important;\n  font-size:12.5px !important; letter-spacing:.3px; width:auto;\n  padding:0 12px !important;\n}\n.opf-char-tools .opf-btn.ghost{\n  background:rgba(255,255,255,.02) !important;\n  color:var(--tx-2) !important;\n}\n/* 「先跑出本步后可精修」原本被拉成整条输入框 —— 收成小状态标记 */\n\n.opf-ref-tag{\n  align-self:flex-start; display:inline-flex; align-items:center; gap:5px;\n  font-size:11px !important; letter-spacing:.4px;\n  color:var(--tx-3) !important; background:transparent !important;\n  border:none !important; padding:0 !important; line-height:1.6 !important;\n}\n.opf-ref-tag::before{content:\"\"; width:5px; height:5px; border-radius:50%; background:rgba(216,178,116,.5); flex:none;}\n.opf-ref-tag.dirty{color:var(--warn) !important; background:transparent !important;}\n.opf-ref-tag.dirty::before{background:var(--warn);}\n\n/* ---------- 设置页：分成一张真正的配置卡 ---------- */\n#opf-page-settings .opf-char-wrap{\n  background:linear-gradient(180deg, rgba(255,255,255,.030), rgba(255,255,255,.012));\n  border:1px solid var(--line); border-radius:12px;\n  padding:20px 22px 22px; max-width:920px;\n}\n#opf-page-settings .opf-shx-cfg{\n  display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px;\n  padding:12px 0; border-top:1px solid rgba(216,178,116,.10);\n}\n#opf-page-settings .opf-shx-cfg .opf-opt{font-size:12.5px !important;}\n#opf-page-settings .opf-ref-input{height:34px; padding:0 10px !important; min-width:260px; max-width:420px;}\n#opf-page-settings select.opf-ref-input{height:34px; padding:0 8px !important;}\n#opf-page-settings #opf-rx-txnote{flex:1 1 100%; margin:0; font-size:12px; color:var(--tx-3);}\n#opf-page-settings #opf-set-status{\n  display:inline-flex; align-items:center; gap:7px; height:26px; padding:0 10px;\n  border-radius:999px; border:1px solid rgba(127,201,160,.28); background:rgba(127,201,160,.07);\n  color:#bfe8d0 !important; font-size:11.5px !important; margin-top:14px;\n}\n#opf-page-settings #opf-set-status::before{content:\"\"; width:5px; height:5px; border-radius:50%; background:var(--ok);}\n#opf-page-settings #opf-rx-modelall-wrap{margin-top:16px;}\n#opf-page-settings #opf-rx-modelall{\n  background:rgba(9,4,7,.55) !important; border:1px solid var(--line) !important; border-radius:8px !important;\n}\n#opf-page-settings .opf-sec{margin-top:14px; padding-top:4px;}\n\n\n/* ---------- 窄屏 ---------- */\n@media (max-width:1100px){\n  .opf-ph{padding:20px 18px 12px; flex-direction:column; align-items:flex-start; gap:12px;}\n  .opf-ph-side{align-items:flex-start;}\n  #opf-page-preset #opf-body, .opf-char-wrap, .opf-char-wrap.opf-2col{padding-left:18px !important; padding-right:18px !important;}\n  #opf-shell #opf-actions{left:236px; width:calc(100% - 236px - 28px) !important;}\n}\n@media (max-width:860px){\n  #opf-nav{width:150px !important;}\n  .opf-ph-title{font-size:22px;}\n  .opf-story-list{grid-template-columns:1fr !important;}\n  #opf-shell #opf-actions{left:150px; width:calc(100% - 150px - 24px) !important;}\n  #opf-actions::before{display:none;}\n}\n/* ---------- EJS 进阶开关：从蓝色虚线框改成一条克制的提示行 ---------- */\n#opf-dest-ejswrap{\n  display:flex; align-items:flex-start; gap:8px;\n  font-size:12px !important; line-height:1.65 !important; color:var(--tx-2) !important;\n  background:rgba(226,180,106,.05) !important;\n  border:1px solid rgba(226,180,106,.20) !important;\n  border-left:2px solid rgba(226,180,106,.55) !important;\n  border-radius:7px !important; padding:9px 11px !important;\n}\n#opf-dest-ejswrap input{accent-color:var(--warn) !important;}\n\n/* ---------- 单列页面：段落之间给出呼吸 ---------- */\n#opf-page-regex .opf-char-wrap > .opf-sec,\n#opf-page-atelier .opf-char-wrap > .opf-sec,\n#opf-page-refine .opf-char-wrap > .opf-sec,\n#opf-page-shixian .opf-char-wrap > .opf-sec{margin-top:18px; padding-top:2px;}\n#opf-page-regex .opf-char-wrap, #opf-page-atelier .opf-char-wrap{max-width:1040px;}\n#opf-rx-core{min-height:112px !important;}\n\n/* ---------- 状态行：统一成「小圆点 + 灰字」 ---------- */\n#opf-rx-statusline, #opf-atl-status, #opf-atl-bind, #opf-atl-ctxnote, #opf-char-outnote{\n  display:flex; align-items:center; gap:7px;\n  font-size:11.5px !important; color:var(--tx-3) !important; margin-top:4px;\n}\n#opf-rx-statusline::before, #opf-atl-status::before, #opf-atl-bind::before, #opf-atl-ctxnote::before, #opf-char-outnote::before{\n  content:\"\"; width:5px; height:5px; border-radius:50%; flex:none; background:rgba(216,178,116,.55);\n}\n\n/* ---------- 一行式字段（类型 / 条目名 / 工作区） ---------- */\n.opf-step-ref-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px !important;}\n.opf-step-ref-row .opf-opt{white-space:nowrap; gap:8px !important;}\n.opf-step-ref-row .opf-ref-input{flex:0 1 280px; height:34px; padding:0 10px !important;}\n.opf-step-ref-row select.opf-ref-input{flex:0 0 auto; min-width:170px;}\n\n/* ---------- 题材列表再压一点，主操作更早出现 ---------- */\n.opf-story-item{padding:4px 9px !important;}\n.opf-story-item .nm{font-weight:600 !important;}\n\n/* ---------- 二创角色 / 命定系统：左侧输入区收成一张卡 ---------- */\n#opf-page-char .opf-char-wrap.opf-2col > .opf-col-a,\n#opf-page-destiny .opf-char-wrap.opf-2col > .opf-col-a{\n  background:linear-gradient(180deg, rgba(255,255,255,.030), rgba(255,255,255,.012));\n  border:1px solid var(--line); border-radius:12px;\n  padding:16px; gap:10px !important; align-self:start;\n}\n#opf-page-char .opf-char-wrap.opf-2col > .opf-col-a .opf-char-tools{margin-top:2px;}\n\n/* ---------- 禁用态：未解锁的精修输入不要看起来可点 ---------- */\n.opf-ref-input:disabled{opacity:.5; cursor:not-allowed;}\n.opf-step-act:disabled{opacity:.4;}\n\n/* ==========================================================================\n   结构优化层\n   ① 预设页也改成「左栏设定 / 右栏产出」，和角色、命定两页同一套骨架\n   ② 未解锁的精修行整行收掉，步骤列表不再有 6 条死输入框\n   ③ 工具条按钮降为「安静」层级，只留主操作与导出\n   ④ 破坏性动作单独一种颜色\n   ========================================================================== */\n#opf-page-preset #opf-body{\n  grid-template-columns:minmax(340px,404px) minmax(0,1fr) !important;\n  align-items:start;\n}\n#opf-page-preset #opf-body > .opf-col-a{grid-column:1; grid-row:1; min-width:0;}\n#opf-page-preset #opf-body > #opf-qs-card{grid-column:1; grid-row:2;}\n#opf-page-preset #opf-body > #opf-story-card{grid-column:1; grid-row:3;}\n#opf-page-preset #opf-body > .opf-col-b{grid-column:2; grid-row:1 / span 3;}\n/* 窄栏里的基调按钮改成横向三行，题材改单列 */\n#opf-page-preset .opf-story-tone{flex-direction:column !important; gap:6px !important;}\n#opf-page-preset .opf-tone-btn{\n  height:44px !important; flex-direction:row !important; justify-content:flex-start !important;\n  padding:0 14px !important; gap:9px !important; text-align:left;\n}\n#opf-page-preset .opf-tone-btn .t{display:inline !important; opacity:.55 !important; font-size:11px !important;}\n#opf-page-preset .opf-story-list{grid-template-columns:minmax(0,1fr) !important;}\n#opf-page-preset .opf-story-item{padding:5px 7px !important;}\n#opf-page-preset .opf-story-item .bf{display:none;}\n#opf-page-preset #opf-qs-card .opf-qs-toggle{margin-left:0;}\n\n/* 未解锁的精修行整行消失，只留「先跑出本步后可精修」一行小字 */\n.opf-step-ref-row:has(.opf-ref-input:disabled){display:none !important;}\n\n/* 步骤行里的小动作不再描边，保持安静 */\n.opf-step-head .opf-step-act{\n  background:transparent !important;\n  border-color:transparent !important;\n  color:var(--tx-2) !important;\n}\n.opf-step-head .opf-step-act:hover{\n  background:rgba(255,255,255,.06) !important;\n  border-color:var(--line) !important;\n  color:var(--tx) !important;\n}\n/* 破坏性动作 */\n.opf-btn.opf-danger{\n  background:transparent !important;\n  border-color:rgba(207,70,88,.26) !important;\n  color:#dd8f97 !important;\n}\n.opf-btn.opf-danger:hover{\n  background:rgba(194,59,75,.14) !important;\n  border-color:rgba(207,70,88,.55) !important;\n  color:#fff !important;\n}\n/* 左右两栏的输入区在滚动步骤时留在视野里 */\n#opf-page-char .opf-char-wrap.opf-2col > .opf-col-a,\n#opf-page-destiny .opf-char-wrap.opf-2col > .opf-col-a{\n  position:sticky; top:12px;\n  max-height:calc(100vh - 24px); overflow:auto;\n}\n\n/* 左栏收窄后的细节：开关文案换行、基调三行、题材两列 */\n#opf-page-preset #opf-qs-card .opf-qs-toggle{\n  min-width:0; white-space:normal; text-align:left; line-height:1.55;\n  align-items:flex-start;\n}\n#opf-page-preset #opf-qs-card .opf-qs-toggle input{margin-top:3px;}\n#opf-page-preset .opf-tone-btn{\n  height:52px !important; flex-direction:column !important;\n  align-items:flex-start !important; justify-content:center !important;\n  gap:2px !important; padding:0 14px !important;\n}\n#opf-page-preset .opf-tone-btn .t{display:block !important; font-size:10.5px !important; margin-top:1px !important;}\n#opf-page-preset .opf-story-list{grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:3px 6px !important;}\n#opf-page-preset .opf-story-item .nm{font-size:12px !important;}\n/* 分步精修说明压小一点，别抢步骤列表 */\n#opf-page-preset .opf-resum-note, #opf-page-preset .opf-resum-row + .opf-dim{color:var(--tx-3) !important;}\n\n/* 按钮不再各自撑满整行 */\n.opf-btn{flex:0 1 auto !important;}\n#opf-page-preset .opf-tone-btn{flex:0 0 52px !important;}\n#opf-resum-row .opf-btn, .opf-sec .opf-btn{min-width:132px;}\n\n/* ---------- 正则工坊：改成「左输入 / 右产出」两栏 ---------- */\n.opf-split{\n  display:grid; grid-template-columns:minmax(380px,460px) minmax(0,1fr);\n  gap:16px 24px; align-items:start; width:100%;\n}\n.opf-split-l{\n  background:linear-gradient(180deg, rgba(255,255,255,.030), rgba(255,255,255,.012));\n  border:1px solid var(--line); border-radius:12px; padding:16px;\n  display:flex; flex-direction:column; gap:10px; min-width:0;\n}\n.opf-split-r{display:flex; flex-direction:column; gap:12px; min-width:0;}\n.opf-split-l .opf-char-input{min-height:200px;}\n.opf-split-r .opf-sec{margin:0 !important;}\n.opf-split-r .opf-box{min-height:120px; margin:0 !important;}\n@media (max-width:1100px){ .opf-split{grid-template-columns:minmax(0,1fr) !important;} }\n\n/* 空状态行不要留一个孤零零的圆点 */\n#opf-char-outnote:empty, #opf-atl-bind:empty, #opf-rx-statusline:empty{display:none !important;}\r\n\n/* ---------- 操作条：安静动作 + 主操作 ---------- */\n#opf-actions{gap:4px !important;}\n#opf-actions .opf-btn.primary{min-width:142px; margin-left:6px;}\n#opf-btn-quick, #opf-btn-copy{\n  background:transparent !important;\n  border-color:transparent !important;\n  box-shadow:none !important;\n  color:rgba(232,216,206,.62) !important;\n  padding:0 10px !important;\n  backdrop-filter:none !important;\n}\n#opf-btn-quick:hover, #opf-btn-copy:hover{\n  background:rgba(255,255,255,.055) !important;\n  color:#fff2e9 !important;\n  border-color:transparent !important;\n}\n\n/* 拆分页的左栏：滚动时固定 */\n.opf-split-l{position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto;}\n#opf-page-atelier .opf-split-l .opf-char-input{min-height:96px;}\n#opf-page-atelier .opf-split-r .opf-char-input{min-height:140px;}\n#opf-page-refine .opf-split-l .opf-char-input{min-height:150px;}\n#opf-page-refine .opf-split-r .opf-char-input{min-height:96px;}\n.opf-split-r .opf-sec{margin-top:16px !important;}\n.opf-split-r .opf-sec:first-child{margin-top:0 !important;}\r\n\n/* 拆分页放开宽度，工作区不挤在 1040 里 */\n#opf-page-atelier .opf-char-wrap, #opf-page-refine .opf-char-wrap{max-width:1500px !important;}\n/* 精修页的三步：分析类走黄铜描边，只有「置入」是红色 */\n#opf-rf-analyze, #opf-rf-plan{\n  background:rgba(211,177,132,.07) !important;\n  border:1px solid rgba(211,177,132,.46) !important;\n  color:#e6cda6 !important; font-weight:600 !important;\n  box-shadow:none !important;\n}\n#opf-rf-analyze:hover, #opf-rf-plan:hover{background:rgba(211,177,132,.16) !important; color:#fff3df !important;}\r\n\n/* ---------- 极薄的颗粒感：让大面积暗色不至于死平 ---------- */\n#opf-shell::after{\n  content:\"\"; position:fixed; inset:0; pointer-events:none; z-index:2147480004;\n  opacity:.045; mix-blend-mode:overlay;\n  background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.55'/></svg>\");\n  background-size:180px 180px;\n}\r\n\n/* ---------- 左侧导航：可展开子面板 + 最近草稿 ---------- */\n#opf-nav .opf-tab{position:relative; padding-right:26px !important;}\n#opf-nav .opf-tab.active::after{\n  content:\"\"; position:absolute; right:10px; top:50%; width:5px; height:5px;\n  margin-top:-3px; border-right:1px solid rgba(232,206,170,.8); border-bottom:1px solid rgba(232,206,170,.8);\n  transform:rotate(45deg); transition:transform .22s cubic-bezier(.2,.8,.2,1), opacity .18s ease;\n  opacity:.75;\n}\n#opf-nav.opf-sub-closed .opf-tab.active::after{transform:rotate(-45deg);}\n#opf-nav-sub{\n  margin:2px 0 4px; overflow:hidden; max-height:0; opacity:0;\n  transform:translateY(-4px);\n  transition:max-height .28s cubic-bezier(.2,.8,.2,1), opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1);\n}\n#opf-nav-sub.open{max-height:340px; opacity:1; transform:translateY(0);}\n#opf-nav-sub #opf-projlist{padding:2px 2px 6px 6px !important; margin:0 !important; border-top:none !important;}\n#opf-nav-recent{margin-top:auto; padding:14px 8px 6px; border-top:1px solid rgba(211,177,132,.12);}\n#opf-nav-recent .nr-head{font-size:9.5px; letter-spacing:2.2px; color:rgba(211,177,132,.5); padding:0 2px 6px;}\n#opf-nav-recent .nr-row{\n  display:flex; align-items:center; gap:7px; height:28px; padding:0 6px; border-radius:6px;\n  font-size:12px; color:rgba(210,190,180,.62); cursor:pointer; white-space:nowrap; overflow:hidden;\n  transition:background .14s ease, color .14s ease;\n}\n#opf-nav-recent .nr-row:hover{background:rgba(255,255,255,.05); color:#f5e7dc;}\n#opf-nav-recent .nr-type{flex:none; font-size:9.5px; letter-spacing:1px; color:rgba(211,177,132,.55); border:1px solid rgba(211,177,132,.22); border-radius:4px; padding:0 4px; line-height:1.5;}\n#opf-nav-recent .nr-name{flex:1 1 auto; overflow:hidden; text-overflow:ellipsis;}\n#opf-nav-recent .nr-empty{font-size:11.5px; color:rgba(200,180,170,.38); padding:2px 6px;}\n#opf-nav-hint{margin-top:10px; padding:0 8px; font-size:10.5px; line-height:1.6; color:rgba(200,180,170,.32);}\n\n\n/* ==========================================================================\n   可选界面风格\n   1 霜玻璃（默认，本文件上半部分）\n   2 古典机械（二重螺旋式：黄铜、切角、不对称角标、齿轮眉标）\n   3 神殿几何（星铁式：双层对称线、金属渐变、菱形、药丸按钮）\n   ========================================================================== */\n\n/* ---------- 2 古典机械 ---------- */\n.opf-theme-clock #opf-shell{\n  background:\n    radial-gradient(760px 380px at 10% -12%, rgba(206,150,86,.16), transparent 64%),\n    repeating-linear-gradient(118deg, rgba(255,255,255,.013) 0 1px, rgba(255,255,255,0) 1px 6px),\n    linear-gradient(180deg,#181310 0%,#110d0b 58%,#0b0908 100%) !important;\n}\n.opf-theme-clock #opf-shell-head{border-bottom-color:rgba(198,150,96,.26) !important;}\n.opf-theme-clock #opf-nav{border-right-color:rgba(198,150,96,.20) !important;}\n.opf-theme-clock .opf-ph-eyebrow{color:rgba(214,168,110,.75) !important;}\n.opf-theme-clock .opf-ph-eyebrow::before{\n  width:13px !important; height:13px !important; border-radius:50% !important;\n  background:\n    repeating-conic-gradient(rgba(224,178,120,.95) 0 7deg, rgba(224,178,120,0) 7deg 30deg),\n    radial-gradient(circle, rgba(20,12,8,.95) 34%, rgba(224,178,120,.95) 36%, rgba(224,178,120,.28) 58%, rgba(224,178,120,0) 60%) !important;\n  box-shadow:0 0 10px rgba(224,160,90,.28) !important;\n}\n.opf-theme-clock .opf-ph-rule{background:linear-gradient(90deg, rgba(214,168,110,.55), rgba(214,168,110,.10) 46%, transparent 78%) !important;}\n/* 卡片：黄铜边 + 右下单侧角标（不对称） */\n.opf-theme-clock .opf-card, .opf-theme-clock .opf-split-l{\n  border-color:rgba(198,150,96,.24) !important;\n  background:\n    linear-gradient(158deg, rgba(190,132,70,.10), rgba(255,255,255,.012) 42%, rgba(0,0,0,.16)) !important;\n  border-radius:10px !important; position:relative;\n}\n.opf-theme-clock .opf-card::after, .opf-theme-clock .opf-split-l::after{\n  content:\"\"; position:absolute; right:9px; bottom:9px; width:20px; height:20px; pointer-events:none;\n  border-right:1px solid rgba(224,178,120,.5); border-bottom:1px solid rgba(224,178,120,.5);\n  box-shadow:2px 2px 0 -1px rgba(224,178,120,.14);\n}\n.opf-theme-clock .opf-card-hd{border-bottom-color:rgba(214,168,110,.16) !important;}\n.opf-theme-clock .opf-card-no{\n  color:#e6c48f !important; border-color:rgba(214,168,110,.38) !important; border-radius:0 !important;\n  clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);\n}\n/* 按钮：切角 + 黄铜玻璃 */\n.opf-theme-clock .opf-btn{\n  border-radius:0 !important;\n  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));\n  border-color:rgba(214,168,110,.26) !important;\n  background:linear-gradient(160deg, rgba(210,158,96,.16), rgba(60,38,22,.35) 55%, rgba(20,14,10,.5)) !important;\n  color:#f1dcc0 !important;\n}\n.opf-theme-clock .opf-btn:hover{background:linear-gradient(160deg, rgba(226,176,112,.26), rgba(76,48,28,.4) 55%, rgba(24,16,10,.55)) !important;}\n.opf-theme-clock .opf-btn.primary{\n  background:\n    linear-gradient(160deg, rgba(226,170,106,.30), rgba(150,80,44,.55) 52%, rgba(96,44,28,.6)) !important;\n  border-color:rgba(240,196,140,.42) !important;\n}\n.opf-theme-clock .opf-btn.primary::after{\n  content:\"\"; position:absolute; left:10px; right:10px; bottom:0; height:1px;\n  background:linear-gradient(90deg, transparent, rgba(255,214,160,.55), transparent);\n}\n.opf-theme-clock #opf-actions{border-color:rgba(214,168,110,.28) !important;}\n.opf-theme-clock #opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(214,168,110,.18), rgba(214,168,110,.03)) !important;\n  box-shadow:inset 2px 0 0 rgba(226,178,110,.85) !important;\n}\n.opf-theme-clock .opf-btn.opf-danger{border-color:rgba(214,120,96,.34) !important; color:#e5a08c !important;}\n\n/* ---------- 3 神殿几何 ---------- */\n.opf-theme-astral #opf-shell{\n  background:\n    radial-gradient(720px 420px at 50% -14%, rgba(226,232,246,.12), transparent 62%),\n    radial-gradient(900px 520px at 50% 120%, rgba(184,150,110,.07), transparent 60%),\n    linear-gradient(180deg,#111218 0%,#0c0d12 58%,#08090d 100%) !important;\n}\n.opf-theme-astral #opf-shell-head{\n  border-bottom-color:rgba(226,232,246,.14) !important;\n  background:linear-gradient(180deg, rgba(28,30,38,.94), rgba(17,18,24,.94)) !important;\n}\n.opf-theme-astral #opf-shell-head::before{\n  background:linear-gradient(90deg, transparent, rgba(236,240,250,.55) 26%, rgba(214,178,130,.55) 74%, transparent) !important;\n  box-shadow:0 0 14px rgba(220,228,244,.22) !important;\n}\n.opf-theme-astral #opf-nav{border-right-color:rgba(226,232,246,.10) !important;}\n.opf-theme-astral .opf-nav-group{color:rgba(226,232,246,.42) !important;}\n.opf-theme-astral .opf-ph-eyebrow{color:rgba(226,232,246,.55) !important;}\n.opf-theme-astral .opf-ph-eyebrow::before{\n  width:26px !important; height:1px !important;\n  background:linear-gradient(90deg, rgba(236,240,250,.7), rgba(236,240,250,0)) !important;\n}\n.opf-theme-astral .opf-ph-title{\n  background:linear-gradient(180deg,#fbf8f2,#d9cfbe);\n  -webkit-background-clip:text; background-clip:text; color:transparent !important;\n}\n.opf-theme-astral .opf-ph-rule{\n  height:5px !important; background:none !important; position:relative;\n}\n.opf-theme-astral .opf-ph-rule::before{\n  content:\"\"; position:absolute; left:0; right:0; top:2px; height:1px;\n  background:linear-gradient(90deg, rgba(236,240,250,.30), rgba(214,178,130,.34) 50%, rgba(236,240,250,.10));\n}\n.opf-theme-astral .opf-ph-rule::after{\n  content:\"\"; position:absolute; left:50%; top:0; width:6px; height:6px; transform:translateX(-50%) rotate(45deg);\n  background:linear-gradient(135deg,#f6f2ea,#c8b48f); box-shadow:0 0 10px rgba(240,236,226,.35);\n}\n/* 卡片：双层对称细线 + 顶部菱形 */\n.opf-theme-astral .opf-card, .opf-theme-astral .opf-split-l{\n  border:1px solid rgba(236,240,250,.12) !important;\n  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)) !important;\n  border-radius:14px !important; position:relative;\n}\n.opf-theme-astral .opf-card::before, .opf-theme-astral .opf-split-l::before{\n  content:\"\"; position:absolute; inset:4px; border-radius:10px; pointer-events:none;\n  border:1px solid rgba(236,240,250,.06);\n}\n.opf-theme-astral .opf-card::after, .opf-theme-astral .opf-split-l::after{\n  content:\"\"; position:absolute; top:-4px; left:50%; width:7px; height:7px; transform:translateX(-50%) rotate(45deg);\n  background:linear-gradient(135deg,#f8f4ec,#c9b590); box-shadow:0 0 12px rgba(240,236,226,.35);\n}\n.opf-theme-astral .opf-card-hd{border-bottom-color:rgba(236,240,250,.10) !important;}\n/* 按钮：药丸 + 金属渐变 + 双环 */\n.opf-theme-astral .opf-btn{\n  border-radius:999px !important;\n  background:linear-gradient(180deg, rgba(240,240,248,.16), rgba(196,190,180,.06) 55%, rgba(120,116,110,.10)) !important;\n  border:1px solid rgba(240,240,248,.18) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 1px rgba(255,255,255,.05), 0 6px 18px rgba(0,0,0,.30) !important;\n  color:#f4efe6 !important;\n}\n.opf-theme-astral .opf-btn:hover{\n  background:linear-gradient(180deg, rgba(246,246,252,.22), rgba(206,200,190,.08) 55%, rgba(130,126,120,.12)) !important;\n  border-color:rgba(246,246,252,.28) !important;\n}\n.opf-theme-astral .opf-btn.primary{\n  background:linear-gradient(180deg, rgba(206,96,108,.62), rgba(150,44,56,.55)) !important;\n  border-color:rgba(248,214,206,.38) !important;\n  box-shadow:inset 0 1px 0 rgba(255,232,224,.40), inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 22px rgba(120,24,36,.34) !important;\n}\n.opf-theme-astral #opf-nav .opf-tab{border-radius:999px !important;}\n.opf-theme-astral #opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(240,240,248,.12), rgba(240,240,248,.02)) !important;\n  box-shadow:inset 0 0 0 1px rgba(240,240,248,.16), inset 2px 0 0 rgba(248,240,228,.55) !important;\n}\n.opf-theme-astral #opf-shell #opf-actions{\n  border-color:rgba(236,240,250,.16) !important;\n  background:linear-gradient(180deg, rgba(30,32,40,.94), rgba(17,18,24,.95)) !important;\n}\n\n/* ---------- 风格选择器 ---------- */\n#opf-ui-theme{border-top:none !important; padding-top:2px !important;}\n#opf-ui-theme .opf-theme-pick{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 4px;}\n#opf-ui-theme .opf-theme-chip{\n  cursor:pointer; border-radius:999px; padding:6px 14px; font-size:12.5px; letter-spacing:.6px;\n  border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:rgba(240,228,218,.72);\n  transition:background .14s ease, border-color .14s ease, color .14s ease;\n}\n#opf-ui-theme .opf-theme-chip:hover{background:rgba(255,255,255,.08); color:#fff4ea;}\n#opf-ui-theme .opf-theme-chip.on{border-color:rgba(232,206,170,.5); background:rgba(232,206,170,.12); color:#fff3e2;}\n\n\n/* ==========================================================================\n   风格强化：让三套看起来是三个界面，而不是同一套换配色\n   ========================================================================== */\n#opf-shell, #opf-shell-head, #opf-nav, .opf-card, .opf-btn, .opf-ph-title, .opf-ph, #opf-actions{\n  transition:background .28s ease, background-color .28s ease, border-color .28s ease, color .28s ease, box-shadow .28s ease;\n}\n\n/* ---------- 1 霜玻璃：更冷、更透 ---------- */\n.opf-theme-frost #opf-shell{\n  background:\n    radial-gradient(900px 480px at 20% -14%, rgba(150,180,210,.10), transparent 62%),\n    radial-gradient(700px 420px at 86% 4%, rgba(196,150,120,.07), transparent 60%),\n    linear-gradient(180deg,#0c1015 0%,#090c11 60%,#07090d 100%) !important;\n}\n.opf-theme-frost .opf-card, .opf-theme-frost .opf-split-l{\n  background:linear-gradient(180deg, rgba(210,228,244,.10), rgba(210,228,244,.028) 55%, rgba(255,255,255,.03)) !important;\n  border-color:rgba(206,226,244,.16) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 8px 26px rgba(0,0,0,.32) !important;\n  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);\n}\n.opf-theme-frost .opf-ph-title{color:#f2f6fa !important; letter-spacing:2px;}\n\n/* ---------- 2 古典机械：方、铜、铆钉 ---------- */\n.opf-theme-clock #opf-shell{\n  background:\n    radial-gradient(760px 400px at 12% -12%, rgba(214,150,80,.20), transparent 62%),\n    repeating-linear-gradient(90deg, rgba(255,255,255,.010) 0 1px, rgba(255,255,255,0) 1px 3px),\n    linear-gradient(180deg,#1c130c 0%,#130d08 58%,#0a0705 100%) !important;\n}\n.opf-theme-clock #opf-shell-head{\n  height:60px !important; background:linear-gradient(180deg,#2b1d12,#1a1109) !important;\n  border-bottom:2px solid rgba(190,132,72,.42) !important;\n}\n.opf-theme-clock #opf-shell-head::before{\n  height:1px !important; background:linear-gradient(90deg, transparent, rgba(240,196,140,.7) 30%, rgba(150,96,48,.4) 70%, transparent) !important;\n}\n.opf-theme-clock #opf-shell-title{\n  font-family:var(--serif) !important; font-size:17px !important; letter-spacing:3.4px !important;\n  color:#f6dcb2 !important; text-shadow:0 1px 0 rgba(0,0,0,.9), 0 0 12px rgba(214,150,80,.25) !important;\n}\n.opf-theme-clock #opf-nav{\n  background:linear-gradient(180deg,#1a120b,#100a06) !important;\n  border-right:2px solid rgba(150,100,56,.34) !important;\n}\n.opf-theme-clock .opf-nav-group{\n  color:rgba(226,174,112,.66) !important; letter-spacing:3px !important; font-size:9px !important;\n  border-bottom:1px solid rgba(150,100,56,.28); padding-bottom:5px !important; margin:0 8px;\n}\n.opf-theme-clock #opf-nav .opf-tab{\n  border-radius:0 !important; height:38px; margin:0 4px; padding:0 12px !important;\n  color:#d6b68c !important; font-size:13px !important; letter-spacing:1.4px;\n  border:1px solid transparent !important;\n}\n.opf-theme-clock #opf-nav .opf-tab.active{\n  background:linear-gradient(180deg, rgba(176,116,58,.38), rgba(110,68,30,.22)) !important;\n  border:1px solid rgba(214,160,100,.48) !important;\n  color:#ffe8c6 !important;\n  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,224,178,.30) !important;\n}\n.opf-theme-clock .opf-card, .opf-theme-clock .opf-split-l{\n  border-radius:0 !important;\n  border:1px solid rgba(150,104,60,.45) !important;\n  background:linear-gradient(180deg, rgba(120,82,44,.20), rgba(22,15,10,.62)) !important;\n  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,214,158,.16), 0 2px 0 rgba(0,0,0,.45) !important;\n  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));\n}\n.opf-theme-clock .opf-card::before, .opf-theme-clock .opf-split-l::before{\n  content:\"\"; position:absolute; inset:5px; pointer-events:none; opacity:.5;\n  background:\n    radial-gradient(circle, rgba(240,206,160,.85) 0 1px, rgba(0,0,0,0) 1.8px) left top/6px 6px no-repeat,\n    radial-gradient(circle, rgba(240,206,160,.85) 0 1px, rgba(0,0,0,0) 1.8px) right top/6px 6px no-repeat,\n    radial-gradient(circle, rgba(240,206,160,.85) 0 1px, rgba(0,0,0,0) 1.8px) left bottom/6px 6px no-repeat,\n    radial-gradient(circle, rgba(240,206,160,.85) 0 1px, rgba(0,0,0,0) 1.8px) right bottom/6px 6px no-repeat;\n}\n.opf-theme-clock .opf-card-t, .opf-theme-clock .opf-ph-title{\n  font-family:var(--serif) !important; color:#f6ddb8 !important; letter-spacing:2px !important;\n}\n.opf-theme-clock .opf-btn{\n  border-radius:0 !important;\n  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));\n  border:1px solid rgba(214,160,100,.48) !important;\n  background:linear-gradient(180deg, rgba(196,134,74,.38), rgba(112,68,34,.34) 55%, rgba(58,34,16,.5)) !important;\n  color:#ffe3ba !important; letter-spacing:1.4px; font-weight:600;\n  box-shadow:inset 0 1px 0 rgba(255,226,180,.30), inset 0 -2px 0 rgba(0,0,0,.45) !important;\n  backdrop-filter:none !important;\n}\n.opf-theme-clock .opf-btn:hover{background:linear-gradient(180deg, rgba(214,150,86,.48), rgba(128,80,40,.42) 55%, rgba(68,40,20,.55)) !important;}\n.opf-theme-clock .opf-btn.primary{\n  background:linear-gradient(180deg,#a8422e,#7a2a1c 55%,#5a1c12) !important;\n  border-color:rgba(255,206,150,.55) !important; color:#fff2e2 !important;\n}\n.opf-theme-clock .opf-btn.primary:hover{background:linear-gradient(180deg,#bc4c36,#8a3020 55%,#66200f) !important;}\n.opf-theme-clock #opf-actions{border:1px solid rgba(190,132,72,.35) !important; background:linear-gradient(180deg,#22170e,#150e08) !important;}\n.opf-theme-clock .opf-scale, .opf-theme-clock .opf-tone-btn{border-radius:0 !important;}\n\n/* ---------- 3 神殿几何：居中、对称、银蓝 ---------- */\n.opf-theme-astral #opf-shell{\n  background:\n    radial-gradient(1px 1px at 18% 24%, rgba(255,255,255,.22) 50%, transparent 51%),\n    radial-gradient(1px 1px at 72% 62%, rgba(255,255,255,.16) 50%, transparent 51%),\n    radial-gradient(820px 460px at 50% -16%, rgba(214,226,246,.16), transparent 62%),\n    radial-gradient(900px 520px at 50% 118%, rgba(196,168,126,.08), transparent 60%),\n    linear-gradient(180deg,#101319 0%,#0b0d12 58%,#07080c 100%) !important;\n  background-size:240px 240px, 320px 320px, auto, auto, auto !important;\n}\n.opf-theme-astral .opf-ph{\n  flex-direction:column !important; align-items:center !important; text-align:center;\n  padding-top:30px !important; gap:10px !important;\n}\n.opf-theme-astral .opf-ph-main{display:flex; flex-direction:column; align-items:center;}\n.opf-theme-astral .opf-ph-title{\n  font-size:32px !important; letter-spacing:10px !important;\n  background:linear-gradient(180deg,#ffffff,#d7c9b2) !important;\n  -webkit-background-clip:text !important; background-clip:text !important; color:transparent !important;\n}\n.opf-theme-astral .opf-ph-desc{max-width:52ch; color:rgba(226,232,246,.55) !important;}\n.opf-theme-astral .opf-ph-side{align-items:center !important;}\n.opf-theme-astral .opf-ph-rule::after{width:8px; height:8px;}\n.opf-theme-astral .opf-card, .opf-theme-astral .opf-split-l{\n  border-radius:18px !important;\n  border:1px solid rgba(226,236,250,.16) !important;\n  background:linear-gradient(180deg, rgba(226,236,250,.10), rgba(226,236,250,.02) 52%, rgba(255,255,255,.03)) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 10px 34px rgba(0,0,0,.36) !important;\n  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);\n}\n.opf-theme-astral .opf-card::before, .opf-theme-astral .opf-split-l::before{\n  content:\"\"; position:absolute; inset:7px; border-radius:12px; pointer-events:none; opacity:.55;\n  border:1px solid rgba(236,240,250,.10);\n  background:none !important;\n}\n.opf-theme-astral .opf-card::after, .opf-theme-astral .opf-split-l::after{\n  content:\"\"; position:absolute; top:-5px; left:50%; width:8px; height:8px; transform:translateX(-50%) rotate(45deg);\n  background:linear-gradient(135deg,#fffdf8,#cdb994); box-shadow:0 0 14px rgba(240,236,226,.45);\n}\n.opf-theme-astral #opf-nav .opf-tab{\n  border-radius:999px !important; height:36px; font-size:13px !important; letter-spacing:2px;\n  color:rgba(226,232,246,.58) !important;\n}\n.opf-theme-astral #opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(240,244,252,.14), rgba(240,244,252,.02)) !important;\n  color:#fff !important;\n  box-shadow:inset 0 0 0 1px rgba(240,244,252,.22), inset 0 0 18px rgba(220,232,250,.10) !important;\n  border-color:transparent !important;\n}\n.opf-theme-astral .opf-btn{\n  border-radius:999px !important;\n  background:linear-gradient(180deg, rgba(246,248,252,.22), rgba(198,196,190,.07) 50%, rgba(120,118,112,.10)) !important;\n  border:1px solid rgba(246,248,252,.24) !important;\n  color:#f8f4ec !important; letter-spacing:1.6px;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), inset 0 0 0 1px rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.3) !important;\n}\n.opf-theme-astral .opf-btn:hover{background:linear-gradient(180deg, rgba(252,252,255,.30), rgba(206,204,198,.10) 50%, rgba(130,128,122,.12)) !important;}\n.opf-theme-astral .opf-btn.primary{\n  background:linear-gradient(180deg, rgba(216,110,120,.66), rgba(158,52,64,.58)) !important;\n  border-color:rgba(255,226,218,.45) !important;\n  box-shadow:inset 0 1px 0 rgba(255,236,230,.45), inset 0 0 0 1px rgba(255,255,255,.10), 0 10px 26px rgba(120,24,36,.36) !important;\n}\n.opf-theme-astral #opf-actions{\n  border-radius:999px !important; padding-left:24px !important;\n  border-color:rgba(236,240,250,.18) !important;\n  background:linear-gradient(180deg, rgba(34,36,44,.94), rgba(19,20,26,.96)) !important;\n}\n.opf-theme-astral .opf-card-hd{border-bottom:1px solid rgba(236,240,250,.10) !important;}\n.opf-theme-astral .opf-tone-btn{border-radius:12px !important;}\n.opf-theme-astral .opf-ph-eyebrow{letter-spacing:4px !important;}\n\n\n/* ==========================================================================\n   1 号风格定调：魔法大图书馆\n   暖色琉璃 = 暖底 + 烛光 + 纸色玻璃 + 黄铜细线；雾面但不冷。\n   （覆盖掉上一段给 1 号加的冷蓝测试配色）\n   ========================================================================== */\n.opf-theme-frost #opf-shell{\n  background:\n    radial-gradient(980px 480px at 14% -12%, rgba(222,176,116,.20), transparent 64%),\n    radial-gradient(780px 440px at 88% 2%, rgba(150,48,62,.14), transparent 62%),\n    radial-gradient(2px 2px at 18% 26%, rgba(255,236,206,.13) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(2px 2px at 64% 48%, rgba(255,236,206,.10) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(900px 520px at 50% 120%, rgba(120,70,40,.12), transparent 62%),\n    linear-gradient(180deg,#171110 0%,#110c0c 58%,#0b0808 100%) !important;\n  background-size:auto, auto, 220px 220px, 300px 300px, auto, auto !important;\n}\n.opf-theme-frost .opf-card, .opf-theme-frost .opf-split-l{\n  background:\n    linear-gradient(180deg, rgba(255,238,218,.105), rgba(255,238,218,.030) 55%, rgba(255,255,255,.028)) !important;\n  border-color:rgba(226,196,158,.20) !important;\n  box-shadow:inset 0 1px 0 rgba(255,246,232,.24), 0 10px 30px rgba(0,0,0,.38) !important;\n  backdrop-filter:blur(14px) saturate(115%); -webkit-backdrop-filter:blur(14px) saturate(115%);\n}\n.opf-theme-frost .opf-ph-title{\n  color:#f8eedf !important; letter-spacing:3px !important;\n  text-shadow:0 0 22px rgba(214,168,110,.20);\n}\n.opf-theme-frost .opf-ph-desc{color:rgba(226,206,186,.56) !important;}\n.opf-theme-frost .opf-ph-eyebrow{color:rgba(226,190,142,.62) !important;}\n.opf-theme-frost .opf-ph-rule{\n  background:linear-gradient(90deg, rgba(226,196,158,.34), rgba(226,196,158,.08) 62%, transparent) !important;\n}\n.opf-theme-frost .opf-btn{\n  border-color:rgba(255,238,218,.16) !important;\n  background:linear-gradient(180deg, rgba(255,240,224,.10), rgba(255,240,224,.030) 55%, rgba(255,255,255,.035)) !important;\n  color:#f7eadc !important;\n}\n.opf-theme-frost .opf-btn:hover{\n  background:linear-gradient(180deg, rgba(255,244,230,.145), rgba(255,240,224,.05) 55%, rgba(255,255,255,.05)) !important;\n  border-color:rgba(255,238,218,.24) !important;\n  color:#fff6ec !important;\n}\n.opf-theme-frost .opf-btn.primary{\n  background:linear-gradient(180deg, rgba(206,92,102,.62), rgba(146,42,54,.55) 58%, rgba(112,30,40,.58)) !important;\n  border-color:rgba(255,196,186,.32) !important;\n}\n.opf-theme-frost .opf-card-t, .opf-theme-frost .opf-card-no{color:#f2e2cd !important;}\n.opf-theme-frost .opf-card-no{border-color:rgba(226,196,158,.30) !important;}\n.opf-theme-frost #opf-actions{\n  border-color:rgba(226,196,158,.22) !important;\n  background:linear-gradient(180deg, rgba(38,28,24,.94), rgba(20,15,13,.95)) !important;\n}\n.opf-theme-frost #opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(226,196,158,.14), rgba(226,196,158,.03)) !important;\n  box-shadow:inset 2px 0 0 rgba(226,180,120,.75) !important;\n}\n\n\n/* ==========================================================================\n   放开限制：2 号与 3 号不再受「暗红 + 黄铜」约束\n   2 = 铜绿机匣（氧化铜 + 铜 + 绿锈）\n   3 = 圣银神殿（冷银 + 珍珠金，结构改成浮空导航 + 八角玻璃板 + 居中页头）\n   ========================================================================== */\n\n/* ---------- 2 铜绿机匣 ---------- */\n.opf-theme-clock #opf-shell{\n  background:\n    radial-gradient(720px 400px at 10% -12%, rgba(96,148,124,.20), transparent 62%),\n    radial-gradient(620px 360px at 92% 4%, rgba(176,120,66,.14), transparent 60%),\n    repeating-linear-gradient(90deg, rgba(255,255,255,.008) 0 1px, rgba(255,255,255,0) 1px 3px),\n    linear-gradient(180deg,#111a15 0%,#0d1310 58%,#080c09 100%) !important;\n}\n.opf-theme-clock #opf-shell-head{\n  background:linear-gradient(180deg,#1d2a22,#121b16) !important;\n  border-bottom:2px solid rgba(178,132,80,.46) !important;\n}\n.opf-theme-clock #opf-shell-title{color:#f0dcb9 !important;}\n.opf-theme-clock #opf-nav{background:linear-gradient(180deg,#101a15,#0b120e) !important; border-right:2px solid rgba(150,120,74,.38) !important;}\n.opf-theme-clock #opf-nav .opf-tab{\n  border-left:2px solid transparent; letter-spacing:1.6px;\n}\n.opf-theme-clock #opf-nav .opf-tab::before{\n  content:\"\"; width:3px; height:3px; flex:none; margin-right:9px;\n  background:rgba(150,190,168,.55); transform:rotate(45deg);\n}\n.opf-theme-clock #opf-nav .opf-tab.active{\n  background:linear-gradient(180deg, rgba(96,148,124,.26), rgba(150,104,58,.18)) !important;\n  border:1px solid rgba(178,132,80,.46) !important;\n  border-left:2px solid rgba(214,168,110,.9) !important;\n  color:#ffeccb !important;\n}\n.opf-theme-clock #opf-nav .opf-tab.active::before{background:rgba(240,206,150,.95);}\n.opf-theme-clock .opf-card, .opf-theme-clock .opf-split-l{\n  border:1px solid rgba(150,124,78,.42) !important;\n  background:linear-gradient(170deg, rgba(66,96,80,.26), rgba(14,20,16,.66) 62%, rgba(10,14,11,.72)) !important;\n  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));\n}\n.opf-theme-clock .opf-card::before, .opf-theme-clock .opf-split-l::before{\n  content:\"\"; position:absolute; left:0; top:0; bottom:0; width:3px; opacity:.9;\n  background:linear-gradient(180deg, rgba(214,168,110,.85), rgba(96,148,124,.35) 55%, rgba(214,168,110,.15));\n  box-shadow:0 0 12px rgba(150,190,168,.18);\n  inset:auto;\n}\n.opf-theme-clock .opf-card::after, .opf-theme-clock .opf-split-l::after{\n  content:\"\"; position:absolute; right:9px; bottom:9px; width:18px; height:18px;\n  border-right:1px solid rgba(150,190,168,.55); border-bottom:1px solid rgba(150,190,168,.55);\n}\n.opf-theme-clock .opf-card-t, .opf-theme-clock .opf-ph-title{color:#f3e2c2 !important;}\n.opf-theme-clock .opf-btn{\n  background:linear-gradient(180deg, rgba(96,148,124,.34), rgba(60,96,80,.30) 52%, rgba(28,44,34,.5) 88%, rgba(176,120,66,.34) 100%) !important;\n  border:1px solid rgba(150,190,168,.34) !important;\n  color:#eef6ee !important;\n  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));\n}\n.opf-theme-clock .opf-btn:hover{background:linear-gradient(180deg, rgba(112,166,140,.44), rgba(70,110,92,.36) 52%, rgba(30,48,38,.55) 88%, rgba(196,138,82,.40) 100%) !important;}\n.opf-theme-clock .opf-btn.primary{\n  background:linear-gradient(180deg,#c08a52,#8d5a34 55%,#6b3f24) !important;\n  border-color:rgba(255,220,176,.5) !important;\n  color:#2a180c !important; text-shadow:0 1px 0 rgba(255,240,214,.35) !important;\n}\n.opf-theme-clock .opf-btn.primary:hover{background:linear-gradient(180deg,#d29a5e,#9a6438 55%,#764527) !important;}\n.opf-theme-clock #opf-btn-save{background:linear-gradient(180deg, rgba(96,148,124,.30), rgba(28,44,34,.5)) !important; border-color:rgba(150,190,168,.4) !important; color:#e8f4ec !important;}\n.opf-theme-clock #opf-actions{background:linear-gradient(180deg,#1b2620,#101813) !important; border:1px solid rgba(150,124,78,.4) !important; border-radius:0 !important;}\n\n/* ---------- 3 圣银神殿：结构也换 ---------- */\n.opf-theme-astral #opf-shell{\n  background:\n    radial-gradient(1px 1px at 12% 18%, rgba(220,236,255,.26) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(1px 1px at 68% 42%, rgba(220,236,255,.18) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(820px 480px at 50% -18%, rgba(198,222,255,.18), transparent 64%),\n    linear-gradient(180deg,#0c1018 0%,#080b12 60%,#05070b 100%) !important;\n  background-size:260px 260px, 340px 340px, auto, auto !important;\n}\n/* 浮空导航：一条玻璃胶囊，不再贴边到底 */\n.opf-theme-astral #opf-nav{\n  width:214px !important;\n  margin:16px 0 16px 14px !important;\n  padding:12px 8px !important;\n  border:1px solid rgba(214,232,252,.16) !important;\n  border-radius:18px !important;\n  background:linear-gradient(180deg, rgba(214,232,252,.07), rgba(214,232,252,.015)) !important;\n  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 14px 40px rgba(0,0,0,.4) !important;\n}\n.opf-theme-astral #opf-nav .opf-tab{justify-content:center; letter-spacing:3px; font-size:12.5px !important;}\n.opf-theme-astral #opf-shell-body{gap:6px;}\n.opf-theme-astral .opf-nav-group{text-align:center; letter-spacing:4px !important; font-size:8.5px !important;}\n/* 八角玻璃板 */\n.opf-theme-astral .opf-card, .opf-theme-astral .opf-split-l{\n  border-radius:0 !important;\n  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);\n  background:linear-gradient(180deg, rgba(222,236,255,.11), rgba(222,236,255,.025) 55%, rgba(255,255,255,.035)) !important;\n  border:1px solid rgba(222,236,255,.20) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 40px rgba(160,200,240,.06), 0 16px 44px rgba(0,0,0,.42) !important;\n}\n.opf-theme-astral .opf-card::before, .opf-theme-astral .opf-split-l::before{\n  content:\"\"; position:absolute; inset:5px; pointer-events:none; opacity:.5;\n  clip-path:inherit; border:1px solid rgba(222,236,255,.12); border-radius:0; background:none !important;\n}\n.opf-theme-astral .opf-card::after, .opf-theme-astral .opf-split-l::after{\n  content:\"\"; position:absolute; top:-5px; left:50%; width:8px; height:8px; transform:translateX(-50%) rotate(45deg);\n  background:linear-gradient(135deg,#ffffff,#b8cbe4); box-shadow:0 0 16px rgba(200,224,255,.55);\n}\n/* 主操作：珍珠金玻璃，不再用红 */\n.opf-theme-astral .opf-btn{\n  background:linear-gradient(180deg, rgba(244,246,252,.26), rgba(200,206,216,.09) 52%, rgba(126,134,146,.12)) !important;\n  border:1px solid rgba(246,248,252,.30) !important;\n  color:#fbf8f2 !important; letter-spacing:2px;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.48), 0 8px 22px rgba(0,0,0,.32) !important;\n}\n.opf-theme-astral .opf-btn.primary{\n  background:linear-gradient(180deg,#f6efe0,#d9c7a4 55%,#bda884) !important;\n  border-color:rgba(255,250,236,.75) !important;\n  color:#221d16 !important; font-weight:700 !important;\n  text-shadow:0 1px 0 rgba(255,255,255,.5) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 26px rgba(226,236,250,.35), 0 10px 26px rgba(0,0,0,.35) !important;\n}\n.opf-theme-astral .opf-btn.primary:hover{\n  background:linear-gradient(180deg,#fffaf0,#e6d6b6 55%,#c9b491) !important;\n}\n.opf-theme-astral #opf-btn-save{\n  background:linear-gradient(180deg, rgba(244,246,252,.20), rgba(150,170,196,.10)) !important;\n  border-color:rgba(222,236,255,.34) !important; color:#f2f6ff !important;\n}\n.opf-theme-astral #opf-actions{\n  border-radius:20px !important;\n  border:1px solid rgba(222,236,255,.18) !important;\n  background:linear-gradient(180deg, rgba(20,26,36,.92), rgba(10,13,19,.95)) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 16px 44px rgba(0,0,0,.45) !important;\n}\n.opf-theme-astral .opf-tone-btn.active{\n  background:linear-gradient(180deg, rgba(222,236,255,.18), rgba(222,236,255,.04)) !important;\n  border-color:rgba(222,236,255,.42) !important;\n}\n.opf-theme-astral .opf-step[data-st=run]{background:linear-gradient(90deg, rgba(160,200,240,.14), rgba(255,255,255,.02)) !important; border-color:rgba(160,200,240,.4) !important; box-shadow:inset 2px 0 0 rgba(190,220,255,.7) !important;}\n\n\n/* ==========================================================================\n   前卫层：品牌标记分主题 + 3 号改成线性时间线结构 + 动效\n   ========================================================================== */\n\n/* ---------- 品牌星标：不再固定是红的 ---------- */\n.opf-theme-frost .opf-brand-mark{color:#e0505f; text-shadow:0 0 12px rgba(224,80,95,.6);}\n.opf-theme-clock .opf-brand-mark{\n  color:#a9d3b8; font-size:15px;\n  text-shadow:0 0 10px rgba(126,186,152,.65), 0 1px 0 rgba(0,0,0,.8);\n  transform:rotate(45deg) scale(.92);\n}\n.opf-theme-astral .opf-brand-mark{\n  color:#f2f7ff; font-size:19px;\n  text-shadow:0 0 12px rgba(206,228,255,.9), 0 0 30px rgba(150,190,240,.55);\n  transform:scale(1.02);\n}\n\n/* ---------- 3 号：线性神殿（时间线 + 扫描线） ---------- */\n.opf-theme-astral .opf-card, .opf-theme-astral .opf-split-l{\n  border:1px solid rgba(214,232,255,.16) !important;\n  box-shadow:inset 0 0 0 1px rgba(214,232,255,.06), inset 0 1px 0 rgba(255,255,255,.22), 0 18px 50px rgba(0,0,0,.45) !important;\n  background:linear-gradient(180deg, rgba(214,232,255,.075), rgba(214,232,255,.012) 60%, rgba(255,255,255,.02)) !important;\n}\n.opf-theme-astral .opf-card-hd{position:relative; border-bottom-color:rgba(214,232,255,.14) !important;}\n.opf-theme-astral .opf-card-hd::after{\n  content:\"\"; position:absolute; left:0; bottom:-1px; width:34%; height:1px;\n  background:linear-gradient(90deg, transparent, rgba(198,224,255,.9), transparent);\n  animation:opfScan 7s linear infinite;\n}\n@keyframes opfScan{\n  0%{transform:translateX(-40%); opacity:0;}\n  12%{opacity:1;}\n  88%{opacity:1;}\n  100%{transform:translateX(340%); opacity:0;}\n}\n@media (prefers-reduced-motion: reduce){\n  .opf-theme-astral .opf-card-hd::after{animation:none; opacity:.4;}\n}\n\n/* 步骤列表 → 中轴时间线 */\n.opf-theme-astral .opf-steps,\n.opf-theme-astral #opf-char-steps,\n.opf-theme-astral #opf-dest-steps{position:relative; padding-left:18px !important; gap:2px !important;}\n.opf-theme-astral .opf-steps::before,\n.opf-theme-astral #opf-char-steps::before,\n.opf-theme-astral #opf-dest-steps::before{\n  content:\"\"; position:absolute; left:5px; top:8px; bottom:8px; width:1px;\n  background:linear-gradient(180deg, rgba(198,224,255,.55), rgba(198,224,255,.10) 70%, transparent);\n}\n.opf-theme-astral .opf-step{\n  position:relative; border:none !important; border-radius:0 !important;\n  background:transparent !important;\n  border-bottom:1px solid rgba(214,232,255,.10) !important;\n  box-shadow:none !important;\n}\n.opf-theme-astral .opf-step::before{\n  content:\"\"; position:absolute; left:-17px; top:15px; width:6px; height:6px;\n  transform:rotate(45deg); background:rgba(198,224,255,.55);\n  box-shadow:0 0 10px rgba(198,224,255,.35);\n}\n.opf-theme-astral .opf-step[data-st=ok]::before{background:#dff0ff; box-shadow:0 0 12px rgba(198,224,255,.8);}\n.opf-theme-astral .opf-step[data-st=run]::before{background:#ffe9b8; box-shadow:0 0 14px rgba(255,220,160,.9); animation:opfPulse 1.2s infinite;}\n.opf-theme-astral .opf-step[data-st=err]::before{background:#ffb59a; box-shadow:0 0 12px rgba(255,150,120,.7);}\n.opf-theme-astral .opf-step-head{padding:10px 4px !important;}\n.opf-theme-astral .opf-step-title{letter-spacing:1.2px;}\n.opf-theme-astral .opf-idx{\n  background:transparent !important; border:none !important; box-shadow:none !important;\n  color:rgba(214,232,255,.55) !important; font-size:10.5px !important; width:16px !important;\n}\n/* 操作条：胶囊 + 悬停扫光 */\n.opf-theme-astral #opf-actions{position:relative; overflow:hidden;}\n.opf-theme-astral #opf-actions::after{\n  content:\"\"; position:absolute; top:0; bottom:0; left:-40%; width:35%; pointer-events:none;\n  background:linear-gradient(100deg, transparent, rgba(214,236,255,.16), transparent);\n  transform:skewX(-18deg); transition:left .55s ease;\n}\n.opf-theme-astral #opf-actions:hover::after{left:120%;}\n/* 页头：标题下的细光带 */\n.opf-theme-astral .opf-ph-title{position:relative;}\n.opf-theme-astral .opf-ph-main::after{\n  content:\"\"; display:block; width:120px; height:1px; margin:14px auto 0;\n  background:linear-gradient(90deg, transparent, rgba(214,232,255,.65), transparent);\n}\n\n/* ---------- 2 号：机匣铭牌化 ---------- */\n.opf-theme-clock #opf-shell-head{position:relative;}\n.opf-theme-clock #opf-shell-head::after{\n  content:\"\"; position:absolute; left:0; right:0; bottom:-2px; height:2px;\n  background:repeating-linear-gradient(90deg, rgba(150,190,168,.55) 0 6px, rgba(0,0,0,0) 6px 12px);\n  opacity:.55;\n}\n.opf-theme-clock .opf-card-no{\n  border:1px solid rgba(150,190,168,.38) !important; color:#bfe0cb !important;\n  background:rgba(20,34,26,.6) !important;\n}\n.opf-theme-clock .opf-btn:active{transform:translateY(2px);}\n/* 导航当前项：左侧铜齿 */\n.opf-theme-clock #opf-nav .opf-tab.active{\n  box-shadow:inset 3px 0 0 rgba(214,168,110,.95), inset 0 0 18px rgba(96,148,124,.18) !important;\n}\n\n\n/* 2 号的步骤状态：铜/绿锈，不用红 */\n.opf-theme-clock .opf-step[data-st=run]{\n  background:linear-gradient(90deg, rgba(96,148,124,.16), rgba(255,255,255,.02)) !important;\n  border-color:rgba(150,190,168,.42) !important;\n  box-shadow:inset 2px 0 0 rgba(214,168,110,.85) !important;\n}\n.opf-theme-clock .opf-step[data-st=ok]{\n  background:rgba(120,180,150,.06) !important; border-color:rgba(120,180,150,.24) !important;\n}\n.opf-theme-clock .opf-step[data-st=err]{\n  border-color:rgba(214,120,80,.42) !important;\n}\n.opf-theme-clock .opf-ph-title{letter-spacing:3px !important;}\n\n\n/* ==========================================================================\n   换布局：\n   3 号 = 顶栏导航（横向胶囊 + 下拉草稿），内容满宽\n   2 号 = 竖排机械脊（导航竖排文字，草稿面板从侧边弹出）\n   ========================================================================== */\n\n/* ---------- 3 号：导航挪到顶部 ---------- */\n.opf-theme-astral #opf-shell-body{flex-direction:column !important;}\n.opf-theme-astral #opf-nav{\n  position:relative; width:auto !important;\n  margin:12px 20px 0 !important; padding:6px 10px !important;\n  flex-direction:row !important; align-items:center !important;\n  gap:4px !important; overflow:visible !important;\n  border:1px solid rgba(214,232,255,.18) !important; border-radius:999px !important;\n  background:linear-gradient(180deg, rgba(214,232,255,.08), rgba(214,232,255,.02)) !important;\n  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 12px 34px rgba(0,0,0,.4) !important;\n}\n.opf-theme-astral .opf-nav-group{display:none !important;}\n.opf-theme-astral #opf-nav .opf-tab{\n  height:34px; padding:0 16px !important; flex:none; justify-content:center;\n  font-size:12.5px !important; letter-spacing:3px;\n}\n.opf-theme-astral #opf-nav .opf-tab.active{background:linear-gradient(180deg, rgba(240,244,252,.18), rgba(240,244,252,.04)) !important;}\n.opf-theme-astral #opf-nav-sub{\n  position:absolute; top:calc(100% + 8px); left:0; right:0;\n  padding:6px 8px !important; margin:0 !important;\n  border:1px solid rgba(214,232,255,.18); border-radius:14px;\n  background:linear-gradient(180deg, rgba(18,24,34,.98), rgba(10,13,19,.98));\n  box-shadow:0 18px 40px rgba(0,0,0,.5);\n  max-height:0; opacity:0; pointer-events:none; transform:translateY(-6px);\n}\n.opf-theme-astral #opf-nav-sub.open{max-height:300px; opacity:1; pointer-events:auto; transform:translateY(0);}\n.opf-theme-astral #opf-nav-sub #opf-projlist{flex-direction:row !important; flex-wrap:wrap; gap:6px !important;}\n.opf-theme-astral #opf-projlist .opf-proj-row{width:auto; padding:0 10px !important; border-radius:999px !important;}\n.opf-theme-astral #opf-projlist .opf-proj-head{width:100%;}\n.opf-theme-astral #opf-nav-recent{display:none !important;}\n.opf-theme-astral #opf-nav-hint{display:none !important;}\n.opf-theme-astral #opf-page-preset #opf-body{max-width:1280px !important;}\n.opf-theme-astral .opf-split{max-width:1280px; margin:0 auto;}\n.opf-theme-astral #opf-shell-body{overflow:hidden;}\n\n/* ---------- 2 号：竖排机械脊 ---------- */\n.opf-theme-clock #opf-nav{\n  position:relative; width:104px !important; min-width:104px;\n  padding:14px 6px !important; gap:6px !important;\n  overflow:visible !important;\n  align-items:stretch !important;\n}\n.opf-theme-clock .opf-nav-group{display:none !important;}\n.opf-theme-clock #opf-nav .opf-tab{\n  writing-mode:vertical-rl; text-orientation:upright;\n  height:118px; min-height:118px; padding:0 !important;\n  display:flex !important; align-items:center; justify-content:center;\n  letter-spacing:5px; font-size:13px !important;\n  border:1px solid rgba(150,124,78,.28) !important;\n  background:linear-gradient(90deg, rgba(96,148,124,.10), rgba(20,28,22,.35)) !important;\n}\n.opf-theme-clock #opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(96,148,124,.26), rgba(150,104,58,.20)) !important;\n  border-color:rgba(214,168,110,.55) !important;\n  box-shadow:inset 2px 0 0 rgba(214,168,110,.9), inset 0 0 20px rgba(96,148,124,.25) !important;\n}\n.opf-theme-clock #opf-nav-sub{\n  position:absolute; left:calc(100% + 10px); top:0; width:250px;\n  margin:0 !important; padding:8px !important;\n  border:1px solid rgba(150,124,78,.4); border-radius:0;\n  background:linear-gradient(180deg,#16211b,#0d1410);\n  box-shadow:0 18px 44px rgba(0,0,0,.55);\n  max-height:0; opacity:0; pointer-events:none; transform:translateX(-6px);\n}\n.opf-theme-clock #opf-nav-sub.open{max-height:340px; opacity:1; pointer-events:auto; transform:translateX(0);}\n.opf-theme-clock #opf-nav-recent{display:none !important;}\n.opf-theme-clock #opf-nav-hint{display:none !important;}\n\n\n/* 顶栏/竖脊两种布局的收尾 */\n.opf-theme-astral #opf-nav{flex-wrap:wrap !important;}\n.opf-theme-astral #opf-nav .opf-tab{flex:0 0 auto !important;}\n.opf-theme-astral #opf-nav-sub{\n  position:static !important; flex:1 0 100%;\n  max-height:0; opacity:0; pointer-events:none; transform:none;\n  background:transparent !important; border:none !important; box-shadow:none !important;\n  padding:0 !important; margin:0 !important;\n}\n.opf-theme-astral #opf-nav-sub.open{\n  max-height:220px; opacity:1; pointer-events:auto;\n  padding:6px 2px 2px !important;\n}\n.opf-theme-astral #opf-nav-sub #opf-projlist{border-top:none !important;}\n.opf-theme-clock #opf-nav-sub{z-index:40;}\n.opf-theme-clock #opf-nav{z-index:5;}\n\n\n/* 3 号改成「右侧控制栏 + 全宽内容」：导航靠右，内容占满左侧 */\n.opf-theme-astral #opf-shell-body{flex-direction:row-reverse !important;}\n.opf-theme-astral #opf-shell #opf-nav{\n  flex-direction:column !important; flex-wrap:nowrap !important;\n  width:216px !important; min-width:216px !important;\n  margin:16px 14px 16px 0 !important; padding:12px 8px !important;\n  overflow:auto !important; align-items:stretch !important;\n  border:1px solid rgba(214,232,255,.16) !important; border-radius:18px !important;\n  background:linear-gradient(180deg, rgba(214,232,255,.07), rgba(214,232,255,.015)) !important;\n  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 14px 40px rgba(0,0,0,.4) !important;\n  position:relative; z-index:5;\n}\n.opf-theme-astral #opf-shell #opf-nav .opf-tab{\n  flex:0 0 auto !important; width:auto !important; min-width:0 !important;\n}\n.opf-theme-astral #opf-nav-sub{\n  position:static !important; flex:0 0 auto !important;\n  max-height:none !important; opacity:1 !important; pointer-events:auto !important;\n  padding:2px 2px 6px !important; margin:0 !important;\n  background:transparent !important; border:none !important; box-shadow:none !important;\n  transform:none !important;\n}\n.opf-theme-astral #opf-nav-sub.open{max-height:none !important;}\n.opf-theme-astral #opf-nav-sub #opf-projlist{flex-direction:column !important; gap:2px !important;}\n.opf-theme-astral #opf-projlist .opf-proj-row{width:auto !important; border-radius:8px !important;}\n.opf-theme-astral #opf-page-preset #opf-body{max-width:1240px !important; margin:0 auto !important;}\n.opf-theme-astral .opf-split{max-width:1240px; margin:0 auto;}\n\n\n/* 3 号收敛为「浮空玻璃导轨 + 居中内容」（右侧栏试验回退） */\n.opf-theme-astral #opf-shell-body{flex-direction:row !important;}\n.opf-theme-astral #opf-shell #opf-nav{\n  flex:0 0 auto !important;\n  width:214px !important; min-width:214px !important;\n  margin:16px 0 16px 14px !important; padding:12px 8px !important;\n  flex-direction:column !important; flex-wrap:nowrap !important;\n  border-radius:18px !important; overflow:auto !important;\n  position:relative !important; z-index:5 !important;\n}\n.opf-theme-astral #opf-nav-sub{\n  position:static !important; flex:0 0 auto !important;\n  max-height:none !important; opacity:1 !important; pointer-events:auto !important;\n  padding:2px 2px 6px !important; margin:0 !important;\n  background:transparent !important; border:none !important; box-shadow:none !important;\n  transform:none !important;\n}\n\n\n/* 3 号导航：最终态（普通左侧浮空导轨，最高优先级压掉前面的试验） */\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav{\n  flex:0 0 216px !important; width:216px !important; min-width:216px !important; max-width:none !important;\n  flex-direction:column !important; flex-wrap:nowrap !important; align-items:stretch !important;\n  margin:12px !important; padding:10px !important; height:auto !important;\n  border-radius:14px !important; overflow:auto !important;\n  border:1px solid rgba(214,232,255,.16) !important;\n  background:linear-gradient(180deg, rgba(214,232,255,.07), rgba(214,232,255,.015)) !important;\n  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 14px 40px rgba(0,0,0,.4) !important;\n  position:relative !important; z-index:5 !important;\n}\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav .opf-tab{\n  flex:0 0 auto !important; width:auto !important; min-width:0 !important; height:36px !important;\n}\n#opf-shell.opf-theme-astral #opf-nav #opf-nav-sub{\n  position:static !important; flex:0 0 auto !important; width:auto !important; max-height:none !important;\n  opacity:1 !important; pointer-events:auto !important; transform:none !important;\n  background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important;\n}\n\n\n/* ==========================================================================\n   1 号定稿：把「魔法大图书馆」做足\n   暖木底 + 烛光 + 纸页玻璃 + 压印菱形 + 金字 + 朱红火漆按钮\n   ========================================================================== */\n.opf-theme-frost #opf-shell{\n  background:\n    radial-gradient(1000px 540px at 12% -16%, rgba(238,186,118,.24), transparent 66%),\n    radial-gradient(760px 420px at 88% -2%, rgba(150,46,60,.18), transparent 62%),\n    radial-gradient(1.5px 1.5px at 22% 26%, rgba(255,232,198,.18) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(1.5px 1.5px at 62% 54%, rgba(255,224,184,.12) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(130% 100% at 50% 46%, rgba(0,0,0,0) 38%, rgba(0,0,0,.48) 100%),\n    linear-gradient(180deg,#1a1211 0%,#120d0c 55%,#0a0706 100%) !important;\n  background-size:auto, auto, 240px 240px, 380px 380px, auto, auto !important;\n}\n.opf-theme-frost #opf-nav{\n  background:linear-gradient(180deg, rgba(120,74,42,.16), rgba(20,14,12,.5)) !important;\n  border-right:1px solid rgba(228,196,152,.16) !important;\n}\n.opf-theme-frost .opf-nav-group{color:rgba(226,186,132,.58) !important; letter-spacing:3px !important;}\n.opf-theme-frost #opf-nav .opf-tab{color:rgba(238,218,196,.72) !important;}\n.opf-theme-frost #opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(216,172,112,.18), rgba(216,172,112,.03)) !important;\n  color:#fff2dd !important;\n  box-shadow:inset 2px 0 0 rgba(244,206,150,.95), inset 0 0 24px rgba(200,140,80,.10) !important;\n}\n.opf-theme-frost .opf-card, .opf-theme-frost .opf-split-l{\n  position:relative;\n  background:\n    linear-gradient(180deg, rgba(255,240,218,.115), rgba(255,232,204,.032) 52%, rgba(255,255,255,.022)) !important;\n  border:1px solid rgba(230,198,154,.26) !important;\n  box-shadow:inset 0 1px 0 rgba(255,248,232,.28), inset 0 0 70px rgba(140,86,44,.10), 0 12px 34px rgba(0,0,0,.42) !important;\n}\n.opf-theme-frost .opf-card::after, .opf-theme-frost .opf-split-l::after{\n  content:\"\"; position:absolute; top:-4px; left:50%; width:6px; height:6px;\n  transform:translateX(-50%) rotate(45deg);\n  background:linear-gradient(135deg,#f8e6c6,#bb9058);\n  box-shadow:0 0 10px rgba(240,206,150,.4);\n}\n.opf-theme-frost .opf-card-hd{border-bottom-color:rgba(230,198,154,.18) !important;}\n.opf-theme-frost .opf-ph-eyebrow::before{\n  width:9px !important; height:9px !important; transform:rotate(45deg);\n  background:linear-gradient(135deg,#f3dcb4,#b4894f) !important;\n  box-shadow:0 0 10px rgba(240,206,150,.45) !important;\n}\n.opf-theme-frost .opf-ph-title{\n  color:#fdf2e0 !important;\n  text-shadow:0 1px 0 rgba(0,0,0,.7), 0 0 34px rgba(228,178,112,.28) !important;\n}\n.opf-theme-frost .opf-ph-desc{color:rgba(238,216,192,.62) !important;}\n.opf-theme-frost .opf-ph-rule{\n  height:5px !important; background:none !important; position:relative;\n}\n.opf-theme-frost .opf-ph-rule::before{\n  content:\"\"; position:absolute; left:0; right:0; top:2px; height:1px;\n  background:linear-gradient(90deg, rgba(234,200,150,.55), rgba(234,200,150,.12) 55%, transparent);\n}\n.opf-theme-frost .opf-ph-rule::after{\n  content:\"\"; position:absolute; left:2px; top:0; width:6px; height:6px; transform:rotate(45deg);\n  background:rgba(240,206,150,.6); box-shadow:0 0 8px rgba(240,206,150,.35);\n}\n.opf-theme-frost .opf-card-no{\n  color:#f3d9ac !important; border-color:rgba(230,198,154,.4) !important;\n  background:rgba(60,34,18,.45) !important;\n}\n.opf-theme-frost .opf-btn.primary{\n  background:linear-gradient(180deg, rgba(210,92,100,.66), rgba(146,40,52,.58) 58%, rgba(112,28,38,.60)) !important;\n  border-color:rgba(248,212,166,.40) !important;\n  box-shadow:inset 0 1px 0 rgba(255,230,204,.34), 0 10px 26px rgba(120,24,36,.40) !important;\n}\n.opf-theme-frost #opf-actions{\n  border-color:rgba(230,198,154,.26) !important;\n  background:linear-gradient(180deg, rgba(46,30,24,.94), rgba(24,16,14,.95)) !important;\n}\n.opf-theme-frost .opf-tone-btn.active{\n  background:linear-gradient(180deg, rgba(226,186,132,.22), rgba(226,186,132,.05)) !important;\n  border-color:rgba(238,204,156,.55) !important;\n}\n\n\n/* 1 号加「书」的意象：书脊、书签、双线压印 */\n.opf-theme-frost .opf-card::before, .opf-theme-frost .opf-split-l::before{\n  content:\"\"; position:absolute; left:6px; top:12px; bottom:12px; width:3px; border-radius:3px;\n  background:linear-gradient(180deg, rgba(246,214,160,.9), rgba(206,148,86,.45) 58%, rgba(150,46,60,.5));\n  box-shadow:0 0 12px rgba(240,200,140,.28);\n}\n.opf-theme-frost .opf-card, .opf-theme-frost .opf-split-l{padding-left:20px !important;}\n.opf-theme-frost #opf-nav .opf-tab{position:relative;}\n.opf-theme-frost #opf-nav .opf-tab.active::before{\n  content:\"\"; position:absolute; right:9px; top:8px; bottom:8px; width:3px; border-radius:2px;\n  background:linear-gradient(180deg, rgba(206,74,92,.95), rgba(206,74,92,.25));\n  box-shadow:0 0 10px rgba(206,74,92,.4);\n}\n/* 页头：双线 + 中央菱形，像扉页压印 */\n.opf-theme-frost .opf-ph-rule{height:9px !important;}\n.opf-theme-frost .opf-ph-rule::before{\n  content:\"\"; position:absolute; left:0; right:0; top:3px; height:1px;\n  background:linear-gradient(90deg, rgba(238,206,156,.6), rgba(238,206,156,.18) 50%, transparent);\n  box-shadow:0 4px 0 -3px rgba(238,206,156,.28);\n}\n.opf-theme-frost .opf-ph-rule::after{\n  content:\"\"; position:absolute; left:50%; top:0; width:7px; height:7px; margin-left:-3.5px;\n  transform:rotate(45deg);\n  background:linear-gradient(135deg,#fbe9c8,#bd9257);\n  box-shadow:0 0 12px rgba(240,206,150,.45);\n}\n/* 更明显的烛光与桌面暗角 */\n.opf-theme-frost #opf-shell{\n  background:\n    radial-gradient(1100px 600px at 10% -18%, rgba(240,186,116,.30), transparent 64%),\n    radial-gradient(620px 380px at 46% -6%, rgba(226,150,110,.10), transparent 62%),\n    radial-gradient(760px 420px at 90% 0%, rgba(150,46,60,.20), transparent 60%),\n    radial-gradient(1.5px 1.5px at 22% 26%, rgba(255,232,198,.20) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(1.5px 1.5px at 64% 56%, rgba(255,224,184,.14) 50%, rgba(0,0,0,0) 51%),\n    radial-gradient(140% 110% at 50% 44%, rgba(0,0,0,0) 34%, rgba(0,0,0,.55) 100%),\n    linear-gradient(180deg,#1d1412 0%,#130d0c 55%,#090606 100%) !important;\n  background-size:auto, auto, auto, 240px 240px, 380px 380px, auto, auto !important;\n}\n/* 主标题：纸墨感 */\n.opf-theme-frost .opf-ph-title{\n  font-family:var(--serif) !important;\n  color:#fff4e2 !important; letter-spacing:4px !important;\n  text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 40px rgba(232,182,116,.32) !important;\n}\n.opf-theme-frost .opf-ph-eyebrow{letter-spacing:3px !important;}\n.opf-theme-frost #opf-actions{\n  border-color:rgba(230,198,154,.32) !important;\n  background:linear-gradient(180deg, rgba(50,33,26,.96), rgba(24,16,14,.96)) !important;\n}\n\n\n/* ==========================================================================\n   3 号：彻底去红，往「圣所」推\n   ========================================================================== */\n.opf-theme-astral .opf-btn.primary{\n  background:linear-gradient(180deg,#fbf6ea,#dfcfae 52%,#c4ae85) !important;\n  border:1px solid rgba(255,252,244,.8) !important;\n  color:#221d16 !important; font-weight:700 !important;\n  text-shadow:0 1px 0 rgba(255,255,255,.55) !important;\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 34px rgba(226,238,255,.40), 0 10px 28px rgba(0,0,0,.35) !important;\n}\n.opf-theme-astral .opf-btn.primary:hover{\n  background:linear-gradient(180deg,#fffdf7,#eadcbe 52%,#cdb892) !important;\n  box-shadow:inset 0 1px 0 #fff, 0 0 44px rgba(226,238,255,.55), 0 12px 30px rgba(0,0,0,.34) !important;\n}\n.opf-theme-astral .opf-step[data-st=run]{\n  background:linear-gradient(90deg, rgba(186,220,255,.14), rgba(255,255,255,.015)) !important;\n  border-color:rgba(198,226,255,.34) !important;\n  box-shadow:inset 2px 0 0 rgba(206,232,255,.8) !important;\n}\n.opf-theme-astral .opf-step[data-st=err]{border-color:rgba(240,216,176,.42) !important;}\n.opf-theme-astral .opf-btn.opf-danger{\n  border-color:rgba(214,228,248,.28) !important; color:#c9d6e6 !important;\n}\n.opf-theme-astral .opf-btn.opf-danger:hover{\n  background:rgba(214,228,248,.10) !important; border-color:rgba(214,228,248,.45) !important; color:#fff !important;\n}\n.opf-theme-astral .opf-proj-row.active{\n  background:rgba(206,228,255,.09) !important;\n  box-shadow:inset 2px 0 0 rgba(206,232,255,.75) !important;\n  color:#f4f9ff !important;\n}\n.opf-theme-astral .opf-ref-tag.dirty{color:#efdcb8 !important;}\n\n/* 圣所：页头拱形光、光柱、卡片外光环 */\n.opf-theme-astral .opf-ph{position:relative; z-index:1;}\n.opf-theme-astral .opf-ph::before{\n  content:\"\"; position:absolute; left:50%; top:-14px; width:min(620px,86%); height:230px;\n  transform:translateX(-50%); pointer-events:none; z-index:0;\n  border:1px solid rgba(214,232,255,.12); border-bottom:none;\n  border-radius:50% 50% 0 0 / 96px 96px 0 0;\n  background:radial-gradient(62% 86% at 50% 0%, rgba(214,232,255,.12), rgba(214,232,255,0) 72%);\n}\n.opf-theme-astral .opf-ph-main{position:relative; z-index:1;}\n.opf-theme-astral .opf-card, .opf-theme-astral .opf-split-l{\n  box-shadow:\n    inset 0 1px 0 rgba(255,255,255,.26),\n    inset 0 0 44px rgba(170,206,246,.07),\n    0 0 0 1px rgba(214,232,255,.10),\n    0 0 46px rgba(150,190,240,.12),\n    0 18px 50px rgba(0,0,0,.45) !important;\n}\n.opf-theme-astral .opf-card::after, .opf-theme-astral .opf-split-l::after{\n  box-shadow:0 0 20px rgba(216,236,255,.65);\n}\n.opf-theme-astral .opf-step-title{letter-spacing:1.6px;}\n.opf-theme-astral .opf-step::before{box-shadow:0 0 14px rgba(198,224,255,.5);}\n.opf-theme-astral #opf-nav{\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 0 40px rgba(150,190,240,.12), 0 14px 40px rgba(0,0,0,.4) !important;\n}\n.opf-theme-astral #opf-nav .opf-tab.active{\n  box-shadow:inset 0 0 0 1px rgba(240,246,255,.24), inset 0 0 22px rgba(206,230,255,.16), 0 0 18px rgba(180,212,250,.18) !important;\n}\n.opf-theme-astral #opf-shell-head::before{\n  background:linear-gradient(90deg, transparent, rgba(240,246,255,.7) 30%, rgba(214,190,150,.55) 70%, transparent) !important;\n}\n.opf-theme-astral .opf-ph-title{\n  text-shadow:0 0 40px rgba(206,230,255,.35) !important;\n}\n\n\n/* 品牌标记：压过 theme-v3 里带 id 的旧颜色 */\n#opf-shell.opf-theme-frost #opf-shell-head #opf-shell-title .opf-brand-mark{\n  color:#e0505f !important; text-shadow:0 0 12px rgba(224,80,95,.6) !important;\n}\n#opf-shell.opf-theme-clock #opf-shell-head #opf-shell-title .opf-brand-mark{\n  color:#a9d3b8 !important;\n  text-shadow:0 0 10px rgba(126,186,152,.65), 0 1px 0 rgba(0,0,0,.8) !important;\n  transform:rotate(45deg) scale(.92);\n}\n#opf-shell.opf-theme-astral #opf-shell-head #opf-shell-title .opf-brand-mark{\n  color:#f4f9ff !important;\n  text-shadow:0 0 14px rgba(206,228,255,.95), 0 0 34px rgba(150,190,240,.6) !important;\n}\n\n\n/* ==========================================================================\n   ① 2 号：抽屉式卡片（点标题栏收起/展开）\n   ② 3 号：导航缩成光点，悬停展开\n   ③ 3 号：鼠标跟随的镜面高光\n   ========================================================================== */\n/* —— 2 号抽屉 —— */\n.opf-theme-clock .opf-card{overflow:hidden;}\n.opf-theme-clock .opf-card-hd{cursor:pointer; position:relative;}\n.opf-theme-clock .opf-card-hd::before{\n  content:\"\"; width:26px; height:4px; flex:none; border-radius:2px;\n  background:linear-gradient(90deg,#d9b07a,#8a5a30);\n  box-shadow:0 0 8px rgba(210,160,100,.5), inset 0 1px 0 rgba(255,230,190,.5);\n}\n.opf-theme-clock .opf-card.opf-drawer-closed > *:not(.opf-card-hd){display:none !important;}\n.opf-theme-clock .opf-card.opf-drawer-closed .opf-card-hd::before{\n  background:linear-gradient(90deg,#8a5a30,#d9b07a);\n  box-shadow:0 0 12px rgba(214,168,110,.7);\n}\n.opf-theme-clock .opf-card.opf-drawer-closed:hover{border-color:rgba(214,168,110,.6) !important;}\n\n/* —— 3 号：光点导航（悬停展开） —— */\n.opf-theme-astral #opf-shell #opf-nav{\n  width:64px !important; min-width:64px !important; padding:10px 6px !important;\n  overflow:hidden !important;\n  transition:width .26s cubic-bezier(.2,.8,.2,1), min-width .26s cubic-bezier(.2,.8,.2,1), padding .26s ease;\n}\n.opf-theme-astral #opf-shell #opf-nav:hover,\n.opf-theme-astral #opf-shell #opf-nav:focus-within{\n  width:216px !important; min-width:216px !important; padding:10px !important;\n}\n.opf-theme-astral #opf-nav .opf-tab{\n  font-size:0 !important; letter-spacing:0 !important; gap:0 !important;\n  justify-content:center !important; padding:0 !important; height:40px !important;\n  white-space:nowrap;\n}\n.opf-theme-astral #opf-nav .opf-tab::before{\n  content:\"\"; width:7px; height:7px; border-radius:50%; flex:none;\n  background:radial-gradient(circle, #f2f8ff 0 40%, #9cc3ea 55%, rgba(156,195,234,0) 72%);\n  box-shadow:0 0 12px rgba(170,208,248,.75);\n}\n.opf-theme-astral #opf-nav:hover .opf-tab{\n  font-size:12.5px !important; letter-spacing:3px !important; gap:10px !important;\n  justify-content:flex-start !important; padding:0 12px !important;\n}\n.opf-theme-astral #opf-nav:hover .opf-tab::before{\n  width:5px; height:5px; background:rgba(206,228,255,.55); box-shadow:none;\n}\n.opf-theme-astral #opf-nav .opf-tab.active::after{display:none !important;}\n.opf-theme-astral .opf-nav-group{\n  font-size:0 !important; letter-spacing:0 !important; padding:8px 0 2px !important; text-align:center;\n}\n.opf-theme-astral .opf-nav-group::before{\n  content:\"\"; display:inline-block; width:12px; height:1px;\n  background:rgba(206,228,255,.35); vertical-align:middle;\n}\n.opf-theme-astral #opf-nav-sub{display:none !important;}\n.opf-theme-astral #opf-nav:hover #opf-nav-sub,\n.opf-theme-astral #opf-nav:focus-within #opf-nav-sub{display:block !important;}\n\n/* —— 3 号：镜面高光 —— */\n.opf-theme-astral .opf-card, .opf-theme-astral .opf-split-l{overflow:hidden;}\n.opf-theme-astral .opf-sheen{\n  position:absolute; inset:0; pointer-events:none; border-radius:inherit; opacity:0;\n  transition:opacity .28s ease;\n  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),\n    rgba(238,248,255,.16), rgba(238,248,255,.05) 42%, rgba(238,248,255,0) 68%);\n}\n.opf-theme-astral .opf-card:hover > .opf-sheen,\n.opf-theme-astral .opf-split-l:hover > .opf-sheen{opacity:1;}\n\n\n/* 3 号光点导航：用更高优先级压过先前写死的 216px */\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav{\n  flex:0 0 64px !important; width:64px !important; min-width:64px !important; max-width:64px !important;\n  padding:10px 6px !important; overflow:hidden !important;\n  transition:flex-basis .26s cubic-bezier(.2,.8,.2,1), width .26s cubic-bezier(.2,.8,.2,1), padding .26s ease;\n}\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav:hover,\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav:focus-within{\n  flex:0 0 216px !important; width:216px !important; min-width:216px !important; max-width:216px !important;\n  padding:10px !important;\n}\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav .opf-tab{\n  font-size:0 !important; letter-spacing:0 !important; gap:0 !important;\n  justify-content:center !important; padding:0 !important; height:40px !important;\n}\n#opf-shell.opf-theme-astral #opf-shell-body #opf-nav:hover .opf-tab{\n  font-size:12.5px !important; letter-spacing:3px !important; gap:10px !important;\n  justify-content:flex-start !important; padding:0 12px !important;\n}\n\n\n/* 默认预设：菱形全部换掉——页头用火漆印，卡片用书签签条，眉标用小火漆点 */\n.opf-theme-frost .opf-ph-rule::after{\n  left:50%; margin-left:-5px; width:10px; height:10px; transform:none; border-radius:50%;\n  background:radial-gradient(circle at 34% 28%, #f9e3ba 0 24%, #cf9450 58%, #8a5726 100%);\n  box-shadow:0 0 0 1px rgba(246,214,160,.55), 0 0 12px rgba(226,170,100,.45);\n}\n.opf-theme-frost .opf-ph-eyebrow::before{\n  width:8px !important; height:8px !important; border-radius:50% !important; transform:none !important;\n  background:radial-gradient(circle at 34% 28%, #f9e3ba, #b8863f 72%) !important;\n  box-shadow:0 0 8px rgba(230,180,110,.5) !important;\n}\n.opf-theme-frost .opf-card::after, .opf-theme-frost .opf-split-l::after{\n  top:-8px; left:50%; width:11px; height:15px;\n  transform:translateX(-50%) !important; border-radius:2px 2px 0 0;\n  background:linear-gradient(180deg,#e05a6b,#a3283a) !important;\n  clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);\n  box-shadow:0 0 10px rgba(204,64,84,.45) !important;\n}\n\n\n/* ==========================================================================\n   ① 2 号抽屉：滑轨位移 + 回弹\n   ② 3 号切页：淡入 + 轻微上浮\n   ========================================================================== */\n.opf-theme-clock .opf-card.opf-drawer-anim{\n  overflow:hidden;\n  transition:max-height .30s cubic-bezier(.2,.8,.2,1);\n}\n.opf-theme-clock .opf-card.opf-rail-hit{animation:opfRailHit .34s cubic-bezier(.2,.8,.2,1);}\n@keyframes opfRailHit{\n  0%{transform:translateY(0);}\n  35%{transform:translateY(1.5px);}\n  70%{transform:translateY(-0.5px);}\n  100%{transform:translateY(0);}\n}\n.opf-theme-clock .opf-card.opf-rail-hit .opf-card-hd::before{\n  box-shadow:0 0 14px rgba(240,190,130,.85), inset 0 1px 0 rgba(255,236,200,.7);\n  background:linear-gradient(90deg,#f0c690,#a06a38);\n}\n@media (prefers-reduced-motion: reduce){\n  .opf-theme-clock .opf-card.opf-drawer-anim{transition:none;}\n  .opf-theme-clock .opf-card.opf-rail-hit{animation:none;}\n}\n\n/* 3 号切页动画 */\n@keyframes opfPageFade{from{opacity:0;} to{opacity:1;}}\n@keyframes opfPageRise{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}\n.opf-theme-astral .opf-page.active{animation:opfPageFade .3s ease both;}\n.opf-theme-astral .opf-page.active .opf-ph{animation:opfPageRise .38s cubic-bezier(.2,.8,.2,1) both;}\n.opf-theme-astral .opf-page.active .opf-card,\n.opf-theme-astral .opf-page.active .opf-split-l{animation:opfPageRise .42s cubic-bezier(.2,.8,.2,1) both;}\n.opf-theme-astral .opf-page.active .opf-card:nth-of-type(2),\n.opf-theme-astral .opf-page.active .opf-split-l:nth-of-type(2){animation-delay:.05s;}\n.opf-theme-astral .opf-page.active .opf-card:nth-of-type(3),\n.opf-theme-astral .opf-page.active .opf-split-l:nth-of-type(3){animation-delay:.09s;}\n@media (prefers-reduced-motion: reduce){\n  .opf-theme-astral .opf-page.active,\n  .opf-theme-astral .opf-page.active .opf-ph,\n  .opf-theme-astral .opf-page.active .opf-card,\n  .opf-theme-astral .opf-page.active .opf-split-l{animation:none;}\n}\n\n\n﻿/* ==========================================================================\n   配色方案 B+ · 雪松黄铜 + 始弦红（theme-v3，仅预览层）\n   在 B 的暖灰炭底上，把暗红收成三处「记忆点」，不再铺满整面：\n   ① 顶栏顶缘一道金→绯红细线\n   ② 品牌星标 ✦ 染成朱红（始弦的印记）\n   ③ 每个页面标题前的短划改成朱红\n   另外左上角留一层极淡的红晕，让底色不至于完全冷掉。\n   ========================================================================== */\n:root{\n  --ink-0:#0e0c0b;\n  --ink-1:#141110;\n  --ink-2:#1a1614;\n  --ink-3:#221d1a;\n  --line:rgba(211,177,132,.12);\n  --line-2:rgba(211,177,132,.24);\n  --tx:#f3ece2;\n  --tx-2:#c8b9ab;\n  --tx-3:#94837a;\n  --gold:#d3b184;\n  --gold-2:#a5885f;\n  --red:#cf4f57;\n  --red-2:#a9333c;\n  --sig:#c23b4b;          /* 始弦红：只用在记忆点与主操作上 */\n  --ok:#86c4a3;\n  --warn:#d9b171;\n  --err:#cf7a63;\n}\n\n#opf-shell{\n  background:\n    radial-gradient(820px 360px at 6% -12%, rgba(194,59,75,.13), transparent 62%),\n    radial-gradient(1200px 520px at 30% -14%, rgba(211,177,132,.070), transparent 62%),\n    radial-gradient(900px 460px at 94% -6%, rgba(194,59,75,.05), transparent 60%),\n    linear-gradient(180deg,#151110 0%,#110e0d 58%,#0c0a09 100%) !important;\n}\n#opf-shell-head{\n  background:linear-gradient(180deg, rgba(32,26,24,.94), rgba(21,17,16,.94)) !important;\n  border-bottom-color:rgba(194,59,75,.20) !important;\n}\n/* ① 顶缘细线：金与绯红交替，像书脊上的一道烫印 */\n#opf-shell-head::before{\n  height:2px !important;\n  background:linear-gradient(90deg, transparent 0%, rgba(207,70,88,.92) 16%, rgba(211,177,132,.42) 48%, rgba(207,70,88,.72) 78%, transparent 100%) !important;\n  box-shadow:0 1px 12px rgba(194,59,75,.45) !important;\n}\n/* ② 品牌星标：始弦的朱红印记 */\n#opf-shell-title .opf-brand-mark{\n  color:#e0505f;\n  font-size:17px;\n  text-shadow:0 0 10px rgba(224,80,95,.75), 0 0 24px rgba(194,59,75,.45);\n  margin-right:1px;\n}\n/* ③ 页标题前的短划改成朱红 */\n.opf-ph-eyebrow::before{\n  background:linear-gradient(90deg, rgba(194,59,75,.9), rgba(194,59,75,.12)) !important;\n  width:22px;\n}\n#opf-nav{\n  background:linear-gradient(180deg, rgba(255,255,255,.018), transparent 42%) !important;\n}\n#opf-nav .opf-tab.active{\n  background:linear-gradient(90deg, rgba(194,59,75,.16), rgba(194,59,75,.03)) !important;\n  box-shadow:inset 2px 0 0 #cf4658 !important;\n}\n#opf-projlist .opf-proj-row.active{\n  background:rgba(194,59,75,.10) !important;\n  box-shadow:inset 2px 0 0 rgba(207,70,88,.55) !important;\n}\n.opf-card{\n  background:linear-gradient(180deg, rgba(255,255,255,.032), rgba(255,255,255,.010)) !important;\n}\n#opf-shell #opf-actions{\n  background:linear-gradient(180deg, rgba(34,28,25,.95), rgba(19,16,15,.96)) !important;\n  box-shadow:0 14px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05) !important;\n}\n/* 主操作：一处饱和的始弦红就够 */\n\n\n.opf-tone-btn.active{\n  background:linear-gradient(180deg, rgba(211,177,132,.22), rgba(165,136,95,.10)) !important;\n  border-color:rgba(211,177,132,.6) !important;\n}\n#opf-demand, .opf-char-input, .opf-ref-input, .opf-qs-loc, .opf-num, #opf-pname{\n  background:rgba(11,9,8,.78) !important;\n}\n.opf-box, #opf-json-out, #opf-char-report, #opf-char-out{\n  background:rgba(11,9,8,.66) !important;\n}\n";
-
-var OPF_LAYOUT_FIX_CSS = [
-  /* 窄屏：压掉 2 列布局的 !important，否则「自备开局」等新页的内容会顶出视口 */
-  '@media (max-width:920px){',
-  '  .opf-char-wrap.opf-2col{grid-template-columns:minmax(0,1fr) !important;gap:14px 0 !important;}',
-  '  .opf-char-wrap,.opf-char-wrap.opf-2col{padding-left:14px !important;padding-right:14px !important;max-width:100% !important;}',
-  '  .opf-char-wrap > .opf-col,.opf-char-wrap.opf-2col .opf-col{min-width:0 !important;}',
-  '}',
-  '@media (max-width:560px){',
-  '  #opf-shell:not(.opf-theme-clock) #opf-nav{width:132px !important;padding-left:5px !important;padding-right:5px !important;}',
-  '  #opf-shell:not(.opf-theme-clock) #opf-actions{left:132px !important;width:calc(100% - 132px - 16px) !important;}',
-  '  .opf-char-wrap,.opf-char-wrap.opf-2col{padding-left:10px !important;padding-right:10px !important;}',
-  '  .opf-card{padding:12px 12px 13px !important;}',
-  '}',
-  /* 古典机械的竖排导航：6 个 4 字页签在 900 高里本来就紧，压高度 + 允许滚动 */
-  '.opf-theme-clock #opf-nav{overflow-y:auto !important;overflow-x:hidden !important;padding-top:8px !important;padding-bottom:18px !important;gap:4px !important;scrollbar-width:thin;}',
-  /* 竖脊的草稿抽屉是从脊右侧飞出来的（#opf-nav-sub 定位于 left:calc(100% + 10px)），
-     #opf-nav 一旦 overflow 裁切，整块面板就被裁成看不见 —— 展开时把裁切放开，
-     收起时仍保留滚动（短窗口里 6 个竖排页签要靠它）。类名由 opfSkinNav 维护。 */
-  '.opf-theme-clock #opf-nav.opf-fly-open{overflow:visible !important;}',
-  '.opf-theme-clock #opf-nav .opf-tab{height:100px !important;min-height:100px !important;letter-spacing:4px !important;font-size:12.5px !important;}',
-  '@media (max-height:820px){.opf-theme-clock #opf-nav .opf-tab{height:88px !important;min-height:88px !important;letter-spacing:3px !important;font-size:12px !important;}}',
-  '@media (max-height:680px){.opf-theme-clock #opf-nav .opf-tab{height:76px !important;min-height:76px !important;letter-spacing:2px !important;font-size:11.5px !important;}}'
-].join('');
-
-var OPF_SKIN_PAGES = {
-  preset:   { group: '创作', kicker: '创作 · 六段管线', title: '开局预设', desc: '技能 → 装备 → 道具 → 资产 → 背景 → 汇总，六段一次跑完。', meta: true, hideHero: true },
-  library:  { group: '创作', kicker: '创作 · 自备条目', title: '自备开局库', desc: '手写或按概要生成开局条目，点数随机；存进库，开局预设里原样锁定注入。' },
-  char:     { group: '创作', kicker: '创作 · 角色条目', title: '二创角色工坊', desc: '分段写角色设定，产出可直接粘进世界书 DLC 的角色条目。', hideLabel: true },
-  destiny:  { group: '创作', kicker: '创作 · 命定核心', title: '命定系统工坊', desc: '分段写命定系统核心，产出世界书「命定系统」条目。', hideLabel: true },
-  world:    { group: '全局', kicker: '全局 · 世界书', title: '世界书', desc: '勾选要发送给 AI 的世界书条目；勾选与导入都会自动缓存。' },
-  stw:      { group: '管理', kicker: '管理 · 酒馆书库', title: '酒馆世界书', desc: '管理酒馆 data/<用户>/worlds 里的世界书文件；删除前会自动备份，可在「最近删除」恢复。' },
-  settings: { group: '全局', kicker: '全局 · 生成传输', title: '生成传输', desc: '各页的生成统一走这一套：改一次，全局生效。', hideLabel: true },
-  regex:    { group: '命定系统', kicker: '命定系统 · 正则', title: '正则工坊', desc: '从框架、匹配式到自检，生成可用的正则脚本。', hideLabel: true },
-  refine:   { group: '命定系统', kicker: '命定系统 · 精修', title: '核心精修', desc: '对已有命定核心做结构体检、行级 diff 与保底补丁。', hideLabel: true },
-  atelier:  { group: '造物', kicker: '造物 · 单件 YAML', title: '造物工坊', desc: '单件 YAML 生成、脚本自检、改进与撤回，工作区长期保存。', hideLabel: true },
-  shixian:  { group: '对话', kicker: '对话 · 馆藏', title: '与始弦聊天', desc: '与始弦对话，基于馆藏回答创作问题。', hideLabel: true }
-};
+var OPF_SKIN_THEMES = [
+  { id: "frost", label: "P3R 影时间（霜玻璃）" },
+  { id: "astral", label: "P5R 预告信（神殿几何）" },
+  { id: "clock", label: "P4G 深夜电视（古典机械）" }
+];
+var OPF_SKIN_THEME_IDS = ["frost", "astral", "clock"];
 
 function opfSkinEl(tag, cls, text) {
   var n = document.createElement(tag);
@@ -15227,287 +15633,47 @@ function opfSkinEl(tag, cls, text) {
   return n;
 }
 
-// ---------- 统一页头 ----------
-function opfSkinHeader(id) {
-  var cfg = OPF_SKIN_PAGES[id];
-  if (!cfg) return null;
-  var box = opfSkinEl('div', 'opf-ph');
-  var main = opfSkinEl('div', 'opf-ph-main');
-  main.appendChild(opfSkinEl('div', 'opf-ph-eyebrow', cfg.kicker || cfg.group));
-  main.appendChild(opfSkinEl('h1', 'opf-ph-title', cfg.title));
-  main.appendChild(opfSkinEl('p', 'opf-ph-desc', cfg.desc));
-  box.appendChild(main);
-  var side = opfSkinEl('div', 'opf-ph-side'); side.id = 'opf-ph-side-' + id;
-  box.appendChild(side);
-  var frag = document.createDocumentFragment();
-  frag.appendChild(box);
-  frag.appendChild(opfSkinEl('div', 'opf-ph-rule'));
-  return frag;
-}
-
-function opfSkinPages() {
-  var pages = getEl('opf-pages');
-  if (!pages) return;
-  Object.keys(OPF_SKIN_PAGES).forEach(function (id) {
-    var page = getEl('opf-page-' + id);
-    if (!page || page.querySelector('.opf-ph')) return;
-    var cfg = OPF_SKIN_PAGES[id];
-    var frag = opfSkinHeader(id);
-    if (!frag) return;
-    page.insertBefore(frag, page.firstChild);
-    if (cfg.hideHero) {
-      var hero = page.querySelector('.opf-hero');
-      if (hero) {
-        var meta = hero.querySelector('#opf-meta');
-        var side = getEl('opf-ph-side-' + id);
-        if (meta && side) side.appendChild(meta);
-        hero.style.display = 'none';
-      }
-    }
-    if (cfg.hideLabel) {
-      var lbl = page.querySelector('.opf-char-wrap > .opf-col > .opf-sec-label') || page.querySelector('.opf-char-wrap > .opf-sec-label');
-      if (lbl) {
-        var nxt = lbl.nextElementSibling;
-        if (nxt && /opf-dim/.test(nxt.className)) nxt.style.display = 'none';
-        lbl.style.display = 'none';
-      }
-    }
-  });
-}
-
-// 命定系统的页内子标签挪进页头
-function opfSkinSubbar() {
-  var sb = getEl('opf-subbar');
-  var active = document.querySelector('.opf-page.active');
-  if (!sb || !active || sb.style.display === 'none') return;
-  var rule = active.querySelector('.opf-ph-rule');
-  if (rule && rule.nextElementSibling !== sb) active.insertBefore(sb, rule.nextSibling);
-}
-
-// ---------- 品牌星标单独包一层，好染成始弦红 ----------
-function opfSkinBrand() {
-  var t = getEl('opf-shell-title');
-  if (!t || t.querySelector('.opf-brand-mark')) return;
-  var m = (t.textContent || '').match(/^(\s*✦\s*)([\s\S]*)$/);
-  if (!m) return;
-  t.textContent = '';
-  var sp = opfSkinEl('span', 'opf-brand-mark', '✦');
-  t.appendChild(sp);
-  t.appendChild(document.createTextNode(' ' + m[2]));
-}
-
-// ---------- 按钮：去 emoji、长句收短、破坏性动作单独标记 ----------
-var OPF_SKIN_ICON_RE = /^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{27F0}-\u{27FF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{25A0}-\u{25FF}\u{2190}-\u{21FF}\u{29C0}-\u{29FF}\u{FE0F}\u{200D}\u{20E3}]+/u;
-var OPF_SKIN_LABELS = {
-  '重跑该步及后续': '重跑', '重跑本段及后续': '重跑',
-  '按方向精修本步': '精修', '该段建议': '建议', '定点修改本段': '改本段'
-};
-function opfSkinButtons() {
-  var list = document.querySelectorAll('#opf-shell button');
-  for (var i = 0; i < list.length; i++) {
-    var b = list[i];
-    if (b.id === 'opf-shell-close') continue;
-    var t = b.textContent || '';
-    var short = OPF_SKIN_LABELS[t.trim()];
-    if (short) { if (!b.title) b.title = t.trim(); b.textContent = short; continue; }
-    var n = t.replace(OPF_SKIN_ICON_RE, '');
-    if (n && n !== t) b.textContent = n;
-  }
-  ['opf-rx-new', 'opf-char-new', 'opf-dest-new', 'opf-atl-wipe', 'opf-atl-new'].forEach(function (id) {
-    var n = getEl(id);
-    if (n) n.classList.add('opf-danger');
-  });
-  // 快速开局的长括号说明收进 title
-  var qs = document.querySelector('#opf-qs-card .opf-qs-toggle');
-  if (qs && !qs.getAttribute('data-opf-short')) {
-    qs.setAttribute('data-opf-short', '1');
-    for (var j = 0; j < qs.childNodes.length; j++) {
-      var node = qs.childNodes[j];
-      if (node.nodeType === 3 && node.textContent.trim()) {
-        if (!qs.title) qs.title = node.textContent.trim();
-        node.textContent = ' 启用快速开局';
-        break;
-      }
-    }
-  }
-}
-
-// ---------- 两栏拆分：startSel 为左栏起点，第二个 .opf-sec 为右栏起点 ----------
-function opfSkinSplit(pageId, startSel, endSel) {
-  var page = getEl('opf-page-' + pageId);
-  if (!page || page.getAttribute('data-opf-split')) return;
-  var wrap = page.querySelector('.opf-char-wrap');
-  if (!wrap) return;
-  page.setAttribute('data-opf-split', '1');
-  var kids = Array.prototype.slice.call(wrap.children);
-  var secs = kids.filter(function (k) { return k.classList.contains('opf-sec'); });
-  if (secs.length < 2) return;
-  var endIdx = kids.indexOf(secs[1]);
-  var startIdx = startSel ? -1 : kids.indexOf(secs[0]);
-  if (startSel) {
-    for (var i = 0; i < kids.length; i++) { if (kids[i].matches(startSel)) { startIdx = i; break; } }
-  }
-  if (endSel) {
-    for (var j = startIdx + 1; j < kids.length; j++) {
-      if (kids[j].matches(endSel)) { endIdx = j; break; }
-    }
-  }
-  if (startIdx < 0 || startIdx >= endIdx) return;
-  var grid = opfSkinEl('div', 'opf-split');
-  var left = opfSkinEl('div', 'opf-split-l');
-  var right = opfSkinEl('div', 'opf-split-r');
-  kids.forEach(function (k, idx) {
-    if (idx >= startIdx && idx < endIdx) left.appendChild(k);
-    else if (idx >= endIdx) right.appendChild(k);
-  });
-  grid.appendChild(left); grid.appendChild(right);
-  wrap.appendChild(grid);
-}
-
-// ---------- 底栏顺序：快速初稿 → 复制 → 导出 → 生成（主操作最右） ----------
-function opfSkinBar() {
-  var bar = getEl('opf-actions');
-  if (!bar) return;
-  ['opf-btn-quick', 'opf-btn-copy', 'opf-btn-save', 'opf-btn-run'].forEach(function (id) {
-    var b = getEl(id);
-    if (b) bar.appendChild(b);
-  });
-}
-
-// ---------- 左侧导航：把草稿收进当前页下面的可展开面板 ----------
-var OPF_SKIN_CREATE = { 'opf-tab-preset': 1, 'opf-tab-char': 1, 'opf-tab-destiny': 1, 'opf-tab-destinyhub': 1 };
-function opfSkinNav() {
-  var nav = getEl('opf-nav');
-  if (!nav) return;
-  try {
-    var th = getSettings().uiTheme || 'frost';
-    if (!nav.getAttribute('data-sub-collapsed') && (th === 'clock' || th === 'astral')) {
-      nav.setAttribute('data-sub-collapsed', '1');   // 顶栏 / 竖脊布局默认收起草稿抽屉
-    }
-  } catch (e) {}
-  var sub = getEl('opf-nav-sub');
-  if (!sub) { sub = document.createElement('div'); sub.id = 'opf-nav-sub'; nav.appendChild(sub); }
-  if (sub.parentNode !== nav) nav.appendChild(sub);      // 曾经被摘出文档时先挂回去
-  var active = nav.querySelector('.opf-tab.active');
-  if (active && sub.previousElementSibling !== active) active.parentNode.insertBefore(sub, active.nextSibling);
-  var pl = getEl('opf-projlist');
-  if (pl && pl.parentNode !== sub) sub.appendChild(pl);
-  if (!active) { nav.classList.remove('opf-fly-open'); return; }
-  var isCreate = !!OPF_SKIN_CREATE[active.id];
-  var collapsed = nav.getAttribute('data-sub-collapsed') === '1';
-  var subOpen = isCreate && !collapsed;
-  sub.classList.toggle('open', subOpen);
-  nav.classList.toggle('opf-sub-closed', !subOpen);
-  // 竖脊布局（桌面）：面板展开时要放开 #opf-nav 的 overflow，否则飞出到脊右侧的面板会被裁掉。
-  // 手机上 96-mobile 已把面板改成抽屉内的静态块，这里不能放开 overflow，否则抽屉滚不动。
-  var mobileShell = false;
-  try { mobileShell = (typeof isMobileShell === 'function') && !!isMobileShell(); } catch (e) {}
-  nav.classList.toggle('opf-fly-open', th === 'clock' && subOpen && !mobileShell);
-}
-
-// ---------- 导航底部：最近草稿（跨三种流水线，按更新时间） ----------
-function opfSkinRecent() {
-  var nav = getEl('opf-nav');
-  if (!nav) return;
-  var box = getEl('opf-nav-recent');
-  if (!box) { box = document.createElement('div'); box.id = 'opf-nav-recent'; }
-  if (box.parentNode !== nav) nav.appendChild(box);
-  var list = [];
-  try {
-    var st = projState();
-    PROJ_TYPES.forEach(function (t) {
-      var g = st[t];
-      (g && g.list || []).forEach(function (p) { list.push({ t: t, p: p }); });
-    });
-  } catch (e) {}
-  list.sort(function (a, b) { return (b.p.updatedAt || 0) - (a.p.updatedAt || 0); });
-  list = list.slice(0, 4);
-  box.textContent = '';
-  var head = opfSkinEl('div', 'nr-head', '最近草稿');
-  box.appendChild(head);
-  if (!list.length) box.appendChild(opfSkinEl('div', 'nr-empty', '还没有草稿'));
-  list.forEach(function (it) {
-    var row = opfSkinEl('div', 'nr-row');
-    row.appendChild(opfSkinEl('span', 'nr-type', PROJ_TYPE_LABEL[it.t] || it.t));
-    row.appendChild(opfSkinEl('span', 'nr-name', it.p.name || '未命名'));
-    row.title = (PROJ_TYPE_LABEL[it.t] || it.t) + ' · ' + (it.p.name || '未命名');
-    row.addEventListener('click', function () {
-      try { switchPage(it.t); projOpen(it.t, it.p.id); } catch (e) { opfErr('recent open', e); }
-    });
-    box.appendChild(row);
-  });
-  if (!getEl('opf-nav-hint')) {
-    var hint = opfSkinEl('div', '', '点当前页可展开/收起草稿');
-    hint.id = 'opf-nav-hint';
-    nav.appendChild(hint);
-  }
-}
-
-function opfSkinNavSync() {
-  try { opfSkinNav(); } catch (e) { opfErr('nav sync', e); }
-}
-
-function opfSkinNavBind() {
-  var nav = getEl('opf-nav');
-  if (!nav || nav.getAttribute('data-nav-bound')) return;
-  nav.setAttribute('data-nav-bound', '1');
-  nav.addEventListener('click', function (ev) {
-    var tab = ev.target && ev.target.closest ? ev.target.closest('.opf-tab') : null;
-    if (!tab) return;
-    var wasActive = tab.classList.contains('active');
-    setTimeout(function () {
-      if (wasActive && OPF_SKIN_CREATE[tab.id]) {
-        var collapsed = nav.getAttribute('data-sub-collapsed') === '1';
-        nav.setAttribute('data-sub-collapsed', collapsed ? '0' : '1');
-      } else {
-        nav.setAttribute('data-sub-collapsed', '0');
-      }
-      opfSkinNav();
-    }, 0);
-  });
-}
-
-// ---------- 界面风格切换 ----------
-var OPF_SKIN_THEMES = [
-  { id: 'frost', label: '霜玻璃' },
-  { id: 'clock', label: '古典机械' },
-  { id: 'astral', label: '神殿几何' }
-];
+// 主题应用：设置里的键保持 frost / astral / clock 向后兼容
 function opfSkinTheme() {
-  var sh = getEl('opf-shell');
+  var sh = getEl("opf-shell");
   if (!sh) return;
-  var t = 'frost';
-  try { t = getSettings().uiTheme || 'frost'; } catch (e) {}
-  sh.classList.toggle('opf-theme-frost', t === 'frost');
-  sh.classList.toggle('opf-theme-clock', t === 'clock');
-  sh.classList.toggle('opf-theme-astral', t === 'astral');
-  // 换风格会改变草稿抽屉的默认开合与定位方式，顺手把导航状态重算一遍
-  try { opfSkinNav(); } catch (e) { opfErr('theme nav', e); }
+  var t = "frost";
+  try { t = getSettings().uiTheme || "frost"; } catch (e) {}
+  if (OPF_SKIN_THEME_IDS.indexOf(t) < 0) t = "frost";
+  for (var i = 0; i < OPF_SKIN_THEMES.length; i++) {
+    sh.classList.toggle("opf-theme-" + OPF_SKIN_THEMES[i].id, OPF_SKIN_THEMES[i].id === t);
+  }
+  try { sh.setAttribute("data-theme", t); } catch (e) {}
+  try { if (typeof opfHudSyncTheme === "function") opfHudSyncTheme(); } catch (e) {}
 }
+
+// 设置页「界面风格」选择器；外观与注入位置和 v1.x 一致（.opf-shx-cfg + .opf-theme-pick）
 function opfSkinThemeUI() {
-  var wrap = document.querySelector('#opf-page-settings .opf-char-wrap');
+  var wrap = document.querySelector("#opf-page-settings .opf-char-wrap");
   if (!wrap) return;
-  var box = getEl('opf-ui-theme');
+  var box = getEl("opf-ui-theme");
   if (!box) {
-    box = document.createElement('div');
-    box.className = 'opf-shx-cfg'; box.id = 'opf-ui-theme';
-    box.appendChild(opfSkinEl('div', 'opf-sec-label', '界面风格'));
-    var pick = opfSkinEl('div', 'opf-theme-pick'); pick.id = 'opf-theme-pick';
+    box = document.createElement("div");
+    box.className = "opf-shx-cfg"; box.id = "opf-ui-theme";
+    box.appendChild(opfSkinEl("div", "opf-sec-label", "界面风格"));
+    var pick = opfSkinEl("div", "opf-theme-pick"); pick.id = "opf-theme-pick";
     box.appendChild(pick);
     wrap.insertBefore(box, wrap.firstChild);
   }
-  var pickEl = getEl('opf-theme-pick');
+  var pickEl = getEl("opf-theme-pick");
   if (!pickEl) return;
-  pickEl.textContent = '';
-  var cur = 'frost';
-  try { cur = getSettings().uiTheme || 'frost'; } catch (e) {}
+  pickEl.textContent = "";
+  var cur = "frost";
+  try { cur = getSettings().uiTheme || "frost"; } catch (e) {}
   OPF_SKIN_THEMES.forEach(function (t) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opf-theme-chip' + (cur === t.id ? ' on' : '');
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opf-theme-chip" + (cur === t.id ? " on" : "");
     b.textContent = t.label;
-    b.addEventListener('click', function () {
-      try { var s = getSettings(); s.uiTheme = t.id; saveSettings(); } catch (e) { opfErr('theme save', e); }
+    b.title = "切换到" + t.label;
+    b.setAttribute("aria-pressed", cur === t.id ? "true" : "false");
+    b.addEventListener("click", function () {
+      try { if (typeof opfSetTheme === "function") { opfSetTheme(t.id, true); } else { var s = getSettings(); s.uiTheme = t.id; saveSettings(); } } catch (e) { opfErr("theme save", e); }
       opfSkinTheme();
       opfSkinThemeUI();
     });
@@ -15515,462 +15681,37 @@ function opfSkinThemeUI() {
   });
 }
 
-// ---------- 2 号：卡片抽屉（点标题栏收起） ----------
-function opfSkinToggleDrawer(card) {
-  if (!card) return;
-  if (card._opfAnimating) return;
-  var open = !card.classList.contains('opf-drawer-closed');
-  card.classList.add('opf-drawer-anim', 'opf-rail-hit');
-  card._opfAnimating = true;
-  var h = card.scrollHeight;
-  if (open) {
-    // 收起：先把高度定住，再压到 0，结束后才真正隐藏内容
-    card.style.maxHeight = h + 'px';
-    card.style.overflow = 'hidden';
-    void card.offsetHeight;
-    card.style.maxHeight = '0px';
-    setTimeout(function () {
-      card.classList.add('opf-drawer-closed');
-      card.style.maxHeight = '';
-      card.style.overflow = '';
-      card.classList.remove('opf-drawer-anim');
-      card._opfAnimating = false;
-    }, 310);
-  } else {
-    card.classList.remove('opf-drawer-closed');
-    card.style.maxHeight = '0px';
-    card.style.overflow = 'hidden';
-    void card.offsetHeight;
-    card.style.maxHeight = h + 'px';
-    setTimeout(function () {
-      card.style.maxHeight = '';
-      card.style.overflow = '';
-      card.classList.remove('opf-drawer-anim');
-      card._opfAnimating = false;
-    }, 320);
-  }
-  setTimeout(function () { card.classList.remove('opf-rail-hit'); }, 340);
-}
-
-function opfSkinDrawerBind() {
-  var sh = getEl('opf-shell');
-  if (!sh || sh.getAttribute('data-drawer')) return;
-  sh.setAttribute('data-drawer', '1');
-  sh.addEventListener('click', function (ev) {
-    if (!/opf-theme-clock/.test(sh.className)) return;
-    var t = ev.target;
-    if (!t || !t.closest) return;
-    if (t.closest('button,input,select,textarea,a,label,.opf-btn')) return;
-    var hd = t.closest('.opf-card-hd');
-    if (!hd) return;
-    var card = hd.closest('.opf-card');
-    if (!card) return;
-    opfSkinToggleDrawer(card);
-  });
-}
-
-// ---------- 3 号：鼠标跟随的镜面高光 ----------
-function opfSkinSheen() {
-  var cards = document.querySelectorAll('#opf-shell .opf-card, #opf-shell .opf-split-l');
-  for (var i = 0; i < cards.length; i++) {
-    var c = cards[i];
-    var has = false;
-    for (var j = 0; j < c.children.length; j++) if (c.children[j].className === 'opf-sheen') { has = true; break; }
-    if (!has) {
-      var sd = document.createElement('div');
-      sd.className = 'opf-sheen';
-      c.appendChild(sd);
-    }
-  }
-}
-function opfSkinSheenBind() {
-  var sh = getEl('opf-shell');
-  if (!sh || sh.getAttribute('data-sheen')) return;
-  sh.setAttribute('data-sheen', '1');
-  sh.addEventListener('pointermove', function (ev) {
-    var t = ev.target;
-    if (!t || !t.closest) return;
-    var c = t.closest('.opf-card, .opf-split-l');
-    if (!c) return;
-    var r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
-    c.style.setProperty('--my', (ev.clientY - r.top) + 'px');
-  }, { passive: true });
-}
-
+// 建壳后的外观入口：只应用主题 + 设置页选择器。样式已在 buildShell 里由 OPF_STYLES_CSS 注入。
 function opfSkinBoot() {
-  if (getEl(NS + '_css_skin')) return;
-  try {
-    var st = document.createElement('style');
-    st.id = NS + '_css_skin';
-    st.textContent = OPF_SKIN_CSS + OPF_LAYOUT_FIX_CSS;
-    document.head.appendChild(st);
-  } catch (e) { opfErr('skin css', e); }
-  try {
-    opfSkinPages();
-    opfSkinSubbar();
-    opfSkinBrand();
-    opfSkinButtons();
-    opfSkinSplit('regex', '#opf-rx-core', '.opf-sec');
-    opfSkinSplit('atelier', null);
-    opfSkinSplit('refine', '#opf-rf-src');
-    opfSkinBar();
-    opfSkinTheme();
-    opfSkinThemeUI();
-    opfSkinNav();
-    opfSkinDrawerBind();
-    opfSkinSheen();
-    opfSkinSheenBind();
-    opfSkinRecent();
-    opfSkinNavBind();
-    opfSkinWatch();
-    try {
-      var pl = getEl('opf-projlist');
-      if (pl && !pl.getAttribute('data-skin-observed')) {
-        pl.setAttribute('data-skin-observed', '1');
-        new MutationObserver(function () {
-          try { opfSkinRecent(); opfSkinNav(); } catch (e) {}
-        }).observe(pl, { childList: true, subtree: true });
-      }
-    } catch (e) {}
-  } catch (e) { opfErr('skin init', e); }
+  try { opfSkinTheme(); } catch (e) { opfErr("skin theme", e); }
+  try { opfSkinThemeUI(); } catch (e) { opfErr("skin theme ui", e); }
 }
 
-// 插件会按状态重绘步骤列表等 DOM：盯住 shell，重绘后把按钮层级再收一遍
-function opfSkinWatch() {
-  var root = getEl('opf-shell');
-  if (!root || root.getAttribute('data-opf-watch')) return;
-  root.setAttribute('data-opf-watch', '1');
-  var t = null;
-  try {
-    new MutationObserver(function () {
-      clearTimeout(t);
-      t = setTimeout(function () { try { opfSkinButtons(); opfSkinSheen(); } catch (e) {} }, 60);
-    }).observe(root, { childList: true, subtree: true });
-  } catch (e) { opfErr('skin watch', e); }
-}
+// 兼容旧调用点（40-shell 的切页曾调用）：子标签定位 / 导航高亮现由 src/styles 与 switchPage 维护。
+function opfSkinSubbar() {}
+function opfSkinNavSync() {}
 
-//@module 96-mobile — 手机端适配 · 外壳与共用件（owner: chrome-css）
+//@module 96-mobile — 布局模式引擎（自动/手机/桌面）+ 手机端外壳接线（v2.0-A）
 // ============================================================================
-// 只写 @media (max-width:720px) 内的覆盖；桌面（>720px）必须一行都不变。
-// 注入在 95-ui-skin 之后（99-boot 里调 injectMobileCSS），所以后写 + !important 能压过皮肤。
-// 97-mobile-pages.js 负责各业务页内部；两边不要互相抢选择器。
-// 契约见 tools/ui-preview/MOBILE-SPEC.md
+// 手机版式的视觉规则已迁到 src/styles/07-mobile.css（含 #opf-shell.opf-layout-mobile /
+// .opf-layout-desktop 强制规则，零 !important、全在 @layer opf-mobile 内）。
+// 本文件不再注入任何 CSS，只保留行为：
+//   · OPF_MOBILE_MEDIA / opfLayoutMode / opfLayoutIsMobile
+//   · opfApplyLayoutMode：给 shell 挂布局类；递归钻进 <style id=NS+"_css_v2"> 的
+//     @layer opf-mobile 块，把 @media 的 mediaText 改成 all / not all（强制模式）；
+//   · opfLayoutPickRender / opfInstallLayoutUI：设置页「界面布局」选择器
+//   · opfBindViewportBottom / opfInstallMobileToolbar / opfInstallMobileExport /
+//     opfInstallBuildTag / injectMobileCSS（接线入口，保留旧名字给 99-boot）
+// 锚点已适配 v2.0-A DOM（不再依赖 .opf-ph / 顶栏 / 导航抽屉）。
 // ============================================================================
-// 手机版式的唯一判定真源：窄屏，或「粗指针 + 宽屏矮高」（横屏手机/小平板）。
-// 96/97 的媒体块、40-shell 的 isMobileShell 都引用它；用户强制模式由 opfApplyLayoutMode 改媒体条件。
-var OPF_MOBILE_MEDIA = "(max-width:720px),(pointer:coarse) and (max-width:1024px) and (max-height:480px)";
+// 手机版式的判定真源：窄屏，或「粗指针 + 宽屏矮高」（横屏手机/小平板）。
+// 与 src/styles/07-mobile.css 的 @media 断点保持一致（820px）。
+var OPF_MOBILE_MEDIA = "(max-width:820px),(pointer:coarse) and (max-width:1024px) and (max-height:480px)";
 
-var MOBILE_CSS = [
-  // 桌面：新控件不占位、不可见（media 外只允许这一类规则）
-  "#opf-nav-toggle{display:none}",
-  "#opf-m-export{display:none}",
-  "#opf-build-tag{display:block;padding:18px 0 6px;font-size:11.5px;letter-spacing:.4px;color:rgba(148,120,122,.85);text-align:center}",
-  "#opf-nav-mask{display:none}",
-  // 设置页「界面布局」新控件的基样式（桌面/手机都要能看；对齐 #opf-ui-theme 的 chip 观感）
-  "#opf-ui-layout{border-top:none!important;padding-top:2px!important}",
-  "#opf-ui-layout .opf-theme-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}",
-  "#opf-ui-layout .opf-theme-chip{cursor:pointer;border-radius:999px;padding:6px 14px;min-height:32px;font-size:12.5px;letter-spacing:.6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(240,228,218,.72);transition:background .14s ease,border-color .14s ease,color .14s ease}",
-  "#opf-ui-layout .opf-theme-chip:hover{background:rgba(255,255,255,.08);color:#fff4ea}",
-  "#opf-ui-layout .opf-theme-chip.on{border-color:rgba(232,206,170,.5);background:rgba(232,206,170,.12);color:#fff3e2}",
-
-  "@media " + OPF_MOBILE_MEDIA + "{",
-
-  // ================= 外壳 & 顶栏 =================
-  // 48px 一行：☰ / 标题(flex) / 传输状态点 / ▤ / ⚙ / ✕
-  "#opf-shell #opf-shell-head{height:48px!important;min-height:48px!important;padding:0 8px!important;gap:6px!important;flex-wrap:nowrap!important;z-index:20!important}",
-  "#opf-shell-head #opf-nav-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;font-size:17px!important;line-height:1!important;border-radius:9px!important}",
-  "#opf-shell #opf-shell-title{flex:1 1 auto!important;min-width:0!important;font-size:15px!important;letter-spacing:1px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;gap:6px!important}",
-  "#opf-shell #opf-shell-title::after{display:none!important}",
-  "#opf-shell #opf-tx-status,#opf-shell #opf-tx-status.opf-tx-status{margin-left:auto!important;flex:none!important;width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;font-size:0!important;line-height:0!important;gap:0!important;justify-content:center!important;overflow:hidden!important}",
-  "#opf-shell #opf-tx-status::before{width:8px!important;height:8px!important;margin:0!important;flex:none!important}",
-  "#opf-shell #opf-chrome-world{flex:none!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;font-size:16px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;white-space:nowrap!important}",
-  "#opf-shell #opf-chrome-settings{flex:none!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;font-size:16px!important;line-height:1!important}",
-  "#opf-shell #opf-shell-close{margin-left:0!important;flex:none!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;font-size:15px!important;line-height:1!important}",
-
-  // ================= 导航抽屉视觉（DOM/开合由 40-shell.js 负责） =================
-  "#opf-shell #opf-shell-body{display:flex!important;flex-direction:row!important;min-height:0!important}",
-  "#opf-shell #opf-pages{flex:1 1 auto!important;min-width:0!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav{position:fixed!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;width:min(86vw,320px)!important;max-width:320px!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;margin:0!important;padding:58px 10px calc(24px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:2px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;z-index:10!important;border:0!important;border-right:1px solid rgba(216,178,116,.22)!important;border-radius:0!important;background:linear-gradient(180deg,rgba(26,14,20,.985),rgba(11,5,9,.99))!important;box-shadow:0 0 40px rgba(0,0,0,.6)!important;transform:translateX(-102%)!important;visibility:hidden!important;transition:transform .22s ease,visibility 0s linear .22s!important}",
-  "#opf-shell.opf-nav-open #opf-shell-body #opf-nav#opf-nav{transform:translateX(0)!important;visibility:visible!important;transition:transform .22s ease!important}",
-  "#opf-shell #opf-nav-mask{display:none!important;position:fixed!important;inset:0!important;z-index:5!important;background:rgba(0,0,0,.55)!important}",
-  "#opf-shell.opf-nav-open #opf-nav-mask{display:block!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-nav-group{display:block!important;flex:none!important;padding:13px 10px 5px!important;font-size:10px!important;letter-spacing:2.2px!important;color:rgba(226,186,132,.6)!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-tab{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:auto!important;min-height:44px!important;flex:none!important;padding:10px 12px!important;margin:0 0 2px!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:rgba(226,202,196,.88)!important;font-size:14px!important;line-height:1.35!important;letter-spacing:.5px!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;writing-mode:horizontal-tb!important;text-orientation:initial!important;gap:0!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-tab:hover{background:rgba(255,235,238,.07)!important;color:#fff!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-tab.active{background:linear-gradient(90deg,rgba(216,178,116,.16),rgba(216,178,116,.03))!important;color:#fbf1e4!important;border-color:transparent!important;box-shadow:inset 2px 0 0 #d8b274!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-tab::before{display:none!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-tab.active::after{right:12px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-sub{position:static!important;display:block!important;width:auto!important;flex:none!important;max-height:0!important;margin:0 0 2px!important;padding:0!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;opacity:1!important;pointer-events:auto!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-sub.open{max-height:420px!important;overflow-y:auto!important;padding:2px 0 4px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-sub #opf-projlist{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:2px!important;padding:4px 0 4px 10px!important;margin:0!important;border-top:1px solid rgba(216,178,116,.14)!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-projlist .opf-proj-head{font-size:11px!important;min-height:24px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-projlist .opf-proj-add{min-width:30px!important;min-height:28px!important;padding:0 8px!important;font-size:14px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-projlist .opf-proj-row{min-height:36px!important;padding:6px 8px!important;border-radius:8px!important;font-size:13px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-projlist .opf-proj-name{font-size:13px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-recent{margin-top:auto!important;padding:10px 4px 4px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-recent .nr-row{min-height:32px!important;font-size:12.5px!important}",
-  "#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-hint{padding:0 6px!important;font-size:10.5px!important}",
-
-  // ================= 页头 .opf-ph =================
-  "#opf-shell .opf-page{min-width:0!important;padding:0!important}",
-  "#opf-shell .opf-ph{padding:16px 14px 10px!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:10px!important;max-width:100%!important}",
-  "#opf-shell .opf-ph-main{min-width:0!important;max-width:100%!important}",
-  "#opf-shell .opf-ph-title{font-size:22px!important;letter-spacing:1px!important;line-height:1.2!important}",
-  "#opf-shell .opf-ph-eyebrow{font-size:10px!important;letter-spacing:2px!important}",
-  "#opf-shell .opf-ph-desc{font-size:12.5px!important;line-height:1.65!important;margin-top:6px!important;max-width:100%!important}",
-  "#opf-shell .opf-ph-side{flex:none!important;width:100%!important;align-items:flex-start!important;padding:0!important}",
-  "#opf-shell .opf-ph-side #opf-meta{width:100%!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:6px!important;padding:0!important;font-size:11.5px!important}",
-  "#opf-shell #opf-meta .tag{font-size:10.5px!important}",
-  "#opf-shell .opf-ph-rule{margin:0 14px!important;max-width:100%!important}",
-
-  // ================= 共用件：卡片 / 按钮 / 输入 =================
-  "#opf-shell .opf-card{padding:12px!important;border-radius:12px!important;min-width:0!important;max-width:100%!important}",
-  "#opf-shell .opf-card-hd{flex-wrap:wrap!important;gap:4px 6px!important;padding-bottom:8px!important;align-items:center!important;min-width:0!important}",
-  "#opf-shell .opf-card-no{font-size:11px!important;min-width:22px!important;height:20px!important}",
-  "#opf-shell .opf-card-t{font-size:15px!important;letter-spacing:.8px!important;min-width:0!important}",
-  "#opf-shell .opf-card-sub{flex:1 1 auto!important;min-width:0!important;font-size:11px!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}",
-  "#opf-shell .opf-sec-label{font-size:12px!important;letter-spacing:1px!important}",
-  "#opf-shell .opf-dim{font-size:12px!important;line-height:1.6!important}",
-  "#opf-shell .opf-opts{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 12px!important;padding:2px 0!important}",
-  "#opf-shell .opf-opt{display:inline-flex!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;font-size:13px!important;min-height:34px!important;line-height:1.45!important;max-width:100%!important}",
-  "#opf-shell .opf-opt input[type=checkbox]{width:17px!important;height:17px!important;flex:none!important}",
-  "#opf-shell .opf-num{width:76px!important;max-width:100%!important;min-height:32px!important;font-size:13.5px!important;padding:5px 7px!important}",
-  "#opf-shell #opf-pname{width:min(200px,58vw)!important;max-width:100%!important;min-height:32px!important;font-size:13.5px!important;padding:5px 7px!important}",
-  "#opf-shell textarea,#opf-shell input[type=text],#opf-shell input[type=password],#opf-shell select{max-width:100%!important}",
-  "#opf-shell #opf-demand{width:100%!important;min-height:96px!important;max-height:38vh!important;font-size:14px!important;line-height:1.55!important;padding:9px 10px!important}",
-  "#opf-shell .opf-char-input{width:100%!important;min-height:44px!important;font-size:14px!important;padding:9px 10px!important}",
-  "#opf-shell .opf-ref-input{flex:1 1 100%!important;min-width:0!important;min-height:38px!important;font-size:13.5px!important;padding:8px 10px!important}",
-  "#opf-shell .opf-step-act{min-height:34px!important;font-size:12.5px!important;padding:5px 10px!important}",
-  "#opf-shell .opf-btn{min-height:40px!important;font-size:14px!important;padding:9px 10px!important}",
-  "#opf-shell .opf-out{min-width:0!important}",
-  // 共用的小按钮（自备条目卡的「选取/编辑/删除」、库列表等）：给足触控高度
-  "#opf-shell .lib-mini{min-height:34px!important;min-width:40px!important;padding:5px 9px!important;font-size:12.5px!important}",
-  "#opf-shell .lib-kitdel{min-width:32px!important;min-height:32px!important;font-size:13px!important}",
-  "#opf-shell .lib-chip button{min-width:26px!important;min-height:30px!important;font-size:12px!important}",
-  "#opf-shell #opf-json-out{max-height:42vh!important;font-size:12px!important;line-height:1.5!important}",
-
-  // ================= 底部操作条（全宽 + 安全区） =================
-  "#opf-shell #opf-page-preset #opf-actions{position:sticky!important;left:auto!important;right:auto!important;top:0!important;bottom:auto!important;width:100%!important;max-width:none!important;margin:0 0 10px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:4!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;border:0!important;border-top:1px solid rgba(216,178,116,.22)!important;border-radius:0!important;background:linear-gradient(180deg,rgba(28,16,22,.96),rgba(12,6,10,.98))!important;box-shadow:0 -8px 24px rgba(0,0,0,.4)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}",
-  "#opf-shell #opf-page-preset #opf-actions::before{display:none!important}",
-  "#opf-shell #opf-page-preset #opf-actions .opf-btn{flex:1 1 calc(50% - 6px)!important;min-width:0!important;min-height:40px!important;font-size:13.5px!important;padding:8px 6px!important;letter-spacing:.5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}",
-
-  // ================= 开局预设页 =================
-  // 皮肤在 #opf-page-preset #opf-body 上后置了 grid 双栏（minmax(310px,392px)），
-  // 手机必须用更高特异性 + !important 强制单列纵向，否则 390px 下横向溢出 +100~297px。
-  "#opf-shell #opf-page-preset #opf-body{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:12px!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0 14px 18px!important;overflow-x:hidden!important;min-width:0!important}",
-  "#opf-shell #opf-page-preset #opf-body>*{min-width:0!important;max-width:100%!important}",
-  // 单列后把主流程提到最上面：01/02（左栏）→ 03/04（右栏）→ QS 快速开局 → ST 故事基调（桌面上的辅助件）
-  "#opf-shell #opf-page-preset #opf-body>.opf-col-a{order:1!important}",
-  "#opf-shell #opf-page-preset #opf-body>.opf-col-b{order:2!important}",
-  "#opf-shell #opf-page-preset #opf-body>#opf-qs-card{order:3!important}",
-  "#opf-shell #opf-page-preset #opf-body>#opf-story-card{order:4!important}",
-  "#opf-shell #opf-page-preset #opf-body>.opf-col{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;min-width:0!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-story-list{grid-template-columns:1fr!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-tone-btn{height:auto!important;min-height:44px!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-steps{max-height:none!important;overflow:visible!important;padding:0!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-step-head{flex-wrap:wrap!important;row-gap:4px!important;padding:8px!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-step-title{min-width:0!important;flex:1 1 120px!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-step-body{padding:4px 10px 9px 12px!important;font-size:13px!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-step-ref-row{flex-wrap:wrap!important}",
-  "#opf-shell #opf-page-preset #opf-body #opf-qs-card .opf-qs-toggle{font-size:13.5px!important}",
-  "#opf-shell #opf-page-preset #opf-body .opf-resum-row{flex-wrap:wrap!important}",
-
-  // ================= 自备开局页 =================
-  "#opf-shell #opf-page-library .opf-char-wrap{display:flex!important;flex-direction:column!important;gap:12px!important;max-width:100%!important;padding:0 14px 24px!important}",
-  "#opf-shell #opf-page-library .opf-char-wrap .opf-col{min-width:0!important;gap:12px!important}",
-  "#opf-shell #opf-page-library .opf-char-tools{flex-wrap:wrap!important;gap:6px!important}",
-  "#opf-shell #opf-page-library .opf-char-tools .opf-btn{flex:1 1 140px!important;min-height:40px!important;font-size:13px!important}",
-  "#opf-shell #opf-page-library .lib-kitlist{max-height:none!important}",
-  "#opf-shell #opf-page-library .lib-kitrow{min-height:44px!important;padding:8px 6px!important}",
-  "#opf-shell #opf-page-library .lib-kitname{font-size:14px!important}",
-  "#opf-shell #opf-page-library .lib-entry{min-height:40px!important;padding:8px 4px!important}",
-  "#opf-shell #opf-page-library .lib-entry-name{font-size:14px!important}",
-  "#opf-shell #opf-page-library .lib-field input,#opf-shell #opf-page-library .lib-field select,#opf-shell #opf-page-library .lib-field textarea{font-size:14px!important;min-height:38px!important;padding:8px 10px!important}",
-  "#opf-shell #opf-page-library .lib-field textarea{min-height:88px!important}",
-  "#opf-shell #opf-page-library .lib-chip span{max-width:56vw!important}",
-  "#opf-shell #opf-page-library .opf-lib-editor-hd{flex-wrap:wrap!important}",
-
-  // ================= 世界书页 =================
-  "#opf-shell #opf-page-world.active{display:flex!important;flex-direction:column!important;overflow:hidden!important}",
-  "#opf-shell #opf-page-world .opf-ph{flex:none!important}",
-  "#opf-shell #opf-page-world .opf-ph-rule{flex:none!important}",
-  "#opf-shell #opf-page-world #opf-lside{position:static!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;top:auto!important;bottom:auto!important;left:auto!important;transform:none!important;overflow:hidden!important;padding:0 14px 14px!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:auto!important;font-size:13px!important}",
-  "#opf-shell #opf-page-world #opf-lside-head{padding:10px 0 8px!important;font-size:14px!important;gap:8px!important}",
-  "#opf-shell #opf-page-world .opf-lside-ico{min-width:36px!important;min-height:36px!important;font-size:14px!important;border-radius:8px!important}",
-  "#opf-shell #opf-page-world #opf-lside-tools{gap:6px!important;padding:4px 0 6px!important}",
-  "#opf-shell #opf-page-world #opf-lside-tools .opf-step-act{min-height:36px!important;font-size:12.5px!important}",
-  "#opf-shell #opf-page-world #opf-lside-filter{flex:1 1 100%!important;width:100%!important;margin:2px 0!important;min-height:38px!important;font-size:13px!important;padding:8px 10px!important}",
-  "#opf-shell #opf-page-world #opf-lside-cat{flex:1 1 100%!important;min-width:0!important;min-height:38px!important;font-size:13px!important;padding:8px 8px!important}",
-  "#opf-shell #opf-page-world #opf-lside-count{width:auto!important;padding:4px 0!important;font-size:11.5px!important}",
-  "#opf-shell #opf-page-world #opf-lside-list{padding:2px 0 8px!important}",
-  "#opf-shell #opf-page-world .opf-wi-row{min-height:40px!important;align-items:center!important;padding:6px 4px!important;font-size:12.5px!important}",
-  "#opf-shell #opf-page-world .opf-wi-row input{width:18px!important;height:18px!important;margin-top:0!important;flex:none!important}",
-  "#opf-shell #opf-page-world .opf-wi-cat{font-size:12px!important;padding:4px 9px!important;line-height:1.5!important}",
-  "#opf-shell #opf-page-world .opf-wi-cat-row{margin:8px 0 3px!important;gap:6px!important}",
-  "#opf-shell #opf-page-world .opf-cat-all{min-height:30px!important;padding:3px 9px!important;font-size:11.5px!important}",
-  "#opf-shell #opf-page-world .opf-wi-sub{min-height:34px!important;font-size:12px!important;padding:5px 9px!important}",
-  "#opf-shell #opf-page-world .opf-lside-hint{font-size:12.5px!important;line-height:1.6!important;padding:10px 2px!important}",
-
-  // ================= 设置页 =================
-  "#opf-shell #opf-page-settings .opf-char-wrap{display:block!important;max-width:100%!important;padding:0 14px 24px!important}",
-  "#opf-shell #opf-page-settings .opf-shx-cfg{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:2px 0 6px!important}",
-  "#opf-shell #opf-page-settings .opf-shx-cfg .opf-opt{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;width:100%!important;font-size:13px!important;min-height:0!important}",
-  "#opf-shell #opf-page-settings .opf-ref-input,#opf-shell #opf-page-settings select.opf-ref-input,#opf-shell #opf-page-settings input.opf-ref-input{width:100%!important;min-width:0!important;flex:1 1 100%!important;min-height:38px!important;font-size:14px!important;padding:9px 10px!important}",
-  "#opf-shell #opf-page-settings .opf-opt{font-size:13px!important;min-height:34px!important}",
-  "#opf-shell #opf-page-settings .opf-sec-label{font-size:12.5px!important;letter-spacing:1px!important}",
-  "#opf-shell #opf-page-settings .opf-dim{font-size:12.5px!important;line-height:1.6!important}",
-  "#opf-shell #opf-page-settings #opf-set-status{font-size:12.5px!important}",
-  "#opf-shell #opf-page-settings #opf-rx-modelall{max-height:46vh!important;font-size:12px!important}",
-  "#opf-shell #opf-page-settings #opf-rx-modelall-wrap{max-width:100%!important}",
-  "#opf-ui-theme .opf-theme-pick{display:flex!important;flex-wrap:wrap!important;gap:8px!important}",
-  "#opf-ui-theme .opf-theme-chip{flex:1 1 30%!important;min-height:38px!important;font-size:13px!important}",
-  "#opf-ui-layout .opf-theme-pick{gap:8px!important}",
-  "#opf-ui-layout .opf-theme-chip{flex:1 1 30%!important;min-height:38px!important;font-size:13px!important}",
-  "#opf-shell #opf-page-settings .opf-sec{margin-top:12px!important}",
-
-  // ================= 强制手机时的大屏居中 =================
-  // 只有用户手动选「手机」（#opf-shell.opf-force-mobile）才限宽居中；auto 手机版不吃这条，保持全宽。
-  "#opf-shell.opf-force-mobile .opf-page{max-width:860px!important;margin:0 auto!important}",
-  "#opf-shell.opf-force-mobile #opf-page-preset #opf-body{max-width:860px!important;margin:0 auto!important}",
-  "#opf-shell.opf-force-mobile #opf-page-preset #opf-actions{max-width:860px!important;left:50%!important;right:auto!important;width:100%!important;transform:translateX(-50%)!important}",
-
-  "#opf-shell .opf-m-export{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-height:42px!important;margin-top:8px!important;border-radius:10px!important;border:1px solid rgba(216,178,116,.38)!important;background:linear-gradient(180deg,rgba(216,178,116,.14),rgba(216,178,116,.06))!important;color:#f2e7de!important;font-size:13.5px!important;letter-spacing:.5px!important;cursor:pointer!important}",
-  "}",
-
-
-  "@media (max-width:380px){",
-  // 320~380：顶栏与底栏再收紧一点
-  "#opf-shell #opf-shell-head{padding:0 6px!important;gap:4px!important}",
-  "#opf-shell-head #opf-nav-toggle{width:34px!important;height:34px!important;min-width:34px!important;font-size:16px!important}",
-  "#opf-shell #opf-shell-title{font-size:14px!important;letter-spacing:.5px!important}",
-  "#opf-shell #opf-tx-status,#opf-shell #opf-tx-status.opf-tx-status{width:32px!important;min-width:32px!important;height:32px!important}",
-  "#opf-shell #opf-chrome-world,#opf-shell #opf-chrome-settings,#opf-shell #opf-shell-close{width:34px!important;min-width:34px!important;height:34px!important;font-size:14px!important}",
-  "#opf-shell #opf-page-preset #opf-actions .opf-btn{font-size:12.5px!important;min-height:38px!important}",
-  "#opf-shell .opf-ph-title{font-size:20px!important}",
-  "}",
-  "@media " + OPF_MOBILE_MEDIA + " and (max-height:700px){#opf-shell #opf-shell-body #opf-nav#opf-nav{padding-top:52px!important}#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-nav-group{padding:9px 10px 3px!important}#opf-shell #opf-shell-body #opf-nav#opf-nav .opf-tab{min-height:40px!important;padding:8px 12px!important}#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-recent{padding-top:6px!important}#opf-shell #opf-shell-body #opf-nav#opf-nav #opf-nav-recent .nr-row{min-height:28px!important}}",
-].join("");
-
-// 手机浏览器地址栏/底部工具栏会盖住 position:fixed 的底栏（iOS Safari 尤甚）：
-// 用 visualViewport 把「布局视口底部」和「能看见的底边」的差写成 CSS 变量，供底栏 bottom 使用。
-function opfBindViewportBottom() {
-  if (typeof window === "undefined") return;
-  var root = document.documentElement;
-  function apply() {
-    var gap = 0;
-    try {
-      var vv = window.visualViewport;
-      if (vv) {
-        gap = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
-      }
-    } catch (e) { gap = 0; }
-    if (!isFinite(gap) || gap < 0) gap = 0;
-    if (gap > 240) gap = 240;           // 键盘/异常值时别把底栏顶到屏幕中间
-    try { root.style.setProperty("--opf-vv-bottom", gap + "px"); } catch (e) {}
-  }
-  apply();
-  try {
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", apply);
-      window.visualViewport.addEventListener("scroll", apply);
-    }
-    window.addEventListener("resize", apply);
-    window.addEventListener("orientationchange", function () { setTimeout(apply, 120); });
-  } catch (e) { opfErr("viewport bottom", e); }
-}
-
-// 手机：把操作条从 #opf-root 末尾搬到页头下方，用 sticky top 常驻顶部；
-// 这样不依赖 position:fixed，浏览器地址栏/工具栏盖不到，也不靠 bottom 定位。
-function opfInstallMobileToolbar() {
-  var actions = getEl("opf-actions");
-  var page = getEl("opf-page-preset");
-  if (!actions || !page) return;
-  var mobile = (typeof opfLayoutIsMobile === "function") ? !!opfLayoutIsMobile() : true;
-  if (!opfInstallMobileToolbar._bound && typeof window !== "undefined") {
-    opfInstallMobileToolbar._bound = true;
-    var reflow = function () { try { opfInstallMobileToolbar(); } catch (e) {} };
-    window.addEventListener("resize", reflow);
-    window.addEventListener("orientationchange", function () { setTimeout(reflow, 150); });
-  }
-  if (!actions.__opfHome) {
-    actions.__opfHome = { parent: actions.parentNode, next: actions.nextSibling };
-  }
-  if (mobile) {
-    var anchor = page.querySelector(".opf-ph") || page.firstElementChild;
-    if (anchor && anchor.parentNode === page) {
-      if (anchor.nextSibling !== actions) page.insertBefore(actions, anchor.nextSibling);
-    } else if (actions.parentNode !== page) {
-      page.insertBefore(actions, page.firstChild);
-    }
-  } else if (actions.__opfHome && actions.__opfHome.parent) {
-    if (actions.parentNode !== actions.__opfHome.parent || actions.nextSibling !== actions.__opfHome.next) {
-      actions.__opfHome.parent.insertBefore(actions, actions.__opfHome.next);
-    }
-  }
-}
-
-// 手机端顶部兜底导出：底栏被浏览器工具栏/刘海挡住时也点得到
-function opfInstallMobileExport() {
-  // 操作条已经搬到页头下方常驻；这里只在「04 预设 JSON」卡里再放一个内容流里的导出兜底
-  try {
-    var out = document.querySelector("#opf-page-preset #opf-json-out");
-    var outBox = out && out.parentNode;
-    if (outBox && !getEl("opf-m-export2")) {
-      var b2 = document.createElement("button");
-      b2.type = "button";
-      b2.id = "opf-m-export2";
-      b2.className = "opf-m-export";
-      b2.textContent = "⬇ 导出 .preset.json";
-      b2.addEventListener("click", function () {
-        try { if (typeof downloadPreset === "function") { downloadPreset(); return; } } catch (e) {}
-        var save = getEl("opf-btn-save");
-        if (save) save.click();
-      });
-      outBox.appendChild(b2);
-    }
-  } catch (e) { opfErr("mobile export", e); }
-}
-// 设置页版本标记：一眼确认手机加载的是哪一版（查缓存/旧包用）
-function opfInstallBuildTag() {
-  var wrap = document.querySelector("#opf-page-settings .opf-char-wrap");
-  if (!wrap || getEl("opf-build-tag")) return;
-  var d = document.createElement("div");
-  d.id = "opf-build-tag";
-  d.className = "opf-build-tag";
-  d.textContent = "版本 v" + (typeof OPF_VERSION !== "undefined" ? OPF_VERSION : "?") + " · " +
-    (window.matchMedia && typeof OPF_MOBILE_MEDIA === "string" && window.matchMedia(OPF_MOBILE_MEDIA).matches ? "手机版式" : "桌面版式");
-  wrap.appendChild(d);
-}
-
-function injectMobileCSS() {
-  if (!getEl(NS + "_css_mobile")) {
-    try {
-      var st = document.createElement("style");
-      st.id = NS + "_css_mobile";
-      st.textContent = MOBILE_CSS + (typeof MOBILE_PAGES_CSS === "string" ? MOBILE_PAGES_CSS : "");
-      document.head.appendChild(st);
-    } catch (e) { opfErr("mobile css", e); }
-  }
-  // 注入完立刻接线：应用当前布局模式 + 往设置页塞「界面布局」选择器
-  try { opfApplyLayoutMode(); } catch (e) { opfErr("layout mode", e); }
-  try { opfBindViewportBottom(); } catch (e) { opfErr("viewport bottom", e); }
-  try { opfInstallMobileToolbar(); } catch (e) { opfErr("mobile toolbar", e); }
-  try { opfInstallMobileExport(); } catch (e) { opfErr("mobile export", e); }
-  try { opfInstallBuildTag(); } catch (e) { opfErr("build tag", e); }
-  try { opfInstallLayoutUI(); } catch (e) { opfErr("layout ui", e); }
-}
-
-// ============================================================================
-// 布局模式（自动 / 手机 / 桌面）—— 只控制 96/97 的手机媒体块是否生效
-//   auto：交给浏览器按 OPF_MOBILE_MEDIA 判断
-//   mobile：把手机媒体块改成 all，任何宽度都走手机版式
-//   desktop：改成 not all，任何宽度都走桌面版式（窄屏可能溢出，属用户自选）
-// 380px 那块保持纯宽度，不受模式影响。
-// ============================================================================
+// ---------------- 布局模式（自动 / 手机 / 桌面） ----------------
 var OPF_LAYOUT_MODES = [
   { id: "auto", label: "自动（跟随屏幕）", hint: "窄屏或横屏粗指针设备自动用手机版式" },
-  { id: "mobile", label: "手机", hint: "任何屏幕都强制手机版式（单列 + 抽屉导航）" },
+  { id: "mobile", label: "手机", hint: "任何屏幕都强制手机版式（单列 + 底部 rail）" },
   { id: "desktop", label: "桌面", hint: "任何屏幕都强制桌面版式" }
 ];
 function opfLayoutMode() {
@@ -15987,37 +15728,59 @@ function opfLayoutIsMobile() {
   try { return !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia(OPF_MOBILE_MEDIA).matches); }
   catch (e) { return false; }
 }
+// 递归遍历样式表规则，进入 @layer 块；fn(rule, layerName)
+function opfWalkCssRules(list, layer, fn) {
+  if (!list) return;
+  for (var i = 0; i < list.length; i++) {
+    var rule = list[i];
+    if (!rule) continue;
+    var next = layer;
+    try {
+      // CSSLayerBlockRule：有 name（层名）+ cssRules
+      if (rule.cssRules && typeof rule.name === "string" && /^opf-/.test(rule.name)) next = rule.name;
+    } catch (e) {}
+    try { if (rule.media && typeof rule.media.mediaText === "string") fn(rule, next); } catch (e) {}
+    try { if (rule.cssRules && rule.cssRules.length) opfWalkCssRules(rule.cssRules, next, fn); } catch (e) {}
+  }
+}
+function opfLayoutStyleEl() {
+  try { return getEl(NS + "_css_v2"); } catch (e) { return null; }
+}
 function opfApplyLayoutMode() {
   var mode = opfLayoutMode();
   var sh = getEl("opf-shell");
+  var mobile = opfLayoutIsMobile();
   if (sh && sh.classList) {
     sh.classList.toggle("opf-force-mobile", mode === "mobile");
     sh.classList.toggle("opf-force-desktop", mode === "desktop");
+    // 新样式（07-mobile.css）用这两个类承载强制模式
+    sh.classList.toggle("opf-layout-mobile", mobile);
+    sh.classList.toggle("opf-layout-desktop", !mobile);
   }
-  // 遍历手机样式表，只改「含 720px / pointer:coarse」的那几个顶层 media 块（96 与 97 共用同一个 style）
+  // 只改 @layer opf-mobile 里的 @media（380px 窄机细调那块保持纯宽度，不受模式影响）
+  // 注：手机版 .opf-canvas 的 height:auto/min-height:0 由 src/styles/07-mobile.css 提供，这里不再内联兜底。
   var rules = [];
   try {
-    var st = getEl(NS + "_css_mobile");
+    var st = opfLayoutStyleEl();
     if (st && st.sheet) rules = st.sheet.cssRules || [];
   } catch (e) { rules = []; }
-  for (var i = 0; i < rules.length; i++) {
-    var rule = rules[i];
-    if (!rule || !rule.media || typeof rule.media.mediaText !== "string") continue;
-    var text = rule.media.mediaText;
+  opfWalkCssRules(rules, "", function (rule, layer) {
+    if (layer !== "opf-mobile") return;
+    var text = "";
+    try { text = rule.media && rule.media.mediaText || ""; } catch (e) { return; }
+    if (!text) return;
     if (!rule.__opfOrig) {
-      if (text.indexOf("720px") < 0 && text.indexOf("pointer:coarse") < 0) continue;
-      rule.__opfOrig = text;
+      if (text.indexOf("380px") >= 0) return;
+      if (text.indexOf("820px") < 0 && text.indexOf("720px") < 0 && text.indexOf("pointer:coarse") < 0) return;
+      try { rule.__opfOrig = text; } catch (e) { return; }
     }
     try {
       if (mode === "mobile") rule.media.mediaText = "all";
       else if (mode === "desktop") rule.media.mediaText = "not all";
       else rule.media.mediaText = rule.__opfOrig;
     } catch (e) { opfErr("layout media", e); }
-  }
-  // 让 ▤/☰ 的内联显隐跟上（40-shell 的 syncMobileChrome 会读 opfLayoutIsMobile）
-  try { if (typeof syncMobileChrome === "function") syncMobileChrome(); } catch (e) {}
-  // 非手机版式下收起抽屉
-  if (!opfLayoutIsMobile() && typeof closeMobileNav === "function") { try { closeMobileNav(); } catch (e) {} }
+  });
+  try { opfBuildTagSync(); } catch (e) {}
   try { if (typeof opfInstallMobileToolbar === "function") opfInstallMobileToolbar(); } catch (e) {}
 }
 function opfLayoutPickRender() {
@@ -16058,7 +15821,7 @@ function opfInstallLayoutUI() {
     pick.className = "opf-theme-pick";
     pick.id = "opf-layout-pick";
     box.appendChild(pick);
-    // 插在「界面风格」块之后；还没建就先放最前（95 皮肤随后会把风格块插到 wrap 首位，顺序仍是风格→布局）
+    // 插在「界面风格」块之后；字号块（40-shell 注入）此时也挂在 style 块后面，保持风格→布局→字号
     var theme = getEl("opf-ui-theme");
     if (theme && theme.parentNode === wrap) {
       if (theme.nextSibling) wrap.insertBefore(box, theme.nextSibling);
@@ -16070,133 +15833,128 @@ function opfInstallLayoutUI() {
   opfLayoutPickRender();
 }
 
-//@module 97-mobile-pages — 手机端适配 · 各业务页（owner: page-css）
-// ============================================================================
-// 二创角色 / 命定系统 / 正则工坊 / 与始弦聊天 / 核心精修 / 造物工坊
-// 只写 @media (max-width:720px) 内的覆盖；桌面（>720px）必须一行都不变。
-// 由 96-mobile.js 的 injectMobileCSS() 一并注入（96 之后，能压过皮肤）。
-// 共用件（顶栏/页头/卡片/按钮/输入/底部条）归 96-mobile.js；这里只做这六页的页内结构。
-// 契约见 tools/ui-preview/MOBILE-SPEC.md
-// ============================================================================
-
-// 六个业务页的容器前缀：所有共用规则都挂在具体页 id 下面，绝不影响其它页与桌面
-var MP_PAGES = ["#opf-page-char", "#opf-page-destiny", "#opf-page-regex", "#opf-page-refine", "#opf-page-atelier", "#opf-page-shixian"];
-function mpSel(sel) {
-  var out = [];
-  for (var i = 0; i < MP_PAGES.length; i++) out.push(MP_PAGES[i] + " " + sel);
-  return out.join(",");
+// ---------------- 手机端：可视区底部变量 ----------------
+function opfBindViewportBottom() {
+  if (typeof window === "undefined") return;
+  var root = document.documentElement;
+  function apply() {
+    var gap = 0;
+    try {
+      var vv = window.visualViewport;
+      if (vv) gap = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
+    } catch (e) { gap = 0; }
+    if (!isFinite(gap) || gap < 0) gap = 0;
+    if (gap > 240) gap = 240;
+    try { root.style.setProperty("--opf-vv-bottom", gap + "px"); } catch (e) {}
+  }
+  apply();
+  try {
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", apply);
+      window.visualViewport.addEventListener("scroll", apply);
+    }
+    window.addEventListener("resize", apply);
+    window.addEventListener("orientationchange", function () { setTimeout(apply, 120); });
+  } catch (e) { opfErr("viewport bottom", e); }
 }
 
-// 媒体条件：96 会定义 OPF_MOBILE_MEDIA（布局模式可切「自动 / 强制」）；
-// 单独加载 97 时退回 720 宽断点，避免 ReferenceError 把整份 MOBILE_PAGES_CSS 拖死。
-var _mpMQ = (typeof OPF_MOBILE_MEDIA === "string" ? OPF_MOBILE_MEDIA : "(max-width:720px)");
+// ---------------- 手机端：操作条搬进内容流顶部（不再依赖 .opf-ph） ----------------
+// v2.0-A DOM：.opf-canvas 是滚动容器，#opf-page-preset > #opf-root > (#opf-body, #opf-actions)。
+// 手机版式把 #opf-actions 提到页面最前（canvas 滚动时跟随内容），桌面版式放回 #opf-root 末尾。
+function opfInstallMobileToolbar() {
+  var actions = getEl("opf-actions");
+  var page = getEl("opf-page-preset");
+  if (!actions || !page) return;
+  var mobile = opfLayoutIsMobile();
+  if (!opfInstallMobileToolbar._bound && typeof window !== "undefined") {
+    opfInstallMobileToolbar._bound = true;
+    var reflow = function () { try { opfInstallMobileToolbar(); } catch (e) {} };
+    window.addEventListener("resize", reflow);
+    window.addEventListener("orientationchange", function () { setTimeout(reflow, 150); });
+  }
+  if (!actions.__opfHome) {
+    actions.__opfHome = { parent: actions.parentNode, next: actions.nextSibling };
+  }
+  if (mobile) {
+    // 新外壳没有 .opf-ph：锚到 #opf-root / 页面第一个子节点，放到页面顶部
+    var anchor = page.querySelector("#opf-root") || page.firstElementChild;
+    if (anchor && anchor.parentNode === page) {
+      if (anchor.previousSibling !== actions) page.insertBefore(actions, anchor);
+    } else if (actions.parentNode !== page) {
+      page.insertBefore(actions, page.firstChild);
+    }
+  } else if (actions.__opfHome && actions.__opfHome.parent) {
+    if (actions.parentNode !== actions.__opfHome.parent || actions.nextSibling !== actions.__opfHome.next) {
+      actions.__opfHome.parent.insertBefore(actions, actions.__opfHome.next);
+    }
+  }
+}
 
-var MOBILE_PAGES_CSS = [
-  "@media " + _mpMQ + "{",
+// 手机端顶部兜底导出：底栏被浏览器工具栏/刘海挡住时也点得到
+function opfInstallMobileExport() {
+  try {
+    var out = document.querySelector("#opf-page-preset #opf-json-out");
+    var outBox = out && out.parentNode;
+    if (outBox && !getEl("opf-m-export2")) {
+      var b2 = document.createElement("button");
+      b2.type = "button";
+      b2.id = "opf-m-export2";
+      b2.className = "opf-m-export";
+      b2.textContent = "⬇ 导出 .preset.json";
+      b2.addEventListener("click", function () {
+        try { if (typeof downloadPreset === "function") { downloadPreset(); return; } } catch (e) {}
+        var save = getEl("opf-btn-save");
+        if (save) save.click();
+      });
+      outBox.appendChild(b2);
+    }
+  } catch (e) { opfErr("mobile export", e); }
+}
+// 设置页版本标记：一眼确认加载的是哪一版、哪种版式
+function opfBuildTagSync() {
+  var d = getEl("opf-build-tag");
+  if (!d) return;
+  var mode = opfLayoutMode();
+  var layout = opfLayoutIsMobile() ? "手机版式" : "桌面版式";
+  var modeTxt = mode === "auto" ? "自动" : (mode === "mobile" ? "强制手机" : "强制桌面");
+  d.textContent = "版本 v" + (typeof OPF_VERSION !== "undefined" ? OPF_VERSION : "?") + " · " + layout + " · " + modeTxt;
+}
+function opfInstallBuildTag() {
+  var wrap = document.querySelector("#opf-page-settings .opf-char-wrap");
+  if (!wrap || getEl("opf-build-tag")) return;
+  var d = document.createElement("div");
+  d.id = "opf-build-tag";
+  d.className = "opf-build-tag";
+  wrap.appendChild(d);
+  opfBuildTagSync();
+}
 
-  // ---------- ① 六页公共骨架 ----------
-  // 页容器：占满内容区（皮肤的 max-width:980/1500 与 30px 大留白在手机上收掉）
-  mpSel(".opf-char-wrap") + "{width:100%!important;max-width:100%!important;margin:0!important;padding:4px 10px 26px!important;box-sizing:border-box!important}",
-  // 输入框 / 输出框 / 预览块：一律不许撑破容器
-  mpSel(".opf-char-input") + "," + mpSel(".opf-ref-input") + "," + mpSel(".opf-box") + "," + mpSel(".opf-rx-preview") + "," + mpSel(".opf-char-report") + "{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}",
-  mpSel(".opf-char-input") + "," + mpSel(".opf-ref-input") + "{width:100%!important}",
-  // 长输出框 ≈50dvh；评审/报告类短框封顶，避免一屏全是黑框
-  mpSel(".opf-box") + "{max-height:46dvh!important;min-height:72px!important;overflow:auto!important}",
-  "#opf-char-out,#opf-dest-out{max-height:52dvh!important;min-height:150px!important}",
-  "#opf-char-report,#opf-dest-report,#opf-dest-reviewbox{max-height:38dvh!important;min-height:68px!important}",
-  // 工具按钮：两列换行，触控高度 ≥42px（皮肤把高度压到 32）
-  mpSel(".opf-char-tools") + "{gap:8px!important;width:100%!important}",
-  mpSel(".opf-char-tools .opf-btn") + "{flex:1 1 calc(50% - 4px)!important;max-width:calc(50% - 4px)!important;width:auto!important;height:auto!important;min-height:42px!important;padding:6px 8px!important;font-size:12.5px!important;line-height:1.35!important;white-space:normal!important}",
-  mpSel(".opf-char-tools .opf-btn:only-child") + "{flex:1 1 100%!important;max-width:100%!important}",
-  "#opf-page-char .opf-char-copyrow .opf-btn,#opf-page-destiny .opf-char-copyrow .opf-btn{flex:1 1 100%!important;max-width:none!important;width:100%!important;min-height:42px!important}",
+// ---------------- 接线入口（99-boot 在 buildShell 之后调用；不再注入 CSS） ----------------
+function injectMobileCSS() {
+  try { opfApplyLayoutMode(); } catch (e) { opfErr("layout mode", e); }
+  try { opfBindViewportBottom(); } catch (e) { opfErr("viewport bottom", e); }
+  try { opfInstallMobileToolbar(); } catch (e) { opfErr("mobile toolbar", e); }
+  try { opfInstallMobileExport(); } catch (e) { opfErr("mobile export", e); }
+  try { opfInstallBuildTag(); } catch (e) { opfErr("build tag", e); }
+  try { opfInstallLayoutUI(); } catch (e) { opfErr("layout ui", e); }
+  // 自动模式下跟随视口变化重算布局类（防抖，不做高频轮询）
+  if (!injectMobileCSS._bound && typeof window !== "undefined") {
+    injectMobileCSS._bound = true;
+    var t = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(t);
+      t = setTimeout(function () { try { opfApplyLayoutMode(); } catch (e) {} }, 160);
+    });
+  }
+}
 
-  // ---------- ② 二创角色 / 命定系统：双栏 → 单列 ----------
-  "#opf-page-char .opf-char-wrap.opf-2col,#opf-page-destiny .opf-char-wrap.opf-2col{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:12px!important;width:100%!important;max-width:100%!important}",
-  "#opf-page-char .opf-char-wrap.opf-2col>.opf-col,#opf-page-destiny .opf-char-wrap.opf-2col>.opf-col{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;gap:10px!important}",
-  // 皮肤给左栏的 sticky + 内部滚动在手机上必须取消，否则左栏变成一条独立滚动的小窗口
-  "#opf-page-char .opf-char-wrap.opf-2col>.opf-col-a,#opf-page-destiny .opf-char-wrap.opf-2col>.opf-col-a{position:static!important;top:auto!important;max-height:none!important;overflow:visible!important;padding:12px!important;border-radius:12px!important}",
-  "#opf-dest-ejswrap{font-size:12px!important;line-height:1.6!important;padding:8px 10px!important;align-items:flex-start!important}",
-  "#opf-dest-ejswrap input{width:18px!important;height:18px!important;margin-top:1px!important}",
-
-  // ---------- ③ 拆分页（正则 / 精修 / 造物）：左输入右产出 → 纵向 ----------
-  mpSel(".opf-split") + "{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:12px!important;width:100%!important;max-width:100%!important}",
-  mpSel(".opf-split-l") + "{position:static!important;top:auto!important;max-height:none!important;overflow:visible!important;width:100%!important;padding:12px!important;box-sizing:border-box!important;gap:9px!important}",
-  mpSel(".opf-split-r") + "{width:100%!important;min-width:0!important;gap:10px!important}",
-  "#opf-page-regex .opf-split-l .opf-char-input{min-height:128px!important}",
-  "#opf-page-refine .opf-split-l .opf-char-input{min-height:132px!important}",
-  "#opf-page-refine .opf-split-r .opf-char-input{min-height:120px!important}",
-  "#opf-page-atelier .opf-split-l .opf-char-input{min-height:80px!important}",
-  "#opf-page-atelier .opf-split-r .opf-char-input{min-height:128px!important}",
-  "#opf-page-regex .opf-split-r .opf-box,#opf-page-refine .opf-split-r .opf-box,#opf-page-atelier .opf-split-r .opf-box{min-height:88px!important;max-height:46dvh!important}",
-  // 各页正文框的常用高度
-  "#opf-rx-core{min-height:132px!important}",
-  "#opf-rf-src{min-height:132px!important}",
-  "#opf-rf-req{min-height:88px!important}",
-  "#opf-rf-result{min-height:150px!important}",
-  "#opf-atl-req{min-height:88px!important}",
-  "#opf-atl-ref{min-height:64px!important}",
-  "#opf-atl-out{min-height:144px!important}",
-  "#opf-atl-dir{min-height:104px!important}",
-
-  // ---------- ④ 步骤卡（角色/命定/正则的子条目）----------
-  mpSel(".opf-step") + "{min-width:0!important;margin-bottom:8px!important}",
-  mpSel(".opf-step-head") + "{flex-wrap:wrap!important;align-items:center!important;gap:5px 7px!important;padding:8px 9px!important;min-height:44px!important}",
-  mpSel(".opf-step-title") + "{flex:1 1 auto!important;min-width:0!important;font-size:13px!important;line-height:1.4!important}",
-  // 副标题整行换行（不做省略号裁切：裁切会被审计算成「内部横滚」）
-  mpSel(".opf-step-sub") + "{order:5!important;flex:1 1 100%!important;max-width:100%!important;font-size:11px!important;white-space:normal!important;line-height:1.5!important}",
-  mpSel(".opf-step-head .opf-step-act") + "{flex:none!important;min-height:34px!important;padding:0 9px!important;font-size:11.5px!important}",
-  // 步骤正文原本左缩进 30px，在 320 宽上太贵
-  mpSel(".opf-step-body") + "{padding:4px 10px 10px!important;font-size:12.5px!important;line-height:1.65!important}",
-  mpSel(".opf-step-act") + "{min-height:34px!important;padding:0 10px!important;font-size:11.5px!important}",
-  // 行式字段：输入/下拉都收进容器，窄屏自动换行（不让 170/280px 的 flex basis 顶出去）
-  mpSel(".opf-step-ref-row") + "{gap:7px!important;align-items:center!important;width:100%!important}",
-  mpSel(".opf-step-ref-row .opf-ref-input") + "{flex:1 1 140px!important;min-width:0!important;max-width:100%!important;height:38px!important}",
-  mpSel(".opf-step-ref-row select.opf-ref-input") + "{flex:1 1 45%!important;min-width:0!important}",
-
-  // ---------- ⑤ 页内子标签（命定系统三页共用）：横向可滚 ----------
-  "#opf-subbar{max-width:100%!important;padding:2px 12px 0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch}",
-  "#opf-subbar::-webkit-scrollbar{display:none}",
-  ".opf-subtab{flex:none!important;padding:7px 13px!important;font-size:12.5px!important;min-height:36px!important}",
-
-  // ---------- ⑥ 正则工坊 ----------
-  "#opf-page-regex #opf-rx-items .opf-step-body>.opf-dim{font-size:11.5px!important;line-height:1.6!important;margin-top:4px!important}",
-  "#opf-page-regex .opf-rx-preview{max-width:100%!important;overflow-x:auto!important}",
-
-  // ---------- ⑦ 造物工坊：工作区列表在窄屏堆叠 ----------
-  "#opf-atl-spaces .atl-space{margin:8px 0!important}",
-  "#opf-atl-spaces .atl-space>summary{padding:8px 9px!important;gap:6px!important}",
-  "#opf-page-atelier .atl-space-name{flex:1 1 120px!important;font-size:12.5px!important;min-height:34px!important;padding:5px 6px!important}",
-  // 类型 / 条目名 / 工作区这类「字段名 + 控件」行在窄屏整行铺开
-  "#opf-page-atelier .opf-step-ref-row>.opf-opt{flex:1 1 100%!important;display:flex!important;justify-content:space-between!important;gap:8px!important;min-height:40px!important}",
-  "#opf-page-atelier .opf-step-ref-row>.opf-opt .opf-ref-input{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important}",
-  "#opf-page-atelier .opf-step-ref-row>.opf-ref-input,#opf-page-atelier .opf-step-ref-row>select{flex:1 1 100%!important;min-width:0!important}",
-  "#opf-page-atelier .atl-item{padding:7px 9px!important;gap:7px!important}",
-  "#opf-page-atelier .atl-open{min-height:34px!important}",
-  "#opf-page-atelier .atl-cross-note,#opf-page-atelier #opf-atl-sx{font-size:11.5px!important;line-height:1.6!important}",
-
-  // ---------- ⑧ 与始弦聊天 ----------
-  "#opf-page-shixian .opf-shx-cfg{gap:8px!important}",
-  "#opf-page-shixian .opf-shx-cfg .opf-opt{flex:1 1 100%!important;min-height:40px!important;font-size:12px!important;justify-content:space-between!important}",
-  "#opf-page-shixian .opf-shx-cfg .opf-ref-input{flex:1 1 130px!important;min-width:0!important;max-width:62%!important;height:36px!important}",
-  "#opf-page-shixian .opf-shx-cfg .opf-num{width:84px!important;min-width:0!important;height:34px!important;padding:0 8px!important}",
-  "#opf-page-shixian #opf-shx-log{max-height:44dvh!important;min-height:220px!important;padding:9px!important}",
-  "#opf-page-shixian #opf-shx-input{min-height:76px!important}",
-  "#opf-page-shixian .opf-shx-msg.me,#opf-page-shixian .opf-shx-msg.her{max-width:92%!important}",
-  "#opf-page-shixian .opf-shx-wblist{max-height:38dvh!important}",
-  "#opf-page-shixian #opf-shx-mem{max-height:44dvh!important}",
-
-  "}",
-
-  // ---------- ⑨ 窄机细调（≤380，主要给 320/360）----------
-  "@media (max-width:380px){",
-  mpSel(".opf-char-wrap") + "{padding:2px 8px 22px!important}",
-  mpSel(".opf-step-title") + "{font-size:12.5px!important}",
-  mpSel(".opf-step-head") + "{gap:5px!important}",
-  mpSel(".opf-step-ref-row select.opf-ref-input") + "{flex:1 1 100%!important}",
-  "#opf-page-shixian .opf-shx-cfg .opf-opt{flex-direction:column!important;align-items:stretch!important;gap:5px!important}",
-  "#opf-page-shixian .opf-shx-cfg .opf-ref-input{max-width:100%!important;width:100%!important}",
-  "}"
-].join("");
+//@module 97-mobile-pages — 占位（各业务页手机样式已并入 src/styles/07-mobile.css）
+// ============================================================================
+// v2.0-A：旧 MOBILE_PAGES_CSS（二创角色 / 命定系统 / 正则工坊 / 与始弦聊天 /
+// 核心精修 / 造物工坊的 !important 覆盖）已整体迁到 src/styles/07-mobile.css，
+// 由构建期常量 OPF_STYLES_CSS 统一注入。本文件不再注入任何 CSS，也不再被 96 拼接。
+// 保留此文件是为了构建分块顺序稳定（编号即拼接顺序）。
+// ============================================================================
 
 //@module 99-boot — 启动（必须最后）
 // ============ boot ============

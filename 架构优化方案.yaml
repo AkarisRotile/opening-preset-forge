@@ -9,7 +9,7 @@ meta:
   code_name: openingPresetForge
   base_version: "1.27.0"
   date: "2026-11-28"
-  updated: "2026-11-28 P1 全部完成（①~⑤，含 P1-⑤ 的 Commit ①②③）；真机冒烟通过，已发 v1.27.0（界面外观无改动）。下一步是 v2.0 UI 样板间与 P2（启动性能与样式/提示词瘦身）"
+  updated: "2026-11-29 v2.0-A 完成：外置 src/styles 样式管线、Persona 舞台外壳（三主题 + HUD + 全局字号）、UI 契约与防走样测例；未升版本号，等 2.0-B/2.0-C 全量验收后再发 v2.0.0"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
@@ -57,6 +57,17 @@ hidden_risks:
     action: P3 合并为统一生成管线内核，业务页只提供规则与模板
 
 supplements:
+  - id: ui_v2_0_a_stage_shell
+    target_phase: v2.0-A
+    status: 已完成 2026-11-29（本地提交，未 push、未升版本号）
+    action:
+      - 外置样式管线：src/styles/00~08 共 10 个 CSS 文件，按字典序读取、安全脱水后作为构建期常量 OPF_STYLES_CSS 注入单文件产物；--check 覆盖样式源与产物
+      - Persona 舞台外壳：.opf-backdrop/.opf-hud/.opf-stage(.opf-rail + .opf-canvas)，11 页全部进 rail 菜单，HUD 显示真实 API 通道与世界书预算，三主题键 frost/astral/clock 向后兼容
+      - 全局字号：settings.uiFontSize（sm/md/lg/xl，默认 md）→ #opf-shell.dataset.fs，HUD A-/A+ 与设置页均有入口；旧的 32-world SIZE_CSS（60 个 !important）已删除
+      - 旧皮肤退场：95-ui-skin 的 10 万字符 OPF_SKIN_CSS、60ms 按钮 MutationObserver 已删除；旧业务 CSS 退入 @layer opf-legacy（并去掉 !important）；08-legacy-bridge 负责过渡期旧页可读化
+      - 防走样三件套：src/41-ui-kit.js 积木工厂、docs/UI-CONTRACT.md、tools/test-ui-contract.mjs（styles 零 !important/:root + 主题 token + 旧皮肤守卫 + MIGRATED_2_0_FILES）
+      - 后续：2.0-B1/B2/B3 按母版逐批翻新 11 页，2.0-C 删除 legacy 层后发 v2.0.0
+
   - id: restore_transport_decoupling
     target_phase: P1
     status: 已完成（P1-④，本轮提交）
