@@ -1,4 +1,4 @@
-//@module 12-storage — 统一 IndexedDB 存储层（P1-⑤ Commit ①：大三元迁移）
+//@module 12-storage — 统一 IndexedDB 存储层（P1-⑤ Commit ①：大三元迁移 / Commit ②：四个大草稿）
 // ============================================================================
 // 改造前：世界书缓存 / 工程列表 / 自备开局库三个大键全塞 localStorage，同源配额约 5MB，
 // 单是前两个的自限（4.5MB + 4MB）就超过配额；写失败时用户看不见（P1-② 才补上提示）。
@@ -14,6 +14,11 @@
 //  · 同一 key 的在途写事务合并（writing / dirty）：正在写就标脏，oncomplete 后把最新
 //    mem 再落一次，避免连续写入乱序；IDB 写失败接 P1-② 的 20s 节流提示。
 //  · IDB 打开超 3s 或失败 → mode='ls' 降级：旧键一个不删，行为回到改造前，只提示一次。
+//
+// Commit ②（本轮）：把 ③ 二创角色 / ④ 命定系统 / ⑦ 命定核心精修 / ⑤ 正则工坊 四个页面的
+// 「大草稿」也纳入受管键（refine_v1 / destinydraft_v1 / chardraft_v1 / regexdraft_v1）。
+// 这四页的读写本来就都走 lsGet/lsSet，调用方一行不改；老用户下次启动按 managedKeys 列表
+// 自动迁移并删旧键。刻意不动的三个小键见下方注释。
 // ============================================================================
 var OPF_STORE_DB_NAME = NS + '_db';
 var OPF_STORE_DB_VER = 1;
@@ -22,12 +27,24 @@ var OPF_STORE_MEM_GUARD = 32 * 1024 * 1024;   // idb 模式的内存保护阈值
 var OPF_KEY_WORLDCACHE = NS + '_worldcache_v1';
 var OPF_KEY_PROJECTS = NS + '_projects_v1';
 var OPF_KEY_OPENINGLIB = NS + '_openinglib_v1';
+// Commit ② 新纳管：四个页面的大草稿（本文件先定义，各页只做别名，避免 var 初始化顺序踩空）
+var OPF_KEY_REFINE = NS + '_refine_v1';          // ⑦ 命定核心精修：原文/分析/改法/成品全文
+var OPF_KEY_DESTDRAFT = NS + '_destinydraft_v1'; // ④ 命定系统：分段草稿与拼装结果
+var OPF_KEY_CHARDRAFT = NS + '_chardraft_v1';    // ③ 二创角色：需求/分段/最终稿
+var OPF_KEY_RXDRAFT = NS + '_regexdraft_v1';     // ⑤ 正则工坊：核心文本 + 正则条目
+// 刻意**不**纳管（体积小、读写频繁，放 localStorage 更快也更省一次 IDB 往返）：
+//   openingPresetForge_transport_v1  —— 传输配置（P1-④ 独立键）
+//   openingPresetForge_shixiancfg_v1 —— ⑥ 与她聊天的少量设置
+//   openingPresetForge_atelierdraft_v1 —— ⑧ 造物工坊编辑区草稿（工作区本体在它自己的老 IDB）
 
 var OPF_STORE = {
   dbName: OPF_STORE_DB_NAME,
   dbVer: OPF_STORE_DB_VER,
-  // 受管键白名单：Commit ②/③ 往这里加键即可；迁移是「列表驱动 + 幂等」的
-  managedKeys: [OPF_KEY_WORLDCACHE, OPF_KEY_PROJECTS, OPF_KEY_OPENINGLIB],
+  // 受管键白名单：加键即可；迁移是「列表驱动 + 幂等」的。
+  // 顺序 = 迁移顺序。regexdraft 排在传输键迁移之前也没关系：P1-④ 的 cfg 迁移发生在
+  // rxCacheRestore（init 完成之后），届时草稿已在内存镜像里，cfg 照样搬得走。
+  managedKeys: [OPF_KEY_WORLDCACHE, OPF_KEY_PROJECTS, OPF_KEY_OPENINGLIB,
+    OPF_KEY_REFINE, OPF_KEY_DESTDRAFT, OPF_KEY_CHARDRAFT, OPF_KEY_RXDRAFT],
   mem: {},          // key -> 解析后的对象（同步镜像）
   memRaw: {},       // key -> JSON 字符串（落盘用，迁移时保留原始字节）
   ready: false,

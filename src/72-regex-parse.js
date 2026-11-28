@@ -6,7 +6,7 @@
 // 全部来自用户粘进 ⑤ 页文本框的核心全文（AI 解析 + 脚本四项校验），匹配式再据此当场生成；
 // 换一个核心、换一套语言格式，产出的查找表达式与替换体随之改变。
 // ============================================================================
-var LS_RX_KEY = NS + "_regexdraft_v1";
+var LS_RX_KEY = OPF_KEY_RXDRAFT;          // 受管键（P1-⑤ Commit ②）：常量在 12-storage
 var RX_TIERS = [
   { id: 'mini',   label: '极简',   target: 1500 },
   { id: 'light',  label: '轻量',   target: 3000 },

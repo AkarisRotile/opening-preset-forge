@@ -431,6 +431,8 @@ function destDraftCacheSave(){
   if (destDraftCacheSave._t) clearTimeout(destDraftCacheSave._t);
   destDraftCacheSave._t = setTimeout(function () {
     if (!ST.dest) return;
+    // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
+    if (!opfStoreReady()) return;
     lsSet(LS_DEST_KEY, { demand: ST.dest.demand, ref: ST.dest.ref, author: ST.dest.author, segs: ST.dest.segs, status: ST.dest.status, report: ST.dest.report, out: ST.dest.out, body: ST.dest.body, meta: ST.dest.meta, outNote: ST.dest.outNote, ejs: !!ST.dest.ejs, asmInfo: ST.dest.asmInfo, review: ST.dest.review, reviewIssues: ST.dest.reviewIssues });
   }, 500);
 }

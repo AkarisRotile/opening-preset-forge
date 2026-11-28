@@ -670,12 +670,14 @@ function refineCacheSave(){
   if (refineCacheSave._t) clearTimeout(refineCacheSave._t);
   refineCacheSave._t = setTimeout(function () {
     if (!ST.refine) return;
-    lsSet(NS + '_refine_v1', { name: ST.refine.name, src: ST.refine.src, scan: ST.refine.scan, analysis: ST.refine.analysis, analysisObj: ST.refine.analysisObj, request: ST.refine.request, plan: ST.refine.plan, planObj: ST.refine.planObj, result: ST.refine.result, applied: ST.refine.applied, fidelityText: ST.refine.fidelityText, diffText: ST.refine.diffText, appliedText: ST.refine.appliedText });
+    // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
+    if (!opfStoreReady()) return;
+    lsSet(OPF_KEY_REFINE, { name: ST.refine.name, src: ST.refine.src, scan: ST.refine.scan, analysis: ST.refine.analysis, analysisObj: ST.refine.analysisObj, request: ST.refine.request, plan: ST.refine.plan, planObj: ST.refine.planObj, result: ST.refine.result, applied: ST.refine.applied, fidelityText: ST.refine.fidelityText, diffText: ST.refine.diffText, appliedText: ST.refine.appliedText });
   }, 600);
 }
 function refineCacheRestore(){
   refineInit();
-  var c = lsGet(NS + '_refine_v1');
+  var c = lsGet(OPF_KEY_REFINE);
   if (!c || !c.src) return;
   ST.refine.name = c.name || ''; ST.refine.src = c.src; ST.refine.scan = c.scan || refineScan(c.src).text;
   ST.refine.analysis = c.analysis || ''; ST.refine.analysisObj = c.analysisObj || null;

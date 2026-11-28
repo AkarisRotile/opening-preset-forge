@@ -1278,7 +1278,7 @@ function copyPreset() {
 // ============ UI wiring & boot ============
 function getEl(id){return document.getElementById(id);}
 
-//@module 12-storage — 统一 IndexedDB 存储层（P1-⑤ Commit ①：大三元迁移）
+//@module 12-storage — 统一 IndexedDB 存储层（P1-⑤ Commit ①：大三元迁移 / Commit ②：四个大草稿）
 // ============================================================================
 // 改造前：世界书缓存 / 工程列表 / 自备开局库三个大键全塞 localStorage，同源配额约 5MB，
 // 单是前两个的自限（4.5MB + 4MB）就超过配额；写失败时用户看不见（P1-② 才补上提示）。
@@ -1294,6 +1294,11 @@ function getEl(id){return document.getElementById(id);}
 //  · 同一 key 的在途写事务合并（writing / dirty）：正在写就标脏，oncomplete 后把最新
 //    mem 再落一次，避免连续写入乱序；IDB 写失败接 P1-② 的 20s 节流提示。
 //  · IDB 打开超 3s 或失败 → mode='ls' 降级：旧键一个不删，行为回到改造前，只提示一次。
+//
+// Commit ②（本轮）：把 ③ 二创角色 / ④ 命定系统 / ⑦ 命定核心精修 / ⑤ 正则工坊 四个页面的
+// 「大草稿」也纳入受管键（refine_v1 / destinydraft_v1 / chardraft_v1 / regexdraft_v1）。
+// 这四页的读写本来就都走 lsGet/lsSet，调用方一行不改；老用户下次启动按 managedKeys 列表
+// 自动迁移并删旧键。刻意不动的三个小键见下方注释。
 // ============================================================================
 var OPF_STORE_DB_NAME = NS + '_db';
 var OPF_STORE_DB_VER = 1;
@@ -1302,12 +1307,24 @@ var OPF_STORE_MEM_GUARD = 32 * 1024 * 1024;   // idb 模式的内存保护阈值
 var OPF_KEY_WORLDCACHE = NS + '_worldcache_v1';
 var OPF_KEY_PROJECTS = NS + '_projects_v1';
 var OPF_KEY_OPENINGLIB = NS + '_openinglib_v1';
+// Commit ② 新纳管：四个页面的大草稿（本文件先定义，各页只做别名，避免 var 初始化顺序踩空）
+var OPF_KEY_REFINE = NS + '_refine_v1';          // ⑦ 命定核心精修：原文/分析/改法/成品全文
+var OPF_KEY_DESTDRAFT = NS + '_destinydraft_v1'; // ④ 命定系统：分段草稿与拼装结果
+var OPF_KEY_CHARDRAFT = NS + '_chardraft_v1';    // ③ 二创角色：需求/分段/最终稿
+var OPF_KEY_RXDRAFT = NS + '_regexdraft_v1';     // ⑤ 正则工坊：核心文本 + 正则条目
+// 刻意**不**纳管（体积小、读写频繁，放 localStorage 更快也更省一次 IDB 往返）：
+//   openingPresetForge_transport_v1  —— 传输配置（P1-④ 独立键）
+//   openingPresetForge_shixiancfg_v1 —— ⑥ 与她聊天的少量设置
+//   openingPresetForge_atelierdraft_v1 —— ⑧ 造物工坊编辑区草稿（工作区本体在它自己的老 IDB）
 
 var OPF_STORE = {
   dbName: OPF_STORE_DB_NAME,
   dbVer: OPF_STORE_DB_VER,
-  // 受管键白名单：Commit ②/③ 往这里加键即可；迁移是「列表驱动 + 幂等」的
-  managedKeys: [OPF_KEY_WORLDCACHE, OPF_KEY_PROJECTS, OPF_KEY_OPENINGLIB],
+  // 受管键白名单：加键即可；迁移是「列表驱动 + 幂等」的。
+  // 顺序 = 迁移顺序。regexdraft 排在传输键迁移之前也没关系：P1-④ 的 cfg 迁移发生在
+  // rxCacheRestore（init 完成之后），届时草稿已在内存镜像里，cfg 照样搬得走。
+  managedKeys: [OPF_KEY_WORLDCACHE, OPF_KEY_PROJECTS, OPF_KEY_OPENINGLIB,
+    OPF_KEY_REFINE, OPF_KEY_DESTDRAFT, OPF_KEY_CHARDRAFT, OPF_KEY_RXDRAFT],
   mem: {},          // key -> 解析后的对象（同步镜像）
   memRaw: {},       // key -> JSON 字符串（落盘用，迁移时保留原始字节）
   ready: false,
@@ -6848,7 +6865,7 @@ function currentPage(){ return getSettings().activePage || "preset"; }
 
 // ---------------- 本地缓存（localStorage，跨会话保留） ----------------
 var LS_WORLD_KEY = OPF_KEY_WORLDCACHE;   // 受管键：真源在 12-storage 的 OPF_STORE.managedKeys
-var LS_CHAR_KEY = NS + "_chardraft_v1";  // 非受管（Commit ② 才迁）
+var LS_CHAR_KEY = OPF_KEY_CHARDRAFT;      // 受管键（P1-⑤ Commit ②）：真源在 12-storage
 var WORLD_CACHE_MAX = 4.5 * 1024 * 1024; // 降级 ls 模式下的缓存 JSON 序列化上限（字节）
 var WORLD_CACHE_MAX_IDB = 32 * 1024 * 1024; // idb 模式放宽到内存保护阈值（P1-⑤）
 function worldCacheLimit() { return OPF_STORE.mode === 'idb' ? WORLD_CACHE_MAX_IDB : WORLD_CACHE_MAX; }
@@ -7478,6 +7495,9 @@ function copyCharOut(){
 function charDraftCacheSave(){
   if (charDraftCacheSave._t) clearTimeout(charDraftCacheSave._t);
   charDraftCacheSave._t = setTimeout(function () {
+    // P1-⑤ Commit ②：草稿已进受管键。IDB 恢复完成前不落盘——否则还没恢复的空状态
+    // 会把老用户存在库里的草稿整体覆写掉（和 worldCachePersistSel 同一道闸门）。
+    if (!opfStoreReady()) return;
     lsSet(LS_CHAR_KEY, { demand: ST.char.demand, ref: ST.char.ref, segs: ST.char.segs, status: ST.char.status, report: ST.char.report, out: ST.char.out, outNote: ST.char.outNote });
   }, 500);
 }
@@ -7496,7 +7516,7 @@ function charDraftRestore(){
 // 产出物：世界书 [本体][命定系统] 条目正文 + 条目元数据提示
 // 与「开局预设」「二创角色」完全隔离：独立口吻、独立规范、独立状态与缓存键
 // ============================================================================
-var LS_DEST_KEY = NS + "_destinydraft_v1";
+var LS_DEST_KEY = OPF_KEY_DESTDRAFT;      // 受管键（P1-⑤ Commit ②）：常量在 12-storage
 var DEST_FORMAT_RULES = [
   '【输出格式·硬约束（全程生效，优先级高于排版美观）】',
   '命定系统条目是「YAML 风格的数据文档」，不是 markdown 报告；注入的世界书参考条目（如《技能装备道具生成规则》）是 markdown 风格的规则文档，照抄它们的排版是错的。',
@@ -8843,6 +8863,8 @@ function destDraftCacheSave(){
   if (destDraftCacheSave._t) clearTimeout(destDraftCacheSave._t);
   destDraftCacheSave._t = setTimeout(function () {
     if (!ST.dest) return;
+    // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
+    if (!opfStoreReady()) return;
     lsSet(LS_DEST_KEY, { demand: ST.dest.demand, ref: ST.dest.ref, author: ST.dest.author, segs: ST.dest.segs, status: ST.dest.status, report: ST.dest.report, out: ST.dest.out, body: ST.dest.body, meta: ST.dest.meta, outNote: ST.dest.outNote, ejs: !!ST.dest.ejs, asmInfo: ST.dest.asmInfo, review: ST.dest.review, reviewIssues: ST.dest.reviewIssues });
   }, 500);
 }
@@ -9653,7 +9675,7 @@ function refineApplyPatch(src, changes, opts){
 // 全部来自用户粘进 ⑤ 页文本框的核心全文（AI 解析 + 脚本四项校验），匹配式再据此当场生成；
 // 换一个核心、换一套语言格式，产出的查找表达式与替换体随之改变。
 // ============================================================================
-var LS_RX_KEY = NS + "_regexdraft_v1";
+var LS_RX_KEY = OPF_KEY_RXDRAFT;          // 受管键（P1-⑤ Commit ②）：常量在 12-storage
 var RX_TIERS = [
   { id: 'mini',   label: '极简',   target: 1500 },
   { id: 'light',  label: '轻量',   target: 3000 },
@@ -10955,12 +10977,14 @@ function refineCacheSave(){
   if (refineCacheSave._t) clearTimeout(refineCacheSave._t);
   refineCacheSave._t = setTimeout(function () {
     if (!ST.refine) return;
-    lsSet(NS + '_refine_v1', { name: ST.refine.name, src: ST.refine.src, scan: ST.refine.scan, analysis: ST.refine.analysis, analysisObj: ST.refine.analysisObj, request: ST.refine.request, plan: ST.refine.plan, planObj: ST.refine.planObj, result: ST.refine.result, applied: ST.refine.applied, fidelityText: ST.refine.fidelityText, diffText: ST.refine.diffText, appliedText: ST.refine.appliedText });
+    // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
+    if (!opfStoreReady()) return;
+    lsSet(OPF_KEY_REFINE, { name: ST.refine.name, src: ST.refine.src, scan: ST.refine.scan, analysis: ST.refine.analysis, analysisObj: ST.refine.analysisObj, request: ST.refine.request, plan: ST.refine.plan, planObj: ST.refine.planObj, result: ST.refine.result, applied: ST.refine.applied, fidelityText: ST.refine.fidelityText, diffText: ST.refine.diffText, appliedText: ST.refine.appliedText });
   }, 600);
 }
 function refineCacheRestore(){
   refineInit();
-  var c = lsGet(NS + '_refine_v1');
+  var c = lsGet(OPF_KEY_REFINE);
   if (!c || !c.src) return;
   ST.refine.name = c.name || ''; ST.refine.src = c.src; ST.refine.scan = c.scan || refineScan(c.src).text;
   ST.refine.analysis = c.analysis || ''; ST.refine.analysisObj = c.analysisObj || null;
@@ -12449,13 +12473,26 @@ function rxClear() {
   rxRenderItems(); rxCacheSave();
   toast('已清空');
 }
+// P1-⑤ Commit ② 的兼容保底：草稿进受管键后，写一次草稿就是整体覆盖 regexdraft_v1 的对象。
+// 如果这一次写发生在「旧 cfg 还没搬到独立传输键」之前（正常启动顺序走不到，但顺序一旦变
+// 就会踩），先把它原样带上，等 rxTransportRestore 搬完再自然丢掉——绝不因为存草稿丢 API 配置。
+function rxDraftKeepLegacyCfg(draft) {
+  try {
+    if (rxTransportRead()) return draft;                  // 独立键已有配置：草稿里不该再留 cfg
+    var legacy = lsGet(OPF_LEGACY_RX_KEY);
+    if (legacy && typeof legacy === 'object' && legacy.cfg && typeof legacy.cfg === 'object') draft.cfg = legacy.cfg;
+  } catch (e) { opfErr('rxCacheSave legacy cfg', e); }
+  return draft;
+}
 function rxCacheSave() {
   if (rxCacheSave._t) clearTimeout(rxCacheSave._t);
   rxCacheSave._t = setTimeout(function () {
     if (!ST.rx) return;
+    // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
+    if (!opfStoreReady()) return;
     // 这里只存**正则草稿**（P1-④ 起）。传输配置（地址/密钥/协议/模型名）走独立键
     // openingPresetForge_transport_v1，由 rxCfg/rxTransportSave 维护——清空草稿不会连带清掉 API 配置。
-    lsSet(LS_RX_KEY, { core: ST.rx.core, coreName: ST.rx.coreName, items: ST.rx.items });
+    lsSet(LS_RX_KEY, rxDraftKeepLegacyCfg({ core: ST.rx.core, coreName: ST.rx.coreName, items: ST.rx.items }));
     // 配置任何一处变了（传输/地址/密钥/模型/直连项）都会顺手刷新顶栏「传输：X」chip，
     // 免得出现"设置页选真流式、顶栏还写酒馆主 API"这种两边不一致。
     try { renderTxStatus(); } catch (e) { opfErr('rxCacheSave -> renderTxStatus', e); }

@@ -1476,13 +1476,26 @@ function rxClear() {
   rxRenderItems(); rxCacheSave();
   toast('已清空');
 }
+// P1-⑤ Commit ② 的兼容保底：草稿进受管键后，写一次草稿就是整体覆盖 regexdraft_v1 的对象。
+// 如果这一次写发生在「旧 cfg 还没搬到独立传输键」之前（正常启动顺序走不到，但顺序一旦变
+// 就会踩），先把它原样带上，等 rxTransportRestore 搬完再自然丢掉——绝不因为存草稿丢 API 配置。
+function rxDraftKeepLegacyCfg(draft) {
+  try {
+    if (rxTransportRead()) return draft;                  // 独立键已有配置：草稿里不该再留 cfg
+    var legacy = lsGet(OPF_LEGACY_RX_KEY);
+    if (legacy && typeof legacy === 'object' && legacy.cfg && typeof legacy.cfg === 'object') draft.cfg = legacy.cfg;
+  } catch (e) { opfErr('rxCacheSave legacy cfg', e); }
+  return draft;
+}
 function rxCacheSave() {
   if (rxCacheSave._t) clearTimeout(rxCacheSave._t);
   rxCacheSave._t = setTimeout(function () {
     if (!ST.rx) return;
+    // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
+    if (!opfStoreReady()) return;
     // 这里只存**正则草稿**（P1-④ 起）。传输配置（地址/密钥/协议/模型名）走独立键
     // openingPresetForge_transport_v1，由 rxCfg/rxTransportSave 维护——清空草稿不会连带清掉 API 配置。
-    lsSet(LS_RX_KEY, { core: ST.rx.core, coreName: ST.rx.coreName, items: ST.rx.items });
+    lsSet(LS_RX_KEY, rxDraftKeepLegacyCfg({ core: ST.rx.core, coreName: ST.rx.coreName, items: ST.rx.items }));
     // 配置任何一处变了（传输/地址/密钥/模型/直连项）都会顺手刷新顶栏「传输：X」chip，
     // 免得出现"设置页选真流式、顶栏还写酒馆主 API"这种两边不一致。
     try { renderTxStatus(); } catch (e) { opfErr('rxCacheSave -> renderTxStatus', e); }

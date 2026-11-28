@@ -344,7 +344,7 @@ function currentPage(){ return getSettings().activePage || "preset"; }
 
 // ---------------- 本地缓存（localStorage，跨会话保留） ----------------
 var LS_WORLD_KEY = OPF_KEY_WORLDCACHE;   // 受管键：真源在 12-storage 的 OPF_STORE.managedKeys
-var LS_CHAR_KEY = NS + "_chardraft_v1";  // 非受管（Commit ② 才迁）
+var LS_CHAR_KEY = OPF_KEY_CHARDRAFT;      // 受管键（P1-⑤ Commit ②）：真源在 12-storage
 var WORLD_CACHE_MAX = 4.5 * 1024 * 1024; // 降级 ls 模式下的缓存 JSON 序列化上限（字节）
 var WORLD_CACHE_MAX_IDB = 32 * 1024 * 1024; // idb 模式放宽到内存保护阈值（P1-⑤）
 function worldCacheLimit() { return OPF_STORE.mode === 'idb' ? WORLD_CACHE_MAX_IDB : WORLD_CACHE_MAX; }

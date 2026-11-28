@@ -484,6 +484,9 @@ function copyCharOut(){
 function charDraftCacheSave(){
   if (charDraftCacheSave._t) clearTimeout(charDraftCacheSave._t);
   charDraftCacheSave._t = setTimeout(function () {
+    // P1-⑤ Commit ②：草稿已进受管键。IDB 恢复完成前不落盘——否则还没恢复的空状态
+    // 会把老用户存在库里的草稿整体覆写掉（和 worldCachePersistSel 同一道闸门）。
+    if (!opfStoreReady()) return;
     lsSet(LS_CHAR_KEY, { demand: ST.char.demand, ref: ST.char.ref, segs: ST.char.segs, status: ST.char.status, report: ST.char.report, out: ST.char.out, outNote: ST.char.outNote });
   }, 500);
 }
