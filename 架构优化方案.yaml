@@ -7,9 +7,9 @@
 meta:
   project: 始弦的魔法大典
   code_name: openingPresetForge
-  base_version: "1.26.2"
+  base_version: "1.27.0"
   date: "2026-11-28"
-  updated: "2026-11-28 P1 全部完成（①~⑤，含 P1-⑤ 的 Commit ①②③）；本轮未升版本号，等 v1.27.0 真机冒烟后统一发布。下一步是 P2（启动性能与样式/提示词瘦身）"
+  updated: "2026-11-28 P1 全部完成（①~⑤，含 P1-⑤ 的 Commit ①②③）；真机冒烟通过，已发 v1.27.0（界面外观无改动）。下一步是 v2.0 UI 样板间与 P2（启动性能与样式/提示词瘦身）"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
