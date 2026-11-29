@@ -844,6 +844,9 @@ function isSegRetryable(err) {
   var m = (err && err.message) ? String(err.message) : String(err || '');
   if (m.indexOf('OPF_SEG_TIMEOUT:') === 0) return true;
   if (m.indexOf('已停止') === 0) return false;
+  // 中转/反代立刻回的错误（404 路由错、429 配额、5xx）：传输层已先自动再试几次，
+  // 仍失败时交给这里再补一轮——免费反代按线路轮询，多一次常常就落到健康线路上了。
+  try { if (typeof rxGatewayRetryable === 'function' && rxGatewayRetryable(err)) return true; } catch (e) {}
   return /524|502|503|504|timeout|timed out|超时|停顿|empty|为空|network|fetch|No message|返回空/i.test(m);
 }
 function segRetryReason(err, timeoutMs) {
@@ -851,6 +854,10 @@ function segRetryReason(err, timeoutMs) {
   if (m.indexOf('OPF_SEG_TIMEOUT:') === 0) {
     return genStreamReady() ? ('停顿超 ' + Math.round(timeoutMs / 1000) + 's 无新内容') : ('无响应超 ' + Math.round(timeoutMs / 1000) + 's');
   }
+  try {
+    if (err && err.opfGateway) return '反代返回 ' + (err.opfStatus || '错误');
+    if (typeof rxGatewayRetryable === 'function' && rxGatewayRetryable(err)) return '反代/网关错误';
+  } catch (e) {}
   if (/524/.test(m)) return '中转站 524（源站 100 秒没回字节）';
   if (/\b(50[234])\b/.test(m)) return '网关返回 ' + /(\b(?:50[234])\b)/.exec(m)[1];
   if (/No message|返回空|为空/.test(m)) return '模型返回空';

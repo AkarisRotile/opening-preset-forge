@@ -64,7 +64,7 @@ var CHAR_MODULES = [
 ];
 var CHAR_HTML = "<div class=\"opf-char-wrap opf-2col\"><div class=\"opf-col opf-col-a\"><div class=\"opf-sec-label\">✦ 二创角色工坊 · 分段式生成（产出世界书 DLC 角色条目）</div><div class=\"opf-dim\">分段写角色设定，产出世界书 DLC 条目。</div><textarea id=\"opf-char-demand\" class=\"opf-char-input\" placeholder=\"写谁？给出大致设定与需求（例：一位出身瓦伦蒂亚贫民区、靠街头格斗活下来的少女，性格倔强护短……）\"></textarea><textarea id=\"opf-char-ref\" class=\"opf-char-input\" placeholder=\"（可选）参考文本：已有设定/原型描述/世界书片段，将作为参考注入\"></textarea><div class=\"opf-sec\"><div class=\"opf-sec-label\">结构维度（可选）</div><div class=\"opf-dim\">勾选想要的结构维度，生成时写进对应分段、并作为最终 YAML 的额外字段。</div><div class=\"opf-mod-wrap\" id=\"opf-char-mods\"></div></div><div class=\"opf-char-tools\"><button type=\"button\" class=\"opf-btn primary\" id=\"opf-char-run\">▶ 分段初稿</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-link\">⚔ 交火梳理</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-final\">🎁 最终封装</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-new\">🗑 新角色</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-undo\" disabled>↩ 撤销上次改动</button></div></div><div class=\"opf-col opf-col-b\"><div id=\"opf-char-steps\"></div><div class=\"opf-sec\"><div class=\"opf-sec-label\">交火梳理报告</div><pre id=\"opf-char-report\" class=\"opf-box opf-char-report\">尚未梳理</pre></div><div class=\"opf-out\"><div class=\"opf-sec-label\">最终稿件（YAML 规范输出，可直接粘进世界书 DLC 条目）</div><div class=\"opf-dim\" id=\"opf-char-outnote\"></div><pre id=\"opf-char-out\" class=\"opf-box\">尚未封装</pre><div class=\"opf-char-copyrow\"><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-copy\">⧉ 复制最终稿件</button></div></div></div></div>";
 
-function charInit(){ ST.char = ST.char || { demand: "", ref: "", segs: {}, status: {}, report: "", out: "", outNote: [], name: "", _inited: false }; ST.char.outNote = ST.char.outNote || []; ST.charEls = ST.charEls || {}; }
+function charInit(){ ST.char = ST.char || { demand: "", ref: "", segs: {}, status: {}, report: "", out: "", outNote: [], name: "", _inited: false }; ST.char.outNote = ST.char.outNote || []; if (ST.char.resume === undefined) ST.char.resume = null; ST.charEls = ST.charEls || {}; }
 function charModulesOn() { return getSettings().charModules || []; }
 // 勾中的维度 → 追加到对应分段的提示词（分段生成时注入）
 function charModulePrompt(segId) {
@@ -341,27 +341,47 @@ function renderCharChips(pid, list){
 }
 async function runCharLinkage(){
   if (ST.running) { toast("已有任务进行中（单线程）", "warning"); return; }
-  var done = CHAR_SEGS.filter(function (s) { return ST.char.segs[s.id]; });
-  if (done.length < CHAR_SEGS.length) { toast("请先完成全部分段初稿（" + CHAR_SEGS.length + "/" + CHAR_SEGS.length + "）", "warning"); return; }
+  var missing = CHAR_SEGS.filter(function (s) { return !ST.char.segs[s.id]; });
+  if (missing.length) { toast("请先完成全部分段初稿（" + (CHAR_SEGS.length - missing.length) + "/" + CHAR_SEGS.length + "）", "warning"); return; }
+  // 断点续跑（v1.27.1）：上次卡在「逐段应用修订」的某一段、且之后分段一字未动，
+  // 就沿用已经生成好的报告，从那段继续；否则重新整体审查。
+  var resumeAt = -1;
+  var rs = ST.char.resume;
+  if (rs && rs.at > 0 && ST.char.report && rs.snap === JSON.stringify(ST.char.segs)) {
+    try {
+      if (window.confirm("上次交火梳理在第 " + rs.at + " 段中止。\n确定：沿用已生成的报告，从第 " + rs.at + " 段继续（不再整体审查）\n取消：重新整体审查一遍")) resumeAt = rs.at;
+    } catch (e) {}
+  }
   var task = opfNewTask('runCharLinkage'); renderRunButtons();
-  var report = getEl("opf-char-report"); if (report) report.textContent = "交火梳理中…（第一步：整体审查）";
+  var report = getEl("opf-char-report");
+  var failAt = -1, failErr = null;
   try {
-    // ---- 第一步：只出报告，不重写段落（输出小，避免一次生成全部段落被截断）----
-    var all = CHAR_SEGS.map(function (s) { return "<<<SEG:" + s.id + ">>>\n" + String(ST.char.segs[s.id] || "").slice(0, 1800); }).join("\n\n");
-    var reportUser = "【交火梳理·第一步：整体审查】\n下面是各分段的审阅稿（每段截取前1800字，供查矛盾用）。请按下面的联动链条逐链检查，找出互相矛盾、脱节、数值/品质/命名不合规之处。\n\n[分段审阅稿]\n" + all + "\n\n输出要求（只输出报告，禁止输出任何段落正文，禁止使用<<<SEG:标记）：\n1. 逐条链给一句结论（✓一致 / ⚠问题+理由）。\n2. 最后列“改动清单”：每段一条，写清改哪段、为什么；没有问题的段写“无”。\n3. 改动清单不得要求恢复或新增 类型/消耗/标签 字段（武器/装备/道具/技能规范为 名称/品质/叙述 三段式）。\n4. 报告里不要重写设定内容，只说问题与改法。";
-    var reportTask = charSystemContent() + '\n\n' + charUser0() + "\n\n[联动链条]\n" + CHAR_LINK_CHAIN + "\n\n[二创角色·规则约束]\n" + CHAR_RULES;
-    var msgs = charMessages(reportTask, charDemand() + '\n\n' + reportUser);
-    var resp = await callModelSeg(msgs, "交火梳理·整体审查", function (note) { if (report) report.textContent = "交火梳理中… " + note; });
-    ST.char.report = String(resp || "").trim() || "（报告为空）";
-    if (report) report.textContent = ST.char.report;
-    toast("审查报告完成，开始逐段应用联动修订…");
+    if (resumeAt > 0) {
+      if (report) report.textContent = ST.char.report + "\n\n—— 沿用上次报告，从第 " + resumeAt + " 段继续 ——";
+      toast("沿用上次报告，从第 " + (resumeAt + 1) + " 段继续应用修订…");
+    } else {
+      ST.char.resume = null;
+      if (report) report.textContent = "交火梳理中…（第一步：整体审查）";
+      // ---- 第一步：只出报告，不重写段落（输出小，避免一次生成全部段落被截断）----
+      var all = CHAR_SEGS.map(function (s) { return "<<<SEG:" + s.id + ">>>\n" + String(ST.char.segs[s.id] || "").slice(0, 1800); }).join("\n\n");
+      var reportUser = "【交火梳理·第一步：整体审查】\n下面是各分段的审阅稿（每段截取前1800字，供查矛盾用）。请按下面的联动链条逐链检查，找出互相矛盾、脱节、数值/品质/命名不合规之处。\n\n[分段审阅稿]\n" + all + "\n\n输出要求（只输出报告，禁止输出任何段落正文，禁止使用<<<SEG:标记）：\n1. 逐条链给一句结论（✓一致 / ⚠问题+理由）。\n2. 最后列“改动清单”：每段一条，写清改哪段、为什么；没有问题的段写“无”。\n3. 改动清单不得要求恢复或新增 类型/消耗/标签 字段（武器/装备/道具/技能规范为 名称/品质/叙述 三段式）。\n4. 报告里不要重写设定内容，只说问题与改法。";
+      var reportTask = charSystemContent() + '\n\n' + charUser0() + "\n\n[联动链条]\n" + CHAR_LINK_CHAIN + "\n\n[二创角色·规则约束]\n" + CHAR_RULES;
+      var msgs = charMessages(reportTask, charDemand() + '\n\n' + reportUser);
+      var resp = await callModelSeg(msgs, "交火梳理·整体审查", function (note) { if (report) report.textContent = "交火梳理中… " + note; });
+      ST.char.report = String(resp || "").trim() || "（报告为空）";
+      charDraftCacheSave();                       // 报告一拿到就落盘：后面任何失败都不再把它擦掉
+      if (report) report.textContent = ST.char.report;
+      toast("审查报告完成，开始逐段应用联动修订…");
+      resumeAt = 0;
+    }
     // ---- 第二步：逐段应用修订（每段单独一次调用，输出只有一段，杜绝截断）----
     // 进这一轮改写之前先存快照：万一被写坏，一键退回（见 20-seg-guard.js 头部的事故记录）
     segUndoPush(ST.char, "交火梳理", ST.char.segs);
     var changed = 0, same = 0, blocked = [];
-    for (var i = 0; i < CHAR_SEGS.length; i++) {
+    for (var i = resumeAt; i < CHAR_SEGS.length; i++) {
       if (isStop()) break;
       var seg = CHAR_SEGS[i];
+      failAt = i;
       if (report) report.textContent = ST.char.report + "\n\n—— 正在逐段应用修订（" + (i + 1) + "/" + CHAR_SEGS.length + "：" + seg.title + "）——";
       charSetSeg(seg.id, "run");
       var frozen = "";
@@ -375,14 +395,34 @@ async function runCharLinkage(){
       else if (g.reason === "blocked") { blocked.push({ title: seg.title, note: g.note, text: resp2 }); }
       else { same++; }
       charSetSeg(seg.id, "ok");
+      failAt = -1;
       await waitTick();
     }
     if (report) report.textContent = ST.char.report + opfSegLinkSummary(changed, same, blocked.length, isStop()) + (blocked.length ? "\n\n" + opfSegBlockedText(blocked) : "");
     if (isStop()) toast("已停止");
     else if (blocked.length) toast("交火梳理完成：改写 " + changed + " 段，拦下 " + blocked.length + " 段（原文已保留，见报告）", "warning");
     else toast("交火梳理完成：报告已生成，联动修订应用到 " + changed + " 段（无需改动 " + same + " 段）", "success");
-  } catch (e) { toast("交火梳理出错：" + (e && e.message ? e.message : e), "error"); if (report) report.textContent = "梳理失败：" + (e && e.message ? e.message : e); }
-  finally { opfFinishTask(task); renderRunButtons(); charUndoState(); charDraftCacheSave(); }
+  } catch (e) {
+    failErr = e;
+    var emsg = (e && e.message) ? e.message : String(e);
+    var tail;
+    if (failAt >= 0) {
+      var segName = CHAR_SEGS[failAt] ? CHAR_SEGS[failAt].title : ("第 " + (failAt + 1) + " 段");
+      tail = "\n\n—— 已中止：第 " + (failAt + 1) + " 段（" + segName + "）失败：" + emsg
+        + "\n已改写的分段都保留着，报告也没丢。点「⚔ 交火梳理」会沿用这份报告，从第 " + (failAt + 1) + " 段继续，不会重新整体审查。"
+        + "\n若是反代/中转抽风（404/429/5xx），等几秒再点一次通常能过；反复失败就换一个中转或模型。——";
+    } else {
+      tail = "\n\n—— 已中止：" + emsg + "\n（这一步还没写出新内容，前面的分段原样保留。）——";
+    }
+    if (ST.char.report) { if (report) report.textContent = ST.char.report + tail; }
+    else if (report) report.textContent = "梳理失败：" + emsg + "\n\n（报告还没生成出来，可以稍后重试。）";
+    toast(failAt >= 0 ? ("交火梳理在第 " + (failAt + 1) + " 段中止：" + emsg) : ("交火梳理出错：" + emsg), "error");
+  } finally {
+    if (failErr && failAt >= 0) ST.char.resume = { at: failAt, snap: JSON.stringify(ST.char.segs) };
+    else if (!failErr) ST.char.resume = null;
+    if (failAt >= 0 && CHAR_SEGS[failAt]) charSetSeg(CHAR_SEGS[failAt].id, "err");
+    opfFinishTask(task); renderRunButtons(); charUndoState(); charDraftCacheSave();
+  }
 }
 function charNameGuess(){
   var base = ST.char.segs.base || "";
@@ -443,7 +483,7 @@ function yamlLintChar(text){
 }
 function clearChar(){
   if (!window.confirm("清空当前二创角色（分段/报告/最终稿件）？此操作不可撤销。")) return;
-  ST.char = { demand: "", ref: "", segs: {}, status: {}, report: "", out: "", outNote: [], name: "", _inited: false };
+  ST.char = { demand: "", ref: "", segs: {}, status: {}, report: "", out: "", outNote: [], name: "", resume: null, _inited: false };
   var d = getEl("opf-char-demand"); if (d) d.value = "";
   var r = getEl("opf-char-ref"); if (r) r.value = "";
   charDraftCacheSave();
@@ -487,7 +527,7 @@ function charDraftCacheSave(){
     // P1-⑤ Commit ②：草稿已进受管键。IDB 恢复完成前不落盘——否则还没恢复的空状态
     // 会把老用户存在库里的草稿整体覆写掉（和 worldCachePersistSel 同一道闸门）。
     if (!opfStoreReady()) return;
-    lsSet(LS_CHAR_KEY, { demand: ST.char.demand, ref: ST.char.ref, segs: ST.char.segs, status: ST.char.status, report: ST.char.report, out: ST.char.out, outNote: ST.char.outNote });
+    lsSet(LS_CHAR_KEY, { demand: ST.char.demand, ref: ST.char.ref, segs: ST.char.segs, status: ST.char.status, report: ST.char.report, out: ST.char.out, outNote: ST.char.outNote, resume: ST.char.resume });
   }, 500);
 }
 function charDraftRestore(){
@@ -495,6 +535,6 @@ function charDraftRestore(){
   var c = lsGet(LS_CHAR_KEY); if (!c || typeof c !== "object") return;
   ST.char.demand = c.demand || ""; ST.char.ref = c.ref || "";
   ST.char.segs = c.segs || {}; ST.char.status = c.status || {};
-  ST.char.report = c.report || ""; ST.char.out = c.out || ""; ST.char.outNote = c.outNote || [];
+  ST.char.report = c.report || ""; ST.char.out = c.out || ""; ST.char.outNote = c.outNote || []; ST.char.resume = c.resume || null;
   try { renderCharSteps(); renderCharPage(); } catch (e) { opfErr("charDraftRestore render", e); }
 }

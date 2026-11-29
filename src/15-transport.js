@@ -128,6 +128,61 @@ function rxTransportWhy(cfg) {
   return '';
 }
 function rxHeaders() { var h = { 'Content-Type': 'application/json' }; var k = String(rxCfg().proxyPassword || '').trim(); if (k) h['Authorization'] = 'Bearer ' + k; return h; }
+// ---------------- 上游（中转/反代）报错：整理成人话 + 判断值不值得自动重试 ----------------
+// 背景（v1.27.1，用户实报）：交火梳理等到最后报
+//   「酒馆服务端转发失败 HTTP 404 {"error":{"code":404,"message":"[,[5,\"Ambiguous request for service '' and
+//    method '/GenerativeService.StreamGenerateContentPerUserQuota'\"]]","status":"NOT_FOUND"}}」
+// 这是中转/它背后的 Google 网关把内部请求路由错了（服务名为空，认不出该调谁），不是模型拒绝内容、
+// 不是密钥错（401/403 才对）、也不是模型不存在（那会回 Model not found）。免费中转常在多个上游账号/线路
+// 之间轮询，某一次落到坏线路上就会这样，下一次请求常常就好了——所以这类错误要能自动再试。
+function rxUpstreamError(status, txt) {
+  var raw = String(txt == null ? '' : txt);
+  var msg = '', code = '';
+  try {
+    var j = JSON.parse(raw);
+    var er = j && j.error;
+    if (er) {
+      if (typeof er === 'string') msg = er;
+      else { msg = String(er.message || ''); code = String(er.code || er.status || ''); }
+    } else if (j && j.message) { msg = String(j.message); }
+  } catch (e) { /* 不是 JSON：HTML 错误页或纯文本，下面兜底 */ }
+  if (!msg) msg = raw.replace(/\s+/g, ' ').trim().slice(0, 240) || '（反代没有返回正文）';
+  var err = new Error('反代返回 HTTP ' + status + '：' + msg + (code ? '（' + code + '）' : '') + ' —— 这是中转/反代那侧的错误，不是模型拒绝内容');
+  err.opfGateway = true;
+  err.opfStatus = Number(status) || 0;
+  return err;
+}
+// 哪些反代错误值得重试：404/408/409/425/429/5xx（含 Cloudflare 5xx），以及常见的「路由/配额/过载」字样。
+// 明确不重试：401/403（密钥或权限不对，重试只浪费额度）、400（参数错）。
+function rxGatewayRetryable(err) {
+  if (!err) return false;
+  if (err.opfGateway) {
+    var st = Number(err.opfStatus) || 0;
+    return st === 404 || st === 408 || st === 409 || st === 425 || st === 429 || st >= 500;
+  }
+  var m = String(err.message || '');
+  return /HTTP (?:404|408|409|425|429|5\d\d)\b/.test(m) || /Ambiguous request for service|NOT_FOUND|overloaded|rate limit|quota/i.test(m);
+}
+// 反代抖动自动重试（默认最多 3 次尝试，间隔 1.5s / 3s）。
+// 注意：这和 callModelSeg 的超时重roll（SEG_RETRY_MAX，受「自动重roll」开关控制）是两回事——
+// 这里只处理「反代立刻回了一个错误状态」这种便宜的重试，不碰长输出的停顿判定。
+function rxGatewayRetry(fn, onNote, opts) {
+  var o = opts || {};
+  var maxTries = Math.max(1, Number(o.tries) || 3);
+  var delay = Math.max(300, Number(o.delayMs) || 1500);
+  var attempt = 0;
+  function next() {
+    attempt++;
+    return fn().catch(function (e) {
+      if (!rxGatewayRetryable(e) || attempt >= maxTries) throw e;
+      if (o.signal && o.signal.aborted) throw e;
+      try { opfLog('反代错误，自动再试 ' + attempt + '/' + (maxTries - 1), e && e.message); } catch (err) {}
+      if (onNote) { try { onNote('反代返回错误，' + Math.round(delay / 1000) + 's 后自动再试（' + attempt + '/' + (maxTries - 1) + '）…'); } catch (err) {} }
+      return new Promise(function (res) { setTimeout(res, delay); }).then(function () { delay *= 2; return next(); });
+    });
+  }
+  return next();
+}
 // 通用 SSE 读取：同时兼容 OpenAI 形状与 Google 原生形状
 // opts: { idleMs: 无新字节多久判定停顿, maxMs: 绝对上限, maxChars: 收满即停（硬顶防跑飞）}
 function rxSseText(obj) {
@@ -140,7 +195,8 @@ function rxSseText(obj) {
   }
   var cand = obj.candidates && obj.candidates[0];
   if (cand && cand.content && Array.isArray(cand.content.parts)) {
-    return cand.content.parts.map(function (p) { return (p && typeof p.text === 'string') ? p.text : ''; }).join('');
+    // 带 thought:true 的 part 是模型思维链，不是正文——以前会混进分段/报告里（v1.27.1 过滤）
+    return cand.content.parts.map(function (p) { return (p && !p.thought && typeof p.text === 'string') ? p.text : ''; }).join('');
   }
   return '';
 }
@@ -224,8 +280,11 @@ async function rxServerStream(messages, onDelta, opts) {
   var r = await fetch(origin + '/api/backends/chat-completions/generate', { method: 'POST', headers: h, body: JSON.stringify(body), signal: o.signal });
   if (!r.ok) {
     var txt = '';
-    try { txt = (await r.text()).slice(0, 300); } catch (e) {}
-    throw new Error('酒馆服务端转发失败 HTTP ' + r.status + ' ' + txt);
+    try { txt = (await r.text()).slice(0, 4000); } catch (e) {}
+    var ue = rxUpstreamError(r.status, txt);
+    // 带上当前模型与中转地址：反代按「模型 → 上游账号/线路」路由，报错时这是最该看的两样东西
+    ue.message += '（当前模型：' + cfg.model + '；中转：' + String(cfg.reverseProxy || '').replace(/\/+$/, '') + '）';
+    throw ue;
   }
   return rxReadSse(r, onDelta, { idleMs: o.idleMs, maxMs: o.maxMs, maxChars: o.maxChars, signal: o.signal });
 }
@@ -260,7 +319,13 @@ async function rxDirectStream(messages, onDelta, opts) {
     if (key) headers['Authorization'] = 'Bearer ' + key;
   }
   var r = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: o.signal });
-  if (!r.ok) { var t = ''; try { t = (await r.text()).slice(0, 300); } catch (e) {} throw new Error('HTTP ' + r.status + ' ' + t); }
+  if (!r.ok) {
+    var t = '';
+    try { t = (await r.text()).slice(0, 4000); } catch (e) {}
+    var de = rxUpstreamError(r.status, t);
+    de.message += '（当前模型：' + model + '；直连：' + base + '）';
+    throw de;
+  }
   return rxReadSse(r, onDelta, { idleMs: o.idleMs, maxMs: o.maxMs, maxChars: o.maxChars, signal: o.signal });
 }
 // 本次生成强制走酒馆主 API（配置不完整时的降级，不影响用户设置）
@@ -294,7 +359,10 @@ function rxStreamCall(messages, onNote, opts) {
     if (onNote) onNote('流式接收中… ' + lastShown + ' 字符（' + Math.round((Date.now() - t0) / 1000) + 's' + (o.phase ? '｜' + o.phase : '') + '，仍在等待…）');
   }, 5000);
   // 中止信号只从 opts 进（TaskContext 的 controller），不读任何全局中止变量
-  var p = (cfg.transport === 'server' ? rxServerStream(messages, onDelta, o) : rxDirectStream(messages, onDelta, o));
+  // 反代立刻回错误（404/429/5xx）时先自动再试一两次，再交给上层决定；见 rxGatewayRetry
+  var p = rxGatewayRetry(function () {
+    return (cfg.transport === 'server' ? rxServerStream(messages, onDelta, o) : rxDirectStream(messages, onDelta, o));
+  }, onNote, { signal: o.signal, tries: 3, delayMs: 1500 });
   return p.then(function (res) {
     clearInterval(timer);
     if (res && typeof res.text === 'string') res.text = opfEjsRestore(res.text, { count: ejsCount, label: o.phase || '正则工坊' });

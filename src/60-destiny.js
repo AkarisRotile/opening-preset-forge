@@ -646,12 +646,14 @@ async function runDestLinkage(){
   if (done.length < destSegs().length) { toast('请先完成全部分段初稿（' + destSegs().length + ' 段）', 'warning'); return; }
   var task = opfNewTask('runDestLinkage'); renderRunButtons();
   var report = getEl('opf-dest-report'); if (report) report.textContent = '交火梳理中…（第一步：整体审查）';
+  var failAt = -1;
   try {
     var all = destSegs().map(function (s) { return '<<<SEG:' + s.id + '>>>\n' + String(ST.dest.segs[s.id] || '').slice(0, 1800); }).join('\n\n');
     var reportMsg = '【交火梳理·第一步：整体审查】\n下面是各分段的审阅稿（每段截取前1800字，供查矛盾用）。请按下面的联动链条逐链检查，找出互相矛盾、脱节、数值/命名不合规之处。\n\n[联动链条]\n' + DEST_LINK_CHAIN + '\n\n[分段审阅稿]\n' + all + '\n\n[命定系统·规则约束]\n' + DEST_RULES + '\n\n输出要求（只输出报告，禁止输出任何段落正文，禁止使用<<<SEG:标记）：\n1. 逐条链给一句结论（✓一致 / ⚠问题+理由）。\n2. 最后列“改动清单”：每段一条，写清改哪段、为什么；没有问题的段写“无”。\n3. 报告里不要重写设定内容，只说问题与改法。\n4. 重点核对：包裹标签名与「系统名」是否一致、十条 setvar 是否齐全且顺序正确、缔结消耗七档是否齐全、核心名与语言标签是否与现有核心撞车、复活机制是否保留禁止机械降神的约束句。';
     var msgs = destMessages(destSystemContent() + '\n\n' + destUser0() + '\n\n[联动链条]\n' + DEST_LINK_CHAIN + '\n\n[命定系统·规则约束]\n' + DEST_RULES, destDemand() + '\n\n' + reportMsg);
     var resp = await callModelSeg(msgs, "交火梳理·整体审查", function (note) { if (report) report.textContent = "交火梳理中… " + note; });
     ST.dest.report = String(resp || '').trim() || '（报告为空）';
+    destDraftCacheSave();                       // 报告一拿到就落盘：后面任何失败都不再把它擦掉（v1.27.1）
     if (report) report.textContent = ST.dest.report;
     toast('审查报告完成，开始逐段应用联动修订…');
     // 进这一轮改写之前先存快照：万一被写坏，一键退回（见 20-seg-guard.js 头部的事故记录）
@@ -660,6 +662,7 @@ async function runDestLinkage(){
     for (var i = 0; i < destSegs().length; i++) {
       if (isStop()) break;
       var seg = destSegs()[i];
+      failAt = i;
       if (report) report.textContent = ST.dest.report + '\n\n—— 正在逐段应用修订（' + (i + 1) + '/' + destSegs().length + '：' + seg.title + '）——';
       destSetSeg(seg.id, 'run');
       var frozen = '';
@@ -673,6 +676,7 @@ async function runDestLinkage(){
       else if (g.reason === 'blocked') { blocked.push({ title: seg.title, note: g.note, text: resp2 }); }
       else { same++; }
       destSetSeg(seg.id, 'ok');
+      failAt = -1;
       await waitTick();
     }
     if (report) report.textContent = ST.dest.report + opfSegLinkSummary(changed, same, blocked.length, isStop()) + (blocked.length ? '\n\n' + opfSegBlockedText(blocked) : '');
@@ -680,8 +684,15 @@ async function runDestLinkage(){
     if (isStop()) toast('已停止');
     else if (blocked.length) toast('交火梳理完成：改写 ' + changed + ' 段，拦下 ' + blocked.length + ' 段（原文已保留，见报告）', 'warning');
     else toast('交火梳理完成：报告已生成，联动修订应用到 ' + changed + ' 段（无需改动 ' + same + ' 段）' + (ST.dest.body ? '，成品已重新拼装' : ''), 'success');
-  } catch (e) { toast('交火梳理出错：' + (e && e.message ? e.message : e), 'error'); if (report) report.textContent = '梳理失败：' + (e && e.message ? e.message : e); }
-  finally { opfFinishTask(task); renderRunButtons(); destUndoState(); destDraftCacheSave(); }
+  } catch (e) {
+    var emsg = (e && e.message) ? e.message : String(e);
+    var where = failAt >= 0 ? ('第 ' + (failAt + 1) + ' 段中止：') : '已中止：';
+    if (ST.dest.report) {
+      if (report) report.textContent = ST.dest.report + '\n\n—— ' + where + emsg + '\n（报告已保留，已改写的分段也没丢；若是反代/中转抽风（404/429/5xx），等几秒再点一次通常能过。）——';
+    } else if (report) report.textContent = '梳理失败：' + emsg;
+    toast('交火梳理出错：' + emsg, 'error');
+  }
+  finally { if (failAt >= 0 && destSegs()[failAt]) destSetSeg(destSegs()[failAt].id, 'err'); opfFinishTask(task); renderRunButtons(); destUndoState(); destDraftCacheSave(); }
 }
 function destCoreNameGuess(){
   var f = String(ST.dest.segs.frame || '');
