@@ -29,18 +29,16 @@ function linkShort(id) {
   for (var i = 0; i < PHASES.length; i++) if (PHASES[i].id === id) return PHASES[i].short;
   return id;
 }
-function linkMaterial(cap) {
-  cap = cap || 4000;
+// 各栏全文注入，不截断（v1.28：反代大模型上下文足够，没必要为省 token 让审查/修订看不到后半段）
+function linkMaterial() {
   return linkCols().map(function (k) {
-    var t = String(ST.results[k] || '（未生成）');
-    if (t.length > cap) t = t.slice(0, cap) + '\n……（截断）';
-    return '【' + linkShort(k) + '】\n' + t;
+    return '【' + linkShort(k) + '】\n' + String(ST.results[k] || '（未生成）');
   }).join('\n\n');
 }
 
 function presetLinkReportTask() {
   return '【交火处理 · 第一步：只出审查报告，不改任何一栏】\n' +
-    '下面是我这份开局预设各栏的现行内容（过长会截断）。请按联动链条逐条核对，找出互相矛盾、口径不一致、数值 / 品质 / 点数越界、来源说不通、与故事基调或开局题材不贴合的地方。\n\n' +
+    '下面是我这份开局预设各栏的现行内容（完整内容，未截断）。请按联动链条逐条核对，找出互相矛盾、口径不一致、数值 / 品质 / 点数越界、来源说不通、与故事基调或开局题材不贴合的地方。\n\n' +
     '[联动链条]\n' + LINK_CHAIN + '\n\n' +
     '[文风与信息边界]（第二步修订也照它执行）\n' + ANTI_SLOP_RULES + '\n\n' +
     '[各栏现状]\n' + linkMaterial() + '\n\n' +
@@ -53,7 +51,7 @@ function presetLinkReportTask() {
 function presetLinkApplyTask(col, report) {
   var title = linkShort(col);
   var extra = LINK_COL_RULES[col] || '';
-  var rep = String(report || '').slice(0, 6000);
+  var rep = String(report || '');   // 报告全文注入，不截断
   return '【交火处理 · 第二步：按报告修订「' + title + '」这一栏】\n\n' +
     '[审查报告与改动清单]\n' + rep + '\n\n' +
     '[本栏现行内容]\n' + String(ST.results[col] || '') + '\n\n' +
@@ -82,6 +80,8 @@ async function runPresetLinkage() {
   var task = opfNewTask('runPresetLinkage');
   if (runB) runB.disabled = true;
   renderRunButtons();
+  var reviewHost = opfSegReviewHost('opf-lk-review', 'opf-lk-report');
+  if (reviewHost) opfSegRenderReview(reviewHost, null, null);
   if (repEl) { repEl.style.display = ''; repEl.textContent = '交火处理中…（第一步：审查报告）'; }
   if (stEl) stEl.textContent = '第一步：审查中…';
   try {
@@ -98,7 +98,7 @@ async function runPresetLinkage() {
     // ---- 第二步：逐栏修订（每栏单独一次调用，落地前过守门）----
     ST.lkSnapshot = {};
     cols.forEach(function (k) { ST.lkSnapshot[k] = ST.results[k]; });
-    var changed = 0, same = 0, blocked = [];
+    var changed = 0, same = 0, pending = [];
     for (var i = 0; i < cols.length; i++) {
       if (isStop()) break;
       var col = cols[i];
@@ -112,24 +112,42 @@ async function runPresetLinkage() {
         if (stEl) stEl.textContent = '第二步：修订「' + title + '」… ' + (note || '');
       });
       // 守门：空转回复 → 保留原文；疑似不是正文（偏短/丢结构）→ 不静默覆盖，挂进报告
-      var g = opfSegApplyGuard(ST.results[col], resp2, title, function () { return false; });
+      // 不自动拦截：字数可疑 → 收进「待你决定」，全文稍后由用户自己看、自己选
+      var g = opfSegJudge(ST.results[col], resp2);
       if (g.action === 'write') { ST.results[col] = g.text; changed++; }
-      else if (g.reason === 'blocked') { blocked.push({ title: title, note: g.note, text: resp2 }); }
+      else if (g.action === 'review') { pending.push({ id: col, title: title, note: g.note, text: g.text }); }
       else { same++; }
       setPhase(col, 'ok');
       await waitTick();
     }
     renderSteps();
     for (var j = 0; j < cols.length; j++) if (ST.results[cols[j]] !== ST.lkSnapshot[cols[j]]) markDirty(cols[j]);
-    if (repEl) repEl.textContent = ST.lkReport + opfSegLinkSummary(changed, same, blocked.length, isStop()) + (blocked.length ? '\n\n' + opfSegBlockedText(blocked) : '');
+    // 可疑输出：原文先留着、回复全文摆进「待你决定」，用户点「采用」时才写回
+    opfSegRenderReview(reviewHost, pending, function (idx, take) {
+      var it = pending[idx]; if (!it) return false;
+      if (!take) return true;
+      ST.results[it.id] = it.text;
+      if (ST.elPre && ST.elPre[it.id]) ST.elPre[it.id].textContent = (it.text || '').slice(0, 4000) + ((it.text && it.text.length > 4000) ? ' ……(截断显示)' : '');
+      try { setPhase(it.id, 'ok'); } catch (e) {}
+      try { enablePhaseRefine(it.id); } catch (e) {}
+      markDirty(it.id);
+      changed++;
+      if (repEl) repEl.textContent = ST.lkReport + opfSegLinkSummary(changed, same, pending.length, isStop());
+      if (stEl) stEl.textContent = '已采用「' + it.title + '」的改写（可点「↩ 撤销交火改动」退回）';
+      try { renderSteps(); } catch (e) {}
+      try { opfRenderCassetteChips(); } catch (e) {}
+      toast('已采用「' + it.title + '」的改写');
+      return true;
+    });
+    if (repEl) repEl.textContent = ST.lkReport + opfSegLinkSummary(changed, same, pending.length, isStop());
     if (stEl) {
       stEl.textContent = isStop()
         ? '已停止（已修订的栏目保留，可点「↩ 撤销交火改动」退回）'
-        : '完成：改写 ' + changed + ' 栏，无需改动 ' + same + ' 栏' + (blocked.length ? '，拦下 ' + blocked.length + ' 栏' : '') + '。下一步点「⟳ 重新汇总」重建 JSON。';
+        : '完成：改写 ' + changed + ' 栏，无需改动 ' + same + ' 栏' + (pending.length ? '，' + pending.length + ' 栏待你确认（见下方「待你决定」，可看全文）' : '') + '。下一步点「⟳ 重新汇总」重建 JSON。';
     }
     if (undoB) undoB.disabled = false;
     if (isStop()) { toast('已停止'); }
-    else if (blocked.length) toast('交火处理：改写 ' + changed + ' 栏，拦下 ' + blocked.length + ' 栏（原文已保留，见报告）', 'warning');
+    else if (pending.length) toast('交火处理：改写 ' + changed + ' 栏；' + pending.length + ' 栏输出字数可疑，原文未动，请到「待你决定」看全文后再选', 'warning');
     else toast('交火处理完成：改写 ' + changed + ' 栏，无需改动 ' + same + ' 栏；记得「⟳ 重新汇总」');
   } catch (e) {
     if (repEl) repEl.textContent = '交火处理失败：' + (e && e.message ? e.message : e);

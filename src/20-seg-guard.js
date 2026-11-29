@@ -10,12 +10,15 @@
 //   单份快照 + 2.5 秒自动存档（50-char.js 的 charDraftCacheSave / 36-projects.js 的 projTick），
 //   没有历史版本 —— 用户找不回来。
 //
-// 这一块只做"写回之前"的三件守门事，**不动任何提示词语义**：
+// 这一块只做"写回之前"的守门事，**不动任何提示词语义**：
 //   ① opfIsNoChangeReply()  —— 认出"其实是在说本段无需改动"的各种说法（前言/装饰/后缀都算）；
-//   ② opfSegApplyGuard()    —— 写入闸门：空转 → 保留原文；偏短/丢结构 → 不静默落地，交用户裁决；
-//   ③ 快照 / 撤销工具        —— 进任何会改分段的操作前存一份，出事了能一键退回。
+//   ② opfSegJudge()         —— 纯判定：write / keep(无改动) / review(字数可疑)；
+//   ③ opfSegRenderReview()  —— v1.28：review 不自动拦截、也不自动丢弃，把模型回复**全文**
+//                              摆到页面上的「待你决定」清单，由用户选「采用这次改写」/「保留原文」；
+//   ④ opfSegApplyGuard()    —— 旧的确认式闸门（单段入口仍在用：可疑时弹一次确认框，默认保留）；
+//   ⑤ 快照 / 撤销工具        —— 进任何会改分段的操作前存一份，出事了能一键退回。
 //
-// 原则：**宁可保留原文（用户能重跑），也不要静默写坏（用户找不回来）。**
+// 原则：**宁可保留原文（用户能重跑），也不要静默写坏（用户找不回来）；但也别替用户做取舍。**
 // 与 ⑤ 正则工坊既有的"偏短裁决"同一惯例（76-regex-main.js 的 tooShort → window.confirm 默认保留原样）。
 
 // 「本段无需改动」的各种说法（含同义改写）
@@ -95,13 +98,13 @@ function opfSegStructureLoss(oldText, newText) {
   return newH === 0;
 }
 
-// 写入闸门。返回值：
-//   { action:'write', text }                      —— 可以写回（text 已剥掉前言）
-//   { action:'write', text, note }                —— 偏短但用户点了"替换"
-//   { action:'keep',  reason:'nochange' }         —— 模型说本段无需改动 / 空回复
-//   { action:'keep',  reason:'blocked', note }    —— 疑似不是正文，已保留原文
-// confirmFn 可注入（测试用）；默认走 window.confirm，没有 UI 时按"保留原样"处理。
-function opfSegApplyGuard(oldText, newText, label, confirmFn) {
+// 写入判定（纯函数，不碰 UI）：
+//   { action:'write',  text }                    —— 可以写回（text 已剥掉前言）
+//   { action:'keep',   reason:'nochange' }       —— 模型说本段无需改动 / 空回复
+//   { action:'review', text, note }              —— 字数明显可疑：**既不写也不丢**，
+//                                                   交给页面把模型回复的全文摆给用户自己决定
+// 交火处理/梳理（①③④）走 review 分支铺"待你决定"清单；其它单段入口仍走 opfSegApplyGuard。
+function opfSegJudge(oldText, newText) {
   var old = String(oldText == null ? '' : oldText);
   var txt = opfSegStripReplyPreamble(String(newText == null ? '' : newText));
   if (!txt || !txt.trim()) return { action: 'keep', reason: 'nochange' };
@@ -113,33 +116,99 @@ function opfSegApplyGuard(oldText, newText, label, confirmFn) {
     var note = '改后只有 ' + txt.length + ' 字，原 ' + old.length + ' 字（-' + pct + '%）'
       + (loss ? '，且本段原有的小标题结构全丢了' : '')
       + '，疑似只回了一句空转/说明而不是正文';
-    var ask = (typeof confirmFn === 'function') ? confirmFn : opfSegConfirmAsk;
-    var yes = false;
-    try { yes = !!ask(note + '。\n\n要用这次的结果替换「' + String(label || '本段') + '」吗？\n（点「取消」= 保留原文，稍后可重跑本段；点「确定」= 替换，之后可用「↩ 撤销上次改动」退回）'); } catch (e) { yes = false; }
-    if (!yes) return { action: 'keep', reason: 'blocked', note: note };
-    return { action: 'write', text: txt, note: note + '（你选择替换）' };
+    return { action: 'review', text: txt, note: note };
   }
   return { action: 'write', text: txt };
 }
 
-// 交火梳理完成后的统计行（两页共用同一口径，报告里必须说清"改写几段/无需改动几段/拦下几段"）
-function opfSegLinkSummary(changed, same, blockedCount, stopped) {
-  if (stopped) return '\n\n（已停止：修订应用中断）';
-  return '\n\n（修订应用完成：改写 ' + changed + ' 段，本段无需改动 ' + same + ' 段'
-    + (blockedCount ? '，拦下 ' + blockedCount + ' 段' : '') + '）';
+// 写入闸门（保留旧口径：可疑时弹一次确认框，默认"保留原样"）。
+// 返回值：
+//   { action:'write', text }                      —— 可以写回（text 已剥掉前言）
+//   { action:'write', text, note }                —— 偏短但用户点了"替换"
+//   { action:'keep',  reason:'nochange' }         —— 模型说本段无需改动 / 空回复
+//   { action:'keep',  reason:'blocked', note }    —— 疑似不是正文，已保留原文
+// confirmFn 可注入（测试用）；默认走 window.confirm，没有 UI 时按"保留原样"处理。
+function opfSegApplyGuard(oldText, newText, label, confirmFn) {
+  var g = opfSegJudge(oldText, newText);
+  if (g.action !== 'review') return g;
+  var note = g.note;
+  var ask = (typeof confirmFn === 'function') ? confirmFn : opfSegConfirmAsk;
+  var yes = false;
+  try { yes = !!ask(note + '。\n\n要用这次的结果替换「' + String(label || '本段') + '」吗？\n（点「取消」= 保留原文，稍后可重跑本段；点「确定」= 替换，之后可用「↩ 撤销上次改动」退回）'); } catch (e) { yes = false; }
+  if (!yes) return { action: 'keep', reason: 'blocked', note: note };
+  return { action: 'write', text: g.text, note: note + '（你选择替换）' };
 }
 
-// 被拦下的段落清单（挂进报告：绝不静默吞掉模型的回复，用户要能人工核对）
-function opfSegBlockedText(list) {
-  if (!list || !list.length) return '';
-  var out = ['⚠ 以下段落的 AI 回复疑似不是正文（已保留原文，未覆盖）：'];
-  list.forEach(function (b) {
-    out.push('【' + (b.title || '本段') + '】' + (b.note ? ' ' + b.note : ''));
-    var t = String(b.text == null ? '' : b.text);
-    out.push('模型原文：' + t.replace(/\s+/g, ' ').slice(0, 300) + (t.length > 300 ? '…' : ''));
+// 交火处理/梳理完成后的统计行（①③④ 共用同一口径）。
+// v1.28 起不再有"拦下"——可疑输出既不写也不丢，交给页面上的「待你决定」清单让用户拍板。
+function opfSegLinkSummary(changed, same, pendingCount, stopped) {
+  if (stopped) return '\n\n（已停止：修订应用中断）';
+  return '\n\n（修订应用完成：改写 ' + changed + ' 段，无需改动 ' + same + ' 段'
+    + (pendingCount ? '，' + pendingCount + ' 段待你确认（见下方「待你决定」清单）' : '') + '）';
+}
+
+// ---------------- 待你决定（v1.28：不再自动拦截） ----------------
+// 旧做法：字数可疑 → 自动保留原文（① 页连问都不问），报告里只挂 300 字预览；
+// 用户看不到全文，等于插件替用户做了"丢弃"的决定。
+// 新口径：不写（原文先留着）、不丢（回复全文摆出来）、由用户自己点「采用这次改写」或「保留原文」。
+// items: [{ id, title, note, text }]；onChoose(index, take) 返回 true 表示这次决定处理成功。
+function opfSegReviewHost(hostId, anchorId) {
+  var host = getEl(hostId);
+  if (host) return host;
+  host = document.createElement('div');
+  host.id = hostId;
+  host.className = 'opf-sec';
+  var anchor = anchorId ? getEl(anchorId) : null;
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
+  else if (document.body) document.body.appendChild(host);
+  return host;
+}
+function opfSegRenderReview(host, items, onChoose) {
+  if (!host) return;
+  var kids = host.children ? [].slice.call(host.children) : [];
+  for (var i = 0; i < kids.length; i++) { try { host.removeChild(kids[i]); } catch (e) {} }
+  if (!items || !items.length) { host.style.display = 'none'; return; }
+  host.style.display = '';
+  var left = items.length;
+  var lab = document.createElement('div');
+  lab.className = 'opf-sec-label';
+  var dim = document.createElement('div');
+  dim.className = 'opf-dim';
+  dim.textContent = '下面是模型这一次的完整回复（不是预览）。能用就点「采用这次改写」，不想动就点「保留原文」。';
+  var refresh = function () {
+    lab.textContent = '⚠ 待你决定：' + left + ' 处输出字数可疑（原文未动，回复全文在下面）';
+    if (!left) host.style.display = 'none';
+  };
+  host.appendChild(lab); host.appendChild(dim);
+  items.forEach(function (it, idx) {
+    var box = document.createElement('div');
+    box.className = 'opf-sec';
+    var h = document.createElement('div');
+    h.className = 'opf-sec-label';
+    h.textContent = String(it.title || '本段') + (it.note ? '　' + it.note : '');
+    var pre = document.createElement('pre');
+    pre.className = 'opf-box';
+    pre.textContent = String(it.text == null ? '' : it.text);
+    var bTake = document.createElement('button');
+    bTake.type = 'button'; bTake.className = 'opf-btn primary'; bTake.textContent = '采用这次改写';
+    var bKeep = document.createElement('button');
+    bKeep.type = 'button'; bKeep.className = 'opf-btn ghost'; bKeep.textContent = '保留原文';
+    bTake.addEventListener('click', function () {
+      var taken = false;
+      try { taken = !!onChoose(idx, true); } catch (e) { opfErr('review take', e); }
+      if (!taken) return;
+      box.style.display = 'none'; left--; refresh();
+      try { if (box.parentNode) box.parentNode.removeChild(box); } catch (e) {}
+    });
+    bKeep.addEventListener('click', function () {
+      try { onChoose(idx, false); } catch (e) { opfErr('review keep', e); }
+      box.style.display = 'none'; left--; refresh();
+      try { if (box.parentNode) box.parentNode.removeChild(box); } catch (e) {}
+    });
+    box.appendChild(h); box.appendChild(pre); box.appendChild(bTake); box.appendChild(bKeep);
+    host.appendChild(box);
   });
-  out.push('要采用这些回复，请重新点「⚔ 交火梳理」，或用该段的「定点修改」按你的指令重写。');
-  return out.join('\n');
+  refresh();
 }
 
 // ---------------- 快照 / 撤销（任何会改分段的操作之前先存一份） ----------------

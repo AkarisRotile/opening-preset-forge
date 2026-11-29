@@ -354,6 +354,7 @@ async function runCharLinkage(){
   }
   var task = opfNewTask('runCharLinkage'); renderRunButtons();
   var report = getEl("opf-char-report");
+  var reviewHost = opfSegReviewHost("opf-char-review", "opf-char-report");
   var failAt = -1, failErr = null;
   try {
     if (resumeAt > 0) {
@@ -363,7 +364,8 @@ async function runCharLinkage(){
       ST.char.resume = null;
       if (report) report.textContent = "交火梳理中…（第一步：整体审查）";
       // ---- 第一步：只出报告，不重写段落（输出小，避免一次生成全部段落被截断）----
-      var all = CHAR_SEGS.map(function (s) { return "<<<SEG:" + s.id + ">>>\n" + String(ST.char.segs[s.id] || "").slice(0, 1800); }).join("\n\n");
+      // 审查稿完整注入，不再截断（v1.28：反代大模型上下文足够，没必要为省 token 让审查看不到后半段）
+      var all = CHAR_SEGS.map(function (s) { return "<<<SEG:" + s.id + ">>>\n" + String(ST.char.segs[s.id] || ""); }).join("\n\n");
       var reportUser = "【交火梳理·第一步：整体审查】\n下面是各分段的审阅稿（每段截取前1800字，供查矛盾用）。请按下面的联动链条逐链检查，找出互相矛盾、脱节、数值/品质/命名不合规之处。\n\n[分段审阅稿]\n" + all + "\n\n输出要求（只输出报告，禁止输出任何段落正文，禁止使用<<<SEG:标记）：\n1. 逐条链给一句结论（✓一致 / ⚠问题+理由）。\n2. 最后列“改动清单”：每段一条，写清改哪段、为什么；没有问题的段写“无”。\n3. 改动清单不得要求恢复或新增 类型/消耗/标签 字段（武器/装备/道具/技能规范为 名称/品质/叙述 三段式）。\n4. 报告里不要重写设定内容，只说问题与改法。";
       var reportTask = charSystemContent() + '\n\n' + charUser0() + "\n\n[联动链条]\n" + CHAR_LINK_CHAIN + "\n\n[二创角色·规则约束]\n" + CHAR_RULES;
       var msgs = charMessages(reportTask, charDemand() + '\n\n' + reportUser);
@@ -376,8 +378,9 @@ async function runCharLinkage(){
     }
     // ---- 第二步：逐段应用修订（每段单独一次调用，输出只有一段，杜绝截断）----
     // 进这一轮改写之前先存快照：万一被写坏，一键退回（见 20-seg-guard.js 头部的事故记录）
+    if (reviewHost) opfSegRenderReview(reviewHost, null, null);   // 清掉上一次留下的待决定清单
     segUndoPush(ST.char, "交火梳理", ST.char.segs);
-    var changed = 0, same = 0, blocked = [];
+    var changed = 0, same = 0, pending = [];
     for (var i = resumeAt; i < CHAR_SEGS.length; i++) {
       if (isStop()) break;
       var seg = CHAR_SEGS[i];
@@ -385,22 +388,37 @@ async function runCharLinkage(){
       if (report) report.textContent = ST.char.report + "\n\n—— 正在逐段应用修订（" + (i + 1) + "/" + CHAR_SEGS.length + "：" + seg.title + "）——";
       charSetSeg(seg.id, "run");
       var frozen = "";
-      CHAR_SEGS.forEach(function (s2) { if (s2.id !== seg.id && ST.char.segs[s2.id]) frozen += "\n\n【" + s2.title + "】\n" + String(ST.char.segs[s2.id]).slice(0, 1200); });
+      // 冻结区块同样完整注入：模型要能看见其它段的全文才判得动"改这段会不会跟别处打架"
+      CHAR_SEGS.forEach(function (s2) { if (s2.id !== seg.id && ST.char.segs[s2.id]) frozen += "\n\n【" + s2.title + "】\n" + String(ST.char.segs[s2.id]); });
       var applyMsg = "【交火梳理·第二步：逐段应用修订——只改「" + seg.title + "」这一段】\n\n[梳理报告与改动清单]\n" + ST.char.report + "\n\n[本段现行内容]\n" + ST.char.segs[seg.id] + "\n\n[冻结区块（其它分段，原样保留，一个字都不许改）]\n" + frozen + "\n\n[修订规则]\n" + CHAR_RULES + "\n1. 只输出【" + seg.title + "】的修订后全文；若按报告本段无需改动，只输出四个字「无改动」，不得写任何前言、依据说明、称呼或解释，也不要写「按照…」「我的回答是…」这类开场。\n2. 只做报告指出的联动性修改；不得推翻设定。报告“改动清单”里点名的矛盾/重复/写错的内容，**必须真的删掉或改掉**——旧内容不许留在原地与新内容并排（叠加＝没改）。\n3. 报告点名要删的就删，删完比原来短是正常的；除报告点名的部分外，不许删别的内容，也不许扩写新增。\n4. 武器/装备/道具/技能保持 名称/品质(中文)/叙述 三段式：禁止补回或新增 类型/消耗/标签 字段。\n5. 不生成任何开局预设内容（开局剧情/面板/伙伴/资产等）。";
       var m2 = charMessages(charSystemContent() + '\n\n[修订规则]\n' + CHAR_RULES, applyMsg);
       var resp2 = await callModelSeg(m2, "交火梳理·" + seg.title, function (note) { if (report) report.textContent = ST.char.report + "\n\n—— 正在修订「" + seg.title + "」：" + note; });
       // 落地前守门（见 20-seg-guard.js）：空转 → 保留原文；疑似不是正文 → 不静默覆盖，交用户裁决
-      var g = opfSegApplyGuard(ST.char.segs[seg.id], resp2, seg.title);
+      // 不自动拦截：字数可疑 → 收进「待你决定」，全文稍后由用户自己看、自己选
+      var g = opfSegJudge(ST.char.segs[seg.id], resp2);
       if (g.action === "write") { ST.char.segs[seg.id] = g.text; changed++; renderCharSegOut(seg.id); }
-      else if (g.reason === "blocked") { blocked.push({ title: seg.title, note: g.note, text: resp2 }); }
+      else if (g.action === "review") { pending.push({ id: seg.id, title: seg.title, note: g.note, text: g.text }); }
       else { same++; }
       charSetSeg(seg.id, "ok");
       failAt = -1;
       await waitTick();
     }
-    if (report) report.textContent = ST.char.report + opfSegLinkSummary(changed, same, blocked.length, isStop()) + (blocked.length ? "\n\n" + opfSegBlockedText(blocked) : "");
+    // 可疑输出：原文先留着、回复全文摆进「待你决定」，用户点「采用」时才写回
+    opfSegRenderReview(reviewHost, pending, function (idx, take) {
+      var it = pending[idx]; if (!it) return false;
+      if (!take) return true;
+      ST.char.segs[it.id] = it.text;
+      renderCharSegOut(it.id);
+      try { charSetSeg(it.id, "ok"); } catch (e) {}
+      changed++;
+      charDraftCacheSave(); charUndoState();
+      if (report) report.textContent = ST.char.report + opfSegLinkSummary(changed, same, pending.length, isStop());
+      toast("已采用【" + it.title + "】的改写（可用「↩ 撤销上次改动」退回）");
+      return true;
+    });
+    if (report) report.textContent = ST.char.report + opfSegLinkSummary(changed, same, pending.length, isStop());
     if (isStop()) toast("已停止");
-    else if (blocked.length) toast("交火梳理完成：改写 " + changed + " 段，拦下 " + blocked.length + " 段（原文已保留，见报告）", "warning");
+    else if (pending.length) toast("交火梳理完成：改写 " + changed + " 段；" + pending.length + " 段输出字数可疑，原文未动，请到「待你决定」看全文后再选", "warning");
     else toast("交火梳理完成：报告已生成，联动修订应用到 " + changed + " 段（无需改动 " + same + " 段）", "success");
   } catch (e) {
     failErr = e;
