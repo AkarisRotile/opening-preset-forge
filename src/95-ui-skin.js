@@ -3,18 +3,19 @@
 // 本文件不再注入任何 CSS（原 OPF_SKIN_CSS 10 万字符 / OPF_LAYOUT_FIX_CSS /
 // 页头与按钮改字的 MutationObserver / 60ms 全量按钮重写 已全部删除）。
 // 只保留必要逻辑：
-//   · opfSkinTheme()   把 settings.uiTheme（frost/astral/clock）写成 #opf-shell 的 .opf-theme-* 类
+//   · opfSkinTheme()   把 settings.uiTheme（frost/astral/clock/minimal）写成 #opf-shell 的 .opf-theme-* 类
 //   · opfSkinThemeUI() 设置页「界面风格」选择器（#opf-ui-theme）
 //   · opfSkinBoot()    建壳后的入口（兼容旧调用；不再注入 CSS / 不再改 DOM 文案）
-// 三套视觉规则见 src/styles/04-theme-frost.css、05-theme-astral.css、06-theme-clock.css。
+// 四套视觉规则见 src/styles/04-theme-frost.css、05-theme-astral.css、06-theme-clock.css、06b-theme-minimal.css。
 // 新代码请优先调 40-shell 的 opfSetTheme() / opfShellApplyTheme()。
 // ============================================================================
 var OPF_SKIN_THEMES = [
   { id: "frost", label: "P3R 影时间（霜玻璃）" },
   { id: "astral", label: "P5R 预告信（神殿几何）" },
-  { id: "clock", label: "P4G 深夜电视（古典机械）" }
+  { id: "clock", label: "P4G 深夜电视（古典机械）" },
+  { id: "minimal", label: "简约版（暗灰金属护眼）" }
 ];
-var OPF_SKIN_THEME_IDS = ["frost", "astral", "clock"];
+var OPF_SKIN_THEME_IDS = ["frost", "astral", "clock", "minimal"];
 
 function opfSkinEl(tag, cls, text) {
   var n = document.createElement(tag);

@@ -1,0 +1,292 @@
+@layer opf-theme {
+  /* -------------------------------------------------------------------
+     D. minimal · 简约版（典雅暗灰金属框 + 香槟金 + 护眼长文）
+     ------------------------------------------------------------------- */
+  #opf-shell.opf-theme-minimal {
+    --opf-bg: #181a1f;
+    --opf-sheet: #22252c;
+    --opf-sheet-alt: #1d2026;
+    --opf-editor: #15171c;
+    --opf-accent: #d0b882;
+    --opf-accent-ink: #1a1711;
+    --opf-stark: #f3ead4;
+    --opf-stark-ink: #1a1711;
+    --opf-text: #e7e3da;
+    --opf-text-dim: #aba69b;
+    --opf-text-mute: #767268;
+    --opf-border: #4a453a;
+    --opf-border-strong: #8a7b5c;
+    --opf-ink: #121317;
+    --opf-word-stroke: rgba(208, 184, 130, 0.14);
+  }
+
+  /* 沉稳炭灰舞台底面（无高饱和斜劈色块，仅顶部极克制的暗金微光） */
+  #opf-shell.opf-theme-minimal .opf-backdrop::before {
+    background: linear-gradient(180deg, #21242c 0%, #181a1f 34%);
+    clip-path: none;
+  }
+
+  #opf-shell.opf-theme-minimal .opf-backdrop::after {
+    background: radial-gradient(ellipse at 50% 0%, rgba(208, 184, 130, 0.08), transparent 62%);
+  }
+
+  #opf-shell.opf-theme-minimal .opf-motif {
+    background-image: none;
+  }
+
+  /* 左上徽章：双层暗金框 + 顶部金属渐变 */
+  #opf-shell.opf-theme-minimal .opf-emblem {
+    background: linear-gradient(180deg, #2e323c 0%, #20232a 100%);
+    border: 1px solid #8a7b5c;
+    border-radius: 5px;
+    transform: none;
+    clip-path: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 222, 0.16),
+      inset 0 0 0 1px #121317,
+      0 4px 12px rgba(0, 0, 0, 0.42);
+  }
+  #opf-shell.opf-theme-minimal .opf-emblem::after {
+    content: '◆ MINIMAL';
+    position: absolute;
+    top: 7px;
+    right: 12px;
+    font-family: var(--opf-font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--opf-accent);
+    opacity: 0.85;
+  }
+
+  /* HUD 与主题切换条：工整圆角金属框 */
+  #opf-shell.opf-theme-minimal .opf-hud-card,
+  #opf-shell.opf-theme-minimal .opf-theme-bar {
+    transform: none;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #2b2f38 0%, #20232a 100%);
+    border: 1px solid #6e634c;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.12), 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+  #opf-shell.opf-theme-minimal .opf-hud-inner,
+  #opf-shell.opf-theme-minimal .opf-theme-btn > span {
+    transform: none;
+  }
+
+  /* 左侧导航：工整视窗列表项（零歪斜、左缘香槟金竖条选中态） */
+  #opf-shell.opf-theme-minimal .opf-menu {
+    gap: 5px;
+    padding: 4px 10px 16px 4px;
+  }
+  #opf-shell.opf-theme-minimal .opf-menu-sep {
+    color: #9e9684;
+    border-bottom: 1px solid rgba(208, 184, 130, 0.22);
+    padding-bottom: 4px;
+    text-shadow: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-cmd,
+  #opf-shell.opf-theme-minimal .opf-cmd:nth-of-type(n) {
+    width: 100%;
+    margin-left: 0;
+    padding: 9px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--opf-text-dim);
+    transform: none;
+    clip-path: none;
+    filter: none;
+    box-shadow: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-cmd::before,
+  #opf-shell.opf-theme-minimal .opf-cmd::after {
+    display: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-cmd-label {
+    font-size: 14.5px;
+    font-style: normal;
+    font-weight: 700;
+    text-shadow: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-cmd:hover {
+    background: rgba(208, 184, 130, 0.08);
+    border-color: rgba(208, 184, 130, 0.28);
+    color: var(--opf-stark);
+    transform: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-cmd.is-active {
+    background: linear-gradient(90deg, rgba(208, 184, 130, 0.24), rgba(208, 184, 130, 0.05));
+    border-color: rgba(208, 184, 130, 0.52);
+    box-shadow: inset 3px 0 0 var(--opf-accent);
+    color: #f6eedb;
+    padding: 9px 14px;
+    transform: none;
+    filter: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-cmd.is-active .opf-cmd-num {
+    color: var(--opf-accent);
+  }
+
+  /* 页眉与六段步骤条：典雅工整 + 菱形节点 */
+  #opf-shell.opf-theme-minimal .opf-hero-num {
+    font-style: normal;
+    transform: none;
+    -webkit-text-stroke: 1.8px var(--opf-accent);
+  }
+  #opf-shell.opf-theme-minimal .opf-hero-title {
+    font-style: normal;
+    transform: none;
+    color: #f3ead4;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  #opf-shell.opf-theme-minimal .opf-node,
+  #opf-shell.opf-theme-minimal .opf-node:first-child {
+    background: #22252c;
+    border: 1px solid #4a453a;
+    border-radius: 4px;
+    color: var(--opf-text-dim);
+    padding: 9px 12px;
+    clip-path: none;
+    transform: none;
+    filter: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-node.is-done {
+    border-color: #7d6f52;
+    color: var(--opf-text);
+  }
+  #opf-shell.opf-theme-minimal .opf-node.is-active {
+    background: rgba(208, 184, 130, 0.16);
+    border-color: var(--opf-accent);
+    color: #f3ead4;
+    transform: none;
+    filter: none;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 纸面容器：双层暗金窗框 + 顶条渐变 + ◆ 菱形前缀 */
+  #opf-shell.opf-theme-minimal .opf-sheet,
+  #opf-shell.opf-theme-minimal .opf-sheet.is-secondary {
+    margin-top: 0;
+    border: 1px solid #595243;
+    border-radius: 5px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 222, 0.14),
+      inset 0 0 0 1px #121317,
+      0 6px 18px rgba(0, 0, 0, 0.42);
+  }
+  #opf-shell.opf-theme-minimal .opf-sheet::before,
+  #opf-shell.opf-theme-minimal .opf-sheet.is-secondary::before {
+    display: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-ribbon,
+  #opf-shell.opf-theme-minimal .opf-sheet.is-secondary .opf-ribbon {
+    background: linear-gradient(180deg, #323640 0%, #252830 100%);
+    color: #f3ead4;
+    border: 1px solid #8a7b5c;
+    border-radius: 3px;
+    font-style: normal;
+    transform: none;
+    clip-path: none;
+    filter: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  #opf-shell.opf-theme-minimal .opf-ribbon::before {
+    content: '◆';
+    font-size: 10px;
+    color: var(--opf-accent);
+  }
+  #opf-shell.opf-theme-minimal .opf-ribbon-meta,
+  #opf-shell.opf-theme-minimal .opf-chip,
+  #opf-shell.opf-theme-minimal .opf-cassette-arrow {
+    transform: none;
+    border-radius: 3px;
+  }
+  #opf-shell.opf-theme-minimal .opf-chip > span {
+    transform: none;
+  }
+
+  #opf-shell.opf-theme-minimal .opf-cassette {
+    background: #1f2229;
+    border: 1px solid #595243;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.1), 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  #opf-shell.opf-theme-minimal .opf-cassette > summary {
+    background: linear-gradient(180deg, #2d313b 0%, #22252c 100%);
+  }
+
+  /* 按钮与子标签：立体微光质感 */
+  #opf-shell.opf-theme-minimal .opf-cta {
+    font-style: normal;
+    border: 1px solid #e6d19e;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #dfc894 0%, #bfa46a 100%);
+    color: #1a1711;
+    clip-path: none;
+    transform: none;
+    filter: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 8px rgba(0, 0, 0, 0.45);
+  }
+  #opf-shell.opf-theme-minimal .opf-cta:hover {
+    background: linear-gradient(180deg, #ebd6a6 0%, #cbb076 100%);
+    color: #1a1711;
+    transform: translateY(-1px);
+    filter: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 5px 12px rgba(0, 0, 0, 0.5);
+  }
+  #opf-shell.opf-theme-minimal .opf-btn,
+  #opf-shell.opf-theme-minimal .opf-subtab {
+    border: 1px solid #6e634c;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #343842 0%, #24272f 100%);
+    color: var(--opf-text);
+    transform: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+  #opf-shell.opf-theme-minimal .opf-btn > span,
+  #opf-shell.opf-theme-minimal .opf-subtab > span {
+    transform: none;
+  }
+  #opf-shell.opf-theme-minimal .opf-btn:hover,
+  #opf-shell.opf-theme-minimal .opf-subtab.is-active {
+    background: linear-gradient(180deg, #dfc894 0%, #bfa46a 100%);
+    border-color: #e6d19e;
+    color: #1a1711;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  /* 对话框与列表项 */
+  #opf-shell.opf-theme-minimal .opf-dialogue,
+  #opf-shell.opf-theme-minimal .opf-composer {
+    border: 1px solid #595243;
+    border-left: 3px solid var(--opf-accent);
+    border-radius: 5px;
+    background: #22252c;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.12), 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+  #opf-shell.opf-theme-minimal .opf-dialogue.is-user {
+    border-left: 1px solid #595243;
+    border-right: 3px solid #8a7b5c;
+    background: #1d2026;
+  }
+  #opf-shell.opf-theme-minimal .opf-speaker,
+  #opf-shell.opf-theme-minimal .opf-dialogue.is-user .opf-speaker {
+    background: linear-gradient(180deg, #323640 0%, #252830 100%);
+    color: #f3ead4;
+    border: 1px solid #8a7b5c;
+    border-radius: 3px;
+    font-style: normal;
+    transform: none;
+    clip-path: none;
+    filter: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+  #opf-shell.opf-theme-minimal .opf-list-item {
+    border-radius: 4px;
+  }
+  #opf-shell.opf-theme-minimal .opf-list-item.is-selected {
+    background: rgba(208, 184, 130, 0.14);
+    border-color: var(--opf-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.14);
+  }
+}

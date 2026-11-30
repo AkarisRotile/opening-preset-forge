@@ -63,7 +63,8 @@ var NAV_GROUP_EN = { "创作": "MAIN", "造物": "FORGE", "对话": "DIALOG", "�
 var OPF_THEMES = [
   { id: "frost", label: "P3R 影时间", title: "P3R 影时间（霜玻璃 · 默认）" },
   { id: "astral", label: "P5R 预告信", title: "P5R 预告信（神殿几何）" },
-  { id: "clock", label: "P4G 深夜电视", title: "P4G 深夜电视（古典机械）" }
+  { id: "clock", label: "P4G 深夜电视", title: "P4G 深夜电视（古典机械）" },
+  { id: "minimal", label: "简约版", title: "简约版（典雅暗灰金属 · 香槟金护眼）" }
 ];
 // 全局字号：#opf-shell.dataset.fs = sm|md|lg|xl（DEFAULT_SETTINGS.uiFontSize 持久化）
 var OPF_FONT_SIZES = [
