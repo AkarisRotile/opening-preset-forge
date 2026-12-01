@@ -67,6 +67,10 @@ function refineTruncDiag(raw){
 }
 
 // ---------- ⑦ 命定核心精修：界面 ----------
+// 发给模型的输入字符上限（请求发出前的本地兜底，不是模型窗口限制；真超限时提示语仍会明确告诉模型它看不到尾部）。
+// 目标模型为 Gemini 4 起步（单输入窗口 ≥ 65 万 token），实际核心会超过旧值，故放宽：
+var REFINE_INPUT_CAP = 600000;    // 分析/改法/建议三阶段携带的核心原文（旧值 6 万，实测会撞顶）
+var REFINE_WORKING_CAP = 400000;  // 置入阶段的完整工作稿（旧值 20 万；这条消息还附带改法计划与已完成清单，比原文重，故不取 60 万）
 var REFINE_HTML = '<div class="opf-char-wrap">'
   + '<div class="opf-sec-label">✦ 命定核心精修 · 外科手术式改造（绝对保持原有内容/功能/人设）</div>'
   + '<div class="opf-dim">四步闸门：<b>① 整体分析</b>（模型只读一遍，输出结构化概况）→ <b>② 你提修改意见</b> → <b>③ 模型分析并给出改法</b>（评估影响面，仍不动正文）→ <b>④ 你确认无误</b> → 模型只产出「锚点 + 新内容」的补丁，<b>由插件按逐字唯一命中落刀</b>，随后跑脚本保真校验（行级 diff / 包裹标签 / 十槽 / 人设字段 / EJS 配对 / 既有口令与变量路径是否消失）。未改动部分逐字不动是物理事实，不靠模型自觉。</div>'
@@ -259,7 +263,7 @@ async function refineAnalyze(){
   var task = opfNewTask('refineAnalyze'); renderRunButtons(); refineNote('① 整体分析中…（只读，不会改动任何内容）');
   try {
     var msg = '[待修改的二创核心（唯一的分析对象；下面的【世界设定参考】不是它的一部分）]\n'
-      + '<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
+      + '<<<二创核心原文\n' + refineForPrompt(src.slice(0, REFINE_INPUT_CAP)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n' + REFINE_ANALYZE_SPEC;
     var resp = await callModel(refineMessages(refineSystem(), msg));
     var j = rxExtractJson(resp);
@@ -332,7 +336,7 @@ async function refinePlan(){
   ST.refine.src = src; ST.refine.request = req;
   var task = opfNewTask('refinePlan'); renderRunButtons(); refineNote('② 分析你的意见中…（仍然不会改动正文）');
   try {
-    var msg = '[待修改的二创核心（唯一会被改动的对象）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
+    var msg = '[待修改的二创核心（唯一会被改动的对象）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, REFINE_INPUT_CAP)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n[已完成的整体分析]\n' + (ST.refine.analysis || '（无，可先点①）')
       + '\n\n[用户的修改意见]\n' + req + '\n\n' + REFINE_PLAN_SPEC;
     var resp = await callModel(refineMessages(refineSystem(), msg));
@@ -395,7 +399,7 @@ async function refineSuggest(){
   if (!src.trim()) { toast('先载入核心文本', 'warning'); return; }
   var task = opfNewTask('refineSuggest'); renderRunButtons();
   try {
-    var msg = '[待修改的二创核心（只针对它提方向；不要提世界参考里的规则）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, 60000)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
+    var msg = '[待修改的二创核心（只针对它提方向；不要提世界参考里的规则）]\n<<<二创核心原文\n' + refineForPrompt(src.slice(0, REFINE_INPUT_CAP)) + '\n二创核心原文结束>>>' + refineEjsEscNote(src)
       + '\n\n请给出 3~5 条**不破坏现有设计**的优化方向（每条一行、≤40字、具体可执行），例如补齐缺口、让某条规则更自洽、增加与既有功能的联动。不要输出正文，不要提"重写/重构"，也不要建议"补上世界规则里的某某"（那是参考资料，不属于这个核心）。';
     var resp = await callModel(refineMessages(refineSystem(), msg));
     var list = [];
@@ -428,9 +432,8 @@ async function refineApply(mode){
   try {
     var doneList = steps.slice(0, si).map(function (s, i) { return (i + 1) + '. [' + (s.done ? '已完成' : '未完成') + '] ' + (s.title || '') + '——' + (s.detail || ''); });
     // ③ 这一步要把整份工作稿交给模型（锚点必须来自这里，不能凭记忆）
-    var CTX_CAP = 200000;
-    var ctxText = ST.refine.working.slice(0, CTX_CAP);
-    var ctxTrunc = ST.refine.working.length > CTX_CAP;
+    var ctxText = ST.refine.working.slice(0, REFINE_WORKING_CAP);
+    var ctxTrunc = ST.refine.working.length > REFINE_WORKING_CAP;
     var hintBlock = '';
     if (ST.refine.lastFailed && ST.refine.lastFailed.length) {
       hintBlock = '\n\n[上一次的锚点没对上原文——请直接使用下面给出的原文片段作为锚点，逐字复制]\n'

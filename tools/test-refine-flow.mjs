@@ -210,8 +210,8 @@ ok(/请直接使用下面给出的原文片段作为锚点/.test(src) && /原文
 ok(/锚点请从核心当前稿里\*\*复制粘贴\*\*/.test(src), '定位阶段提示词里有"复制粘贴、不要凭记忆手打"的锚点纪律');
 ok(/ST\.refine\.lastFailed = null;/.test(src) && (src.match(/ST\.refine\.lastFailed = null;/g) || []).length >= 3, '成功/重新分析/回退时清掉过期的回灌提示');
 
-// ⑦ ③ 阶段把整份工作稿交给模型（不再是 6 万截断）
-ok(/var CTX_CAP = 200000;/.test(src) && /当前稿过长已截断显示/.test(src), '③ 上下文上限 20 万字符，并在超限时明确告知模型"超出部分你看不到"');
+// ⑦ ③ 阶段把整份工作稿交给模型（输入分两档：原文 60 万 / 工作稿 40 万）
+ok(/var REFINE_INPUT_CAP = 600000;/.test(src) && /var REFINE_WORKING_CAP = 400000;/.test(src) && !/CTX_CAP/.test(src) && /当前稿过长已截断显示/.test(src), '③ 输入上限分两档：核心原文 60 万（REFINE_INPUT_CAP）、置入工作稿 40 万（REFINE_WORKING_CAP），旧 CTX_CAP 已移除，超限时仍明确告知模型"超出部分你看不到"');
 
 // ⑧ 按钮可见性（本次实测：按钮被 display:none 藏住了）
 ok(/id="opf-rf-retrystep">↻ 重新生成这一步/.test(m.REFINE_HTML), '「↻ 重新生成这一步」按钮在 HTML 里可见（不再默认 display:none）');
