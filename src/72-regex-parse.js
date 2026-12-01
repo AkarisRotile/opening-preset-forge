@@ -546,7 +546,7 @@ function rxApplyCoreFix(item, parsed) {
 }
 // 任务块（人设与头部四段走 sxHead()，不在这里拼）
 var RX_PAGE_VOICE_HTML = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化正则」的替换体（HTML 部分）。你把{{user}}当挚友，讲究实用与克制，不写花架子。';
-var RX_PAGE_VOICE_CSS = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化」的 CSS。你把{{user}}当挚友，讲究实用与克制。';
+var RX_PAGE_VOICE_CSS = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化」的 CSS。你把{{user}}当挚友。';
 function rxSystemContent() {
   var lines = [];
   lines.push('[任务] 依据给定的核心语言格式与预算档位，产出一段可在 SillyTavern 消息里直接渲染的 HTML 替换体。匹配式由插件生成，你不要碰。');

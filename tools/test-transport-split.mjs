@@ -35,7 +35,9 @@ await m.opfStoreInit();
 console.log('===== 1. 结构：传输实现只在 15-transport.js，76 不再声明 =====');
 const src15 = fs.readFileSync('开局预设生成器/src/15-transport.js', 'utf8');
 const src76 = fs.readFileSync('开局预设生成器/src/76-regex-main.js', 'utf8');
-const src10 = fs.readFileSync('开局预设生成器/src/10-base.js', 'utf8');
+// 10-base 已按 P3 拆成「常量/提示词 10-base.js + 生成执行 10b-gen-run.js」，两块合起来看
+const src10 = fs.readFileSync('开局预设生成器/src/10-base.js', 'utf8')
+  + '\n' + fs.readFileSync('开局预设生成器/src/10b-gen-run.js', 'utf8');
 const built = fs.readFileSync('开局预设生成器/index.js', 'utf8');
 const moved = ['rxCfg', 'rxTransportUsable', 'rxTransportWhy', 'rxHeaders', 'rxSseText', 'rxReadSse',
   'rxServerStream', 'rxGeminiBody', 'rxDirectStream', 'rxStreamCall', 'rxTransportSave', 'rxTransportRestore'];

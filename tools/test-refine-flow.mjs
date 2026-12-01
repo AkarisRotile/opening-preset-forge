@@ -480,6 +480,44 @@ ok(m.REFINE_PATCH_SPEC.indexOf(m.REFINE_DEL_MARK) >= 0 && /接在旧内容后面
   '补丁规范里写明删除写法（真标记，不是 undefined），并明确禁止"把新内容接在旧内容后面"');
 ok(m.REFINE_RULES.indexOf('被点名要改或要删的部分必须真的改掉、真的删掉') >= 0, '铁律里补上"该删的必须真删"（原来只说原文不许动）');
 
+// ---------------------------------------------------------------- M. 2026-12-02 四处修复回归（堆叠根因 / 进度推进 / 保真失真 / 缓存丢进度）
+console.log('\n===== M. 堆叠与保真四处修复回归 =====');
+// M1 两阶段规范必须教「删除」——这是"旧 EJS 不删、新 EJS 一直加"的根因
+ok(/前插\|后插\|替换\|删除/.test(m.REFINE_GEN_SPEC), 'GEN_SPEC 类型行包含「删除」（原来只有前插/后插/替换，删除意图直接蒸发）');
+ok(m.REFINE_GEN_SPEC.indexOf(m.REFINE_DEL_MARK) >= 0 && /叠加/.test(m.REFINE_GEN_SPEC), 'GEN_SPEC 写明删除写法并禁止新旧内容叠加');
+ok(/删除类怎么定位/.test(m.REFINE_LOCATE_SPEC) && /要被删掉的那一段原文/.test(m.REFINE_LOCATE_SPEC), 'LOCATE_SPEC 教模型给删除单元圈"删哪段"的锚点');
+// GEN 解析：删除类空内容必须保留为一个单元（不被当残次品丢弃），整条删除链才存在
+const gDel = m.refineParseGenBlocks(['###改动1', '类型: 删除', '意图: 删掉旧版结算', '内容:', '<<<', '>>>', '', '###改动2', '类型: 后插', '意图: 加新版', '内容:', '<<<', '新版结算 v2', '>>>'].join('\n'));
+ok(gDel.units.length === 2 && m.refineIsDeleteType(gDel.units[0]['类型']) && gDel.units[0]['内容'] === '' && gDel.truncated === 0,
+  'GEN 阶段的删除单元（空内容）被保留而不是丢弃（实得 ' + gDel.units.length + ' 单元 / truncated=' + gDel.truncated + '）');
+// 两阶段端到端：GEN 出删除 + 后插，merged 后能真正删旧增新（复现用户堆叠场景的正确解法）
+const WORK_M = ['<X>', '  旧版结算逻辑 v1', '  保留行', '</X>'].join('\n');
+const mergedM = gDel.units.map((u, i) => ({ '类型': u['类型'], '锚点': i === 0 ? '  旧版结算逻辑 v1' : '  保留行', '新内容': u['内容'], '理由': u['意图'] }));
+const resM = m.refineApplyPatch(WORK_M, mergedM);
+ok(resM.ok && resM.text.indexOf('旧版') < 0 && resM.text.indexOf('新版结算 v2') >= 0, '删除+后插同批落地：旧 EJS 消失、新 EJS 在位，不堆叠');
+// 非删除类空内容仍要丢弃（别把"模型忘写"误当删除，这条旧契约不能回退）
+const gEmpty = m.refineParseGenBlocks('###改动1\n类型: 替换\n意图: x\n内容:\n<<<\n   \n>>>');
+ok(gEmpty.units.length === 0 && gEmpty.truncated === 1, '非删除类空内容仍判截断丢弃（删除的宽松只给删除类型）');
+
+// M2 保真校验 EJS 标签配对：变量交叉修复后，改后真失衡必须 ok=false（旧实现恒为 true）
+const balanced = '<X>\n<%_ if (a) { _%>\n  定义: x\n<%_ } _%>\n</X>';
+const unbalanced = balanced + '\n<%_ 裸开标签没闭合 _%>'.replace(' _%>', '');   // 多一个 <% 而没有配对的 %>
+ok(m.refineFidelity(balanced, balanced, 'noop').checks.find(c => c.k === 'EJS 标签配对').ok === true, '标签平衡：配对项 ok=true（无误报）');
+const fidBad = m.refineFidelity(balanced, unbalanced, '加一段');
+const pairChk = fidBad.checks.find(c => c.k === 'EJS 标签配对');
+ok(pairChk.ok === false && /失衡|⚠/.test(pairChk.v), '改后标签未闭合：配对项 ok=false 且文案报警（旧实现这里漏检，恒报通过）');
+const fidNoop = m.refineFidelity(balanced, balanced, 'noop');
+ok(fidNoop.checks.every(c => c.ok), '原文→原文仍全部 ✓（修复没引入误报）');
+
+// M3 删除失败不推进进度（源码接线钉死；纯 UI 编排靠浏览器交互，这里钉关键判定）
+ok(/var partial = delFailed\.length > 0/.test(src) && /if \(cur && !partial\) \{ cur\.done = true/.test(src), '删除失败时 partial=true，本步不标 done、不推进 stepIndex');
+ok(/cur\.partial = true/.test(src) && /部分落地，待重试/.test(src), '部分落地的步骤打 ◐ 标记并在进度清单注明');
+ok(/本步在删除落地前不计完成、进度不推进，别带着未删的旧内容继续下一步/.test(src) && /别直接继续/.test(src), '删除失败的提示明确告诉用户别带着旧内容继续下一步');
+
+// M4 缓存必须存/取 working、steps、stepIndex（刷新不再丢分步进度）
+ok(/working: ST\.refine\.working, steps: ST\.refine\.steps, stepIndex: ST\.refine\.stepIndex/.test(src), 'refineCacheSave 落盘 working/steps/stepIndex');
+ok(/ST\.refine\.working = c\.working \|\| c\.result \|\| ''/.test(src) && /ST\.refine\.steps = Array\.isArray\(c\.steps\)/.test(src) && /typeof c\.stepIndex === 'number'/.test(src), 'refineCacheRestore 恢复三字段，且对旧缓存（无此字段）安全回退');
+
 fs.unlinkSync(tmp);
 console.log('\n' + (fail ? '✗ 失败 ' + fail + ' 项' : '✓ 全部通过'));
 process.exit(fail ? 1 : 0);

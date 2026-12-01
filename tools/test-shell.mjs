@@ -115,6 +115,25 @@ ok(!/var MOBILE_CSS|MOBILE_CSS =/.test(src96) && !/MOBILE_PAGES_CSS =/.test(src9
 ok(!/<style/.test(src97) && !/\{/.test(src97.replace(/^\/\/.*$/gm, '')), '97 只剩注释占位（无 CSS 注入）');
 ok(/OPF_STYLES_CSS/.test(src40) && /NS \+ "_css_v2"/.test(src40), '40-shell 注入构建期 OPF_STYLES_CSS 到 <style id=NS+"_css_v2">');
 
+console.log('\n===== 8. 惰性启动（P2：首次点 ✦ 才建壳） =====');
+const src99 = fs.readFileSync('开局预设生成器/src/99-boot.js', 'utf8');
+const src30 = fs.readFileSync('开局预设生成器/src/30-preset-ui.js', 'utf8');
+const bootBody = (src99.match(/async function bootAsync\(\)[\s\S]*?\n}/) || [''])[0];
+const heavyBody = (src99.match(/function opfHeavyBoot\(\)[\s\S]*?\n}/) || [''])[0];
+ok(!!bootBody && bootBody.indexOf('buildPanel()') < 0, '启动链不再直接建壳（bootAsync 里没有 buildPanel()）');
+ok(!!bootBody && /launcher\(\)/.test(bootBody), '启动只挂 ✦ 入口');
+ok(!!bootBody && /await opfStoreInit\(\)/.test(bootBody), '启动仍先初始化统一存储');
+ok(!!bootBody && /getSettings\(\)\.visible/.test(bootBody) && /opfHeavyBoot\(\)/.test(bootBody), '上次开着面板就启动补建（视觉不变）');
+ok(!!heavyBody && heavyBody.indexOf('buildPanel()') >= 0, 'opfHeavyBoot 负责建壳');
+['worldCacheRestore()', 'charDraftRestore()', 'destDraftRestore()', 'rxCacheRestore()', 'shxInit()', 'projBootstrap()', 'projRestoreActive()', 'renderProjList()', 'projAutosaveStart()', 'injectMobileCSS()'].forEach(k =>
+  ok(heavyBody.indexOf(k) >= 0, 'opfHeavyBoot 里保留 ' + k));
+ok(heavyBody.indexOf('buildPanel()') < heavyBody.indexOf('worldCacheRestore()'), '先建壳再恢复草稿');
+ok(heavyBody.indexOf('projBootstrap()') > heavyBody.indexOf('charDraftRestore()') && heavyBody.indexOf('projBootstrap()') > heavyBody.indexOf('destDraftRestore()'), '工程引导仍在三条草稿恢复之后');
+ok(heavyBody.indexOf('injectMobileCSS()') > heavyBody.indexOf('projAutosaveStart()'), '手机覆盖层最后注入');
+ok(/opfHeavyPromise/.test(src99) && /if \(__opfHeavyPromise\) return __opfHeavyPromise/.test(src99), 'opfHeavyBoot 只跑一次（单一 promise）');
+ok(/if \(!getEl\("opf-shell"\)\)/.test(src30) && /opfHeavyBoot\(\)/.test(src30), 'showPanel 在没壳时先跑重活');
+ok(!/if \(!shell\) return;/.test(src30) || /opfHeavyBoot/.test(src30), 'showPanel 不再静默丢弃打开请求');
+
 console.log('\n' + (bad ? ('✗ 失败 ' + bad + ' 项') : '✓ 全部通过'));
 cleanupTemp();
 process.exit(bad ? 1 : 0);

@@ -79,6 +79,38 @@
     opacity: 0.78;
   }
 
+  /* HUD 世界书预算：超限整卡转危险色（opfHudRefresh 负责切 is-over） */
+  #opf-shell .opf-hud-card.is-over {
+    border-color: var(--opf-danger);
+    background: rgba(255, 46, 91, 0.16);
+    box-shadow: 4px 4px 0 rgba(255, 46, 91, 0.5);
+  }
+
+  #opf-shell .opf-hud-card.is-over .opf-hud-tag {
+    background: var(--opf-danger);
+    color: #fff;
+  }
+
+  #opf-shell .opf-hud-card.is-over .opf-gauge {
+    border-color: var(--opf-danger);
+  }
+
+  #opf-shell .opf-hud-card.is-over .opf-gauge > i {
+    background: var(--opf-danger);
+  }
+
+  #opf-shell .opf-hud-card.is-over .opf-hud-inner {
+    color: #ffd0d8;
+  }
+
+  /* 世界书侧栏：勾了但这次没发出去的条目 */
+  #opf-shell .opf-wi-row.is-dropped .tx,
+  #opf-lside .opf-wi-row.is-dropped .tx {
+    color: var(--opf-danger);
+    text-decoration: line-through;
+    opacity: 0.8;
+  }
+
   #opf-shell .opf-list-main {
     flex: 1;
     min-width: 0;

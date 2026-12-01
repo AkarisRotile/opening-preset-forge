@@ -172,7 +172,9 @@ ok(m.PAGE_DEFS.some(p => p.id === 'atelier'), '⑧ 已在 PAGE_DEFS 注册');
 ok(/bindAtelierPage\(\)/.test(src) && /id === "atelier"/.test(src) && /ATL_HTML/.test(src), 'buildShell/switchPage 都接上了（建页 + 切页渲染）');
 ok(src.indexOf('css_atelier') >= 0 && m.ATL_CSS.indexOf('#opf-page-atelier') >= 0, '样式按页面命名空间注入（不污染其它页）');
 ok(m.ATL_DB_NAME === 'openingPresetForge_atelier' && m.LS_ATL_KEY.indexOf('openingPresetForge') === 0, '存储键/库名都带命名空间（' + m.ATL_DB_NAME + '）');
-const mod = fs.readFileSync('开局预设生成器/src/80-atelier.js', 'utf8');
+// ⑧ 已按 P3 拆成「逻辑 80-atelier.js + 渲染 80b-atelier-ui.js」，两块的源码都要看
+const mod = fs.readFileSync('开局预设生成器/src/80-atelier.js', 'utf8')
+  + '\n' + fs.readFileSync('开局预设生成器/src/80b-atelier-ui.js', 'utf8');
 ok(mod.indexOf('innerHTML') < 0, '模块里没有 innerHTML：模型/用户文本一律走 textContent');
 ok(/details/.test(mod) && /summary/.test(mod), '工作区用 details/summary 折叠（可展开可收起）');
 ok(mod.indexOf("cb.type = 'checkbox'") >= 0 && mod.indexOf('atlToggleSel') >= 0, '条目行有勾选框（决定哪些一起发给 AI）');

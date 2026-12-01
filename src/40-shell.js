@@ -219,7 +219,9 @@ function opfWbBudget() {
       n++;
     }
   }
-  return { chars: chars, count: n, cap: cap, pct: cap > 0 ? Math.min(100, Math.round(chars / cap * 100)) : 0, over: chars > cap };
+  var dropped = 0;
+  try { dropped = Number(ST && ST.worldDropped) || 0; } catch (e2) { dropped = 0; }
+  return { chars: chars, count: n, cap: cap, pct: cap > 0 ? Math.min(100, Math.round(chars / cap * 100)) : 0, over: chars > cap, dropped: dropped };
 }
 function opfHudRefresh() {
   var sh = getEl("opf-shell");
@@ -241,8 +243,12 @@ function opfHudRefresh() {
     if (wt) wt.textContent = opfFmtK(wb.chars) + " / " + opfFmtK(wb.cap);
     if (bar) bar.style.width = wb.pct + "%";
     if (card) {
-      card.classList.toggle("is-over", wb.over);
-      card.title = "世界书上下文预算：" + wb.count + " 条已勾选，" + wb.chars + " / " + wb.cap + " 字符" + (wb.over ? "（已超出上限）" : "") + "；点击去世界书页";
+      var bad = wb.over || wb.dropped > 0;
+      card.classList.toggle("is-over", bad);
+      card.title = "世界书上下文预算：" + wb.count + " 条已勾选，" + wb.chars + " / " + wb.cap + " 字符"
+        + (wb.over ? "（已超出上限）" : "")
+        + (wb.dropped ? "；按优先级整条省去 " + wb.dropped + " 条" : "")
+        + "；点击去世界书页";
     }
   } catch (e) {}
   opfHudSyncTheme();

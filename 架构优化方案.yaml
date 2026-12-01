@@ -9,15 +9,15 @@ meta:
   code_name: openingPresetForge
   base_version: "1.27.0"
   date: "2026-11-28"
-  updated: "2026-11-29 v2.0-A 完成；2.0-B1 第一页（① 开局预设）已按 A 母版翻新（视觉骨架 + track/ribbon/chips 联动），控件级旧 CSS 待二轮清理。未升版本号，等 2.0-B/2.0-C 全量验收后再发 v2.0.0"
+  updated: "2026-12-02 对账修订：当前 manifest 版本 1.28.0。v2.0-A 完成；2.0-B1 ① 页视觉骨架翻新（控件级旧 CSS 待二轮清理，① 页尚未进 MIGRATED_2_0_FILES）；MutationObserver 按钮重写器已删除、CSS 变量已全部 --opf- 前缀化、聊天气泡与手机端 writing-mode 复位已落地，原 P2 对应条目关闭。ANTI_SLOP 三处拼注入已收口为 antiSlopSection()（原文 13 条逐字保留，未与 GLOBAL_STYLE_RULES 合并——两套是不同作者原文且 test-linkage 钉死）。未升大版本号，等 2.0-B/2.0-C 全量验收后再发 v2.0.0"
   source_of_truth:
     version: manifest.json
     module_table: 由 tools/build.mjs 从各分块 //@module 生成
     tests: tools/run-tests.mjs 统一入口
   constraints:
     - 保持零第三方运行依赖（测例与构建脚本可用 Node 内置能力）
-    - 渐进式重构，依赖 36 个离线测例 + 1 个真机测例 + 7 个验收脚本护航
-      （P1-②/P1-③ 各新增 1 个；P1-⑤ 新增 test-idb-migration / test-atelier-mirror）
+    - 渐进式重构，依赖 39 个离线测例 + 1 个真机测例（test-stw-live，默认跳过）+ 7 个验收脚本护航
+      （P1-②/P1-③ 各新增 1 个；P1-⑤ 新增 test-idb-migration / test-atelier-mirror；工程链 2026-12 入仓后测例增至 39）
     - 不推倒重写；分发物仍是单文件 index.js
 
 review_decision:
@@ -47,8 +47,8 @@ hidden_risks:
   - id: cold_start
     severity: 中
     facts:
-      - 启动即建 12 页容器、注入 125.8KB 皮肤 + 34.6KB 手机 CSS、恢复草稿
-      - 单文件 1.13MB 的解析无法靠惰性启动省掉
+      - 启动即建 11 页容器、注入构建期 OPF_STYLES_CSS（styles 源 minify 后约 71KB）、恢复 7 个页面草稿
+      - 单文件约 0.94MB（index.js 937048 字符，2026-12）的解析无法靠惰性启动省掉
     action: 99-boot 惰性初始化（首次点 ✦ 再建壳）；多文件/动态 import 需在目标 ST 实测后再议
   - id: duplicate_pipelines
     severity: 中
@@ -116,46 +116,50 @@ supplements:
         默认工作区陷阱 / 同 id 冲突保留 / 空镜像与坏 JSON / 降级不写回 / 结构断言）。
   - id: prompt_style_dedup
     target_phase: P2
+    status: 注入收口已完成 2026-12-02（antiSlopSection(note) 统一出口，10-base.js 定义，背景阶段与 37-preset-linkage 两步共用；39 测全绿）；文本合并不做
     facts:
       - GLOBAL_STYLE_RULES 已经由 styleRulesAll() 进各页 system
-      - ANTI_SLOP_RULES 前 8 条是 GLOBAL 的重复原文，背景阶段与交火两步又各拼一份
-    action: 合并为单一分节文风块（通用规范 + 知情边界），各页只引用一次；顺带做提示词外置
+      - ANTI_SLOP_RULES 13 条（前 7 条与 GLOBAL 同义但措辞不同，第 8-13 条是独有知情边界）；两处文本均为作者原文，test-linkage.mjs 钉死 13 条原文与 3 个 <user> 占位
+    action:
+      - 已做：三处手工拼接（10-base phasePrompt、37 报告步/修订步）收口为 antiSlopSection()，段落头与拼接格式逐字保持
+      - 不做：与 GLOBAL_STYLE_RULES 合并文本（违反 non_goals「不重写提示词原文」，且测试钉死）
+      - 待办（任务1）：提示词数据外置/由脚本生成，消灭 .prompt-viz/extract 双写
 
   - id: ui_skin_root_and_token_prefix
     target_phase: P2
     priority: 高
+    status: 已完成（95-ui-skin 整份旧皮肤已随 v2.0-A 删除；现 styles/ 内 --opf- 前缀变量 428 处，无 --line/--tx/--red/--gold 裸变量；:root 仅 01-base.css:2 与 08-legacy-bridge.css:6 两处且都是 #opf-shell 作用域 token 定义，无重复全局 :root）
     facts:
-      - 95-ui-skin 里有两份全局 :root（95:9，字符偏移约 476 与 98,606），第二份覆盖第一份
-      - 变量名过泛（--line / --tx / --red / --gold）且挂在全局 :root，可能与酒馆或其它扩展撞名
-      - base 内另有 36 个重复选择器（#opf-shell #opf-actions 出现 4 次），是预览稿多次合并残留
+      - 旧 95-ui-skin 的两份全局 :root 与过泛变量名随皮肤删除一并消失
+      - 现 CSS 变量统一 --opf- 前缀并挂 #opf-shell 作用域
     action:
-      - 合并两份 :root，删除预览稿残留注释与重复选择器
-      - 所有 CSS 变量挂到 #opf-shell 作用域，并统一加 --opf- 前缀
+      - 已做：旧皮肤删除、变量前缀化、@layer 五层（opf-legacy/base/stage/components/theme/mobile）建好
+      - 遗留：08-legacy-bridge.css 994 行过渡层待 2.0-B 各页翻新后随 2.0-C 删除
 
   - id: ui_button_observer_throttle
     target_phase: P2
     priority: 中高
+    status: 已超额完成（不是收窄而是整段删除：v2.0-A 删 95-ui-skin 时 60ms MutationObserver 与按钮文案重写器一并移除；全 src/ 与 styles/ 已无 MutationObserver，仅 95-ui-skin.js:4 留注释说明）
     facts:
-      - 95:466-476 的 MutationObserver 每 60ms 扫 #opf-shell 全部 button，并永久改写按钮文案（95:131-141）
-      - 流式输出每来一段都会触发，属高频开销
-    action:
-      - P2 收窄为建壳/切页时跑一次，或只处理带标记的按钮
+      - 原问题代码随旧皮肤整体退场，无高频扫描开销
+    action: 无（关闭）
 
   - id: ui_chat_bubble_style
     target_phase: P2
+    status: 已完成（08-legacy-bridge.css:661-695：.opf-shx-msg 纸面/描边/圆角 0、.me 右对齐 .her 左对齐、.opf-shx-who 等宽小字 accent 色、.opf-shx-text pre-wrap+break-word；DOM 在 90-shixian.js:266-269）
     action:
-      - 给 .opf-shx-msg / .opf-shx-who / .opf-shx-text 补气泡与分隔样式（当前桌面与手机都是裸 div，97:110-113 只限了宽高）
+      - 已做：气泡与署名样式落地，走 --opf- token，三主题通用
+      - 遗留：这是 legacy 过渡层写法；2.0-B 翻新聊天页时改用 41-ui-kit 重写，随后随 2.0-C 删 legacy
 
   - id: ui_mobile_clock_writing_mode
     target_phase: P2
-    action:
-      - 手机端重置 clock 主题的 writing-mode:vertical-rl（95:9；96/97 目前 0 条 opf-theme-* 规则）
-      - 动手前先用 tools/ui-preview 出 3 主题 × 桌面/手机 6 张基线
+    status: 已完成（旧皮肤的 vertical-rl 随 95-ui-skin 删除而消失，全 styles/ 已无 vertical-rl；07-mobile.css:52 与 :174 对 .opf-rail 显式写 writing-mode: horizontal-tb 兜底；06-theme-clock.css 只用 token 覆盖，不含 writing-mode）
+    action: 无（关闭；基线截图可在 2.0-B 手机端验收时补）
 
 roadmap:
   - phase: P0
     name: 基建统一与文档去漂移
-    status: 本次执行
+    status: 已完成（构建/测试/模块地图/文档同步均落地；2026-12 工程链 tools/ 已入仓，commit 716d0b4）
     tasks:
       - build.mjs：manifest 作为唯一版本真源；自动写入 OPF_VERSION、校验 README 版本行
       - build.mjs：同步 opening-preset-forge 与 .deploy/opf（含 src/、docs/、README、manifest、规范、方案）
@@ -182,21 +186,24 @@ roadmap:
 
   - phase: P2
     name: 启动性能与样式/提示词瘦身
+    status: 样式类条目已随 v2.0-A 关闭；2026-12-02 对账确认，剩余启动惰性化、世界书功能项、提示词外置三项
     tasks:
-      - 文风规则去重与外置（先于样式）
-      - 99-boot 惰性初始化
-      - @layer 全量入层（base/shell/page/skin/mobile），皮肤只覆盖 token；目标体积待基线实测
-      - 世界书按优先级整条剔除 + 预算条与标红
-      - UI 审阅补录：95-ui-skin 两份全局 :root 合并、删预览稿残留与重复选择器；CSS 变量全部挂到 #opf-shell 下并统一 --opf- 前缀（防与酒馆/其它扩展撞名）
-      - UI 审阅补录：95:466-476 的 60ms MutationObserver 按钮重写器（流式输出高频触发）收窄为建壳/切页触发
-      - UI 审阅补录：聊天页气泡样式（.opf-shx-msg / .opf-shx-who / .opf-shx-text 在 95/96/97 均无外观规则）
-      - UI 审阅补录：手机端 clock 主题重置 writing-mode（95:9 的 vertical-rl 在手机未复位）
+      - 文风规则去重与外置 —— 注入收口已完成 2026-12-02（antiSlopSection，原文不合并）；提示词可视化 extract 已 10/10 脚本化 2026-12-02（.prompt-viz/gen/gen-*.mjs 从源码取真值，不再手写双份）
+      - 99-boot 惰性初始化 —— 已完成 2026-12-02（任务11：启动只 injectStyle + opfStoreInit + launcher；壳/草稿恢复/手机 CSS 全在 opfHeavyBoot 单例里，首次点 ✦ 或 visible 时补做；测例 test-shell.mjs 第 8 节）
+      - @layer 全量入层（base/shell/page/skin/mobile），皮肤只覆盖 token —— 已完成 v2.0-A（styles/00-layers 声明六层，styles 目录零 !important）
+      - 世界书按优先级整条剔除 + 预算条与标红 —— 已完成 2026-12-02（任务14：updateSendText 按 constant→order 优先级整条收/剔，输出仍按原序，ST.worldDropIds 计数进尾部提示；HUD 卡 over || dropped>0 变红，行加 is-dropped；测例 test-worldbook.mjs 第 10 节）
+      - [已关闭] 95-ui-skin 两份全局 :root 合并与 --opf- 前缀 —— 旧皮肤整份删除，变量已全量前缀化（见 ui_skin_root_and_token_prefix）
+      - [已关闭] 60ms MutationObserver 按钮重写器 —— 整段删除而非收窄（见 ui_button_observer_throttle）
+      - [已关闭] 聊天页气泡样式 —— 08-legacy-bridge.css:661-695 已落地（见 ui_chat_bubble_style）
+      - [已关闭] 手机端 clock 主题 writing-mode —— vertical-rl 已不存在，07-mobile.css 显式 horizontal-tb 兜底（见 ui_mobile_clock_writing_mode）
+      - ⑦ 核心精修 EJS 堆叠四 bug —— 已修复 2026-12-02（用户实测「旧 EJS 不删、新 EJS 一直加」）：①两阶段 REFINE_GEN_SPEC/REFINE_LOCATE_SPEC 原本零删除教学，删除意图在阶段 A 蒸发（根因），已补「删除」类型、<<<删除>>> 写法、禁叠加与删除锚点教学；②删除锚点失败时旧逻辑无条件标 done 并推进 stepIndex，现 delFailed 非空则 partial=true、不标完成不推进、toast 阻断；③refineFidelity 的 EJS 标签配对项变量交叉（判定式右侧恒 0，改后失衡漏检），重写为 before/after 各算开闭净差比较；④refineCacheSave/Restore 漏存 working/steps/stepIndex，刷新丢分步进度，已补且对旧缓存安全回退。回归在 tools/test-refine-flow.mjs 第 M 节 14 项
 
   - phase: P3
     name: 巨块拆分与收口
+    status: 进行中；2026-12-02 已完成第一轮按职责拆分（src 由 29 块增至 37 块，见下）
     tasks:
       - 测试基座支持分块加载/测试产物（IIFE 前置条件）
-      - 拆 76-regex-main / 80-atelier / 38-opening-library / 70-refine-core 为 logic + ui
+      - 拆巨块为 logic + ui —— 第一轮已完成：80-atelier→80/80a-atelier-gen/80b-atelier-ui；10-base→10-base/10b-gen-run；38-opening-library→38/38b-opening-library-ui；70-refine-core→70/70b-refine-check；76-regex-main→76/76a-regex-css/76b-regex-parse；60-destiny→60/60b-destiny-check。仍未拆：38-opening-library 850、40-shell 800、39-stworld 617（逻辑与页面交错，需先梳理 DOM 依赖）
       - 合并守卫/交火/撤销为统一内核
       - 构建期 IIFE + 命名空间收口
 

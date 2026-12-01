@@ -103,7 +103,10 @@ function wpkNorm(rawList, idPrefix, srcKey){
     if (!e || typeof e.content !== "string" || !e.content.trim()) continue;
     var keyStr = Array.isArray(e.key) ? e.key.join(" / ") : (typeof e.key === "string" ? e.key : "");
     var cv = wpkCategory(e);
-    out.push({ id: pre + (e.uid != null ? "u" + e.uid : "i" + i), srcKey: src, comment: (e.comment || ""), key: keyStr, content: e.content, constant: !!e.constant, sel: false, cat: cv, region: (cv === "地区·地理" ? wpkRegion(e.comment || "") : "") });
+    // order 是酒馆世界书的插入序（0~999，越大越靠后）；这里留着当超限剔除时的优先级依据
+    var ord = (e.order == null ? 100 : Number(e.order));
+    if (!isFinite(ord)) ord = 100;
+    out.push({ id: pre + (e.uid != null ? "u" + e.uid : "i" + i), srcKey: src, comment: (e.comment || ""), key: keyStr, content: e.content, constant: !!e.constant, order: ord, sel: false, cat: cv, region: (cv === "地区·地理" ? wpkRegion(e.comment || "") : "") });
   }
   return out;
 }
@@ -239,24 +242,48 @@ function importWorldEntries(rawEntries, sourceName, fileName){
   renderMetaStatus();
   return { added: fresh.length, skipped: skipped, replaced: replaceKeys.length, total: ST.wb.entries.length, sel: c, books: ST.wb.books.length };
 }
+// 超限时的单条优先级：常驻条目永远先于关键词条目，同组内 order 大的先留
+function wpkPriority(e){
+  var base = (e && e.constant) ? 1000000 : 0;
+  var o = (e && e.order != null) ? Number(e.order) : 100;
+  if (!isFinite(o)) o = 100;
+  return base + o;
+}
 function updateSendText(){
   var s = getSettings();
   var wb = ST.wb || { entries: [] };
+  ST.worldDropIds = {};
+  ST.worldDropped = 0;
   if (!s.includeWorld || !wb.entries || !wb.entries.length) { ST.worldInfo = ""; ST.worldTrunc = false; return; }
   var nl2 = String.fromCharCode(10) + String.fromCharCode(10);
-  var parts = []; var total = 0; var cap = s.capChars || 30000; var cut = false;
+  var cap = s.capChars || 30000;
+  // 先把候选拍平（含拼好的整行），再按优先级挑：能放整条就放，放不下整条剔除，不截半条
+  var cand = [];
   for (var i = 0; i < wb.entries.length; i++) {
     var e = wb.entries[i];
     if (!e.sel) continue;
     if (s.worldConstantOnly && !e.constant) continue;
     var head = e.comment || e.key || "";
     var line = (head ? "【" + String(head).slice(0, 60) + "】" : "") + e.content;
-    if (total + line.length > cap) { cut = true; break; }
-    parts.push(line); total += line.length;
+    cand.push({ pos: i, e: e, line: line, pr: wpkPriority(e) });
   }
-  if (cut) parts.push("……(超过" + cap + "字注入上限，其余未发送)");
+  var order = cand.slice().sort(function (a, b) {
+    if (a.pr !== b.pr) return b.pr - a.pr;
+    return a.pos - b.pos;          // 同优先级保持书的原顺序，结果可复现
+  });
+  var keep = {}; var total = 0; var dropped = 0;
+  for (var j = 0; j < order.length; j++) {
+    var c = order[j];
+    if (total + c.line.length > cap) { dropped++; ST.worldDropIds[c.e.id] = 1; continue; }
+    keep[c.pos] = true; total += c.line.length;
+  }
+  // 输出按原顺序，读起来还是书里的顺序
+  var parts = [];
+  for (var k = 0; k < cand.length; k++) if (keep[cand[k].pos]) parts.push(cand[k].line);
+  if (dropped) parts.push("……(超过" + cap + "字注入上限，按优先级整条省去 " + dropped + " 条)");
   ST.worldInfo = parts.join(nl2);
-  ST.worldTrunc = cut;   // 真被截断时要能在界面上看出来（字数没超过上限也可能被截）
+  ST.worldDropped = dropped;
+  ST.worldTrunc = dropped > 0;   // 真被截断时要能在界面上看出来（字数没超过上限也可能被截）
   worldCachePersistSel();
   try { if (typeof qsRender === 'function' && getEl('opf-qs-list')) qsRender(); } catch (e) {}
 }
@@ -281,7 +308,7 @@ function renderWorldSide(){
   var listEl = getEl("opf-lside-list"); if (!listEl) return;
   var cntEl = getEl("opf-lside-count");
   var c = wpkCounts();
-  if (cntEl) { var bs = (ST.wb && ST.wb.books && ST.wb.books.length) || 1; var bx = (ST.wb && ST.wb.books && ST.wb.books.length > 1) ? " · 已载" + ST.wb.books.length + "本世界书" : ""; cntEl.textContent = "已勾选 " + c.selN + "/" + c.total + " 条 · 约 " + c.chars + " 字" + bx; }
+  if (cntEl) { var bs = (ST.wb && ST.wb.books && ST.wb.books.length) || 1; var bx = (ST.wb && ST.wb.books && ST.wb.books.length > 1) ? " · 已载" + ST.wb.books.length + "本世界书" : ""; var dx = (ST.worldDropped ? " · 超限省去 " + ST.worldDropped + " 条" : ""); cntEl.textContent = "已勾选 " + c.selN + "/" + c.total + " 条 · 约 " + c.chars + " 字" + bx + dx; }
   listEl.textContent = "";
   var wb = ST.wb || { entries: [] };
   if (!wb.entries || !wb.entries.length) {
@@ -327,13 +354,15 @@ function renderWorldSide(){
     listEl.appendChild(hdRow);
     if (!isOpen) return;
     function makeRow(ee){
-      var lab = document.createElement("label"); lab.className = "opf-wi-row";
+      var lab = document.createElement("label");
+      var wasDrop = !!(ee.sel && ST.worldDropIds && ST.worldDropIds[ee.id]);
+      lab.className = "opf-wi-row" + (wasDrop ? " is-dropped" : "");
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!ee.sel;
       cb.addEventListener("change", function(){ ee.sel = !!cb.checked; updateSendText(); renderWorldSide(); renderMetaStatus(); });
       lab.appendChild(cb);
       var tx = document.createElement("span"); tx.className = "tx";
       tx.textContent = ee.comment || ee.key || ee.content.slice(0, 24);
-      tx.title = (ee.comment ? ee.comment + "\n" : "") + (ee.key ? ee.key + "\n" : "") + ee.content.slice(0, 300);
+      tx.title = (ee.comment ? ee.comment + "\n" : "") + (ee.key ? ee.key + "\n" : "") + ee.content.slice(0, 300) + (wasDrop ? "\n\n（超出注入上限，本次没发出去）" : "");
       lab.appendChild(tx);
       var ln = document.createElement("span"); ln.className = "ln"; ln.textContent = ee.content.length;
       lab.appendChild(ln);

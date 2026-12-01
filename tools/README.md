@@ -1,65 +1,44 @@
-# 工程链（tools/）
+# tools/ — 工程链（开发工作区专用）
 
-插件本体零第三方运行依赖、单文件分发（仓库根 `index.js` 是构建产物，酒馆只加载它）。
-本目录是它的构建与测试工程链，同样零依赖，只用 Node 内置模块，Node >= 18 即可。
+这目录只在开发工作区跑，不随单文件扩展分发。酒馆里只加载 `开局预设生成器/index.js`。
 
-## 常用命令
-
-```bash
-node tools/build.mjs            # 构建：拼接 src 分块 + 压缩 CSS，产出 index.js 并做同步校验
-node tools/build.mjs --check    # 只校验源码/产物/文档是否同步，不写文件（CI 闸门）
-node tools/run-tests.mjs        # 先过 --check，再跑全部离线测例
-node tools/run-tests.mjs --verify  # 额外跑 verify-* 验收脚本
-node tools/run-tests.mjs --live    # 额外跑需要本机酒馆/Edge 的真机测试（默认跳过）
-```
-
-或用 package.json 脚本：`npm run build` / `npm run check` / `npm test`（无需 npm install，没有依赖）。
-
-## 两种目录布局
-
-同一套工具链自适应两种布局，靠「是否存在 `opening-preset-forge/` 分发副本」判断，
-不靠目录名，因此仓库布局下的临时联接不会造成误判。
-
-1. **仓库布局（本仓库）**：源码 `src/`、`manifest.json`、`index.js` 都在仓库根。
-   构建产物就地写根 `index.js`，没有额外分发副本（DIST 为 null）。
-2. **本地开发布局**：源码在 `开局预设生成器/` 子目录，构建同时写三处——
-   子目录内的 `index.js`、`opening-preset-forge/` 分发副本、以及（若存在）`.deploy/opf/` 部署镜像。
-
-测例里有约 60 处沿用开发布局的相对路径（`开局预设生成器/...`）。仓库布局下 run-tests 会
-临时建一个指向仓库根的 junction（`开局预设生成器 -> .`），让这些路径原样可用，进程退出时
-自动删除。**Windows 上删 junction 必须用 `fs.rmdirSync` 只删链接本身；`fs.rmSync` 在
-Node 24/Windows 会原生崩溃（0xC0000409）并有跟进目标目录的风险。**
-
-## 外部角色卡 fixture 与跳过机制
-
-命定系统相关的 7 个测例（test-dest-assemble、test-destiny、test-ejs-spec、test-refine-flow、
-test-regex-workshop、test-rx-autofix、test-rx-prompt-audit）需要另一个**私有仓库**
-`Destined-Poem-Card`（github.com/The-poem-of-destiny，约 250MB、585 个 worldbook 文件）
-作为素材源。该仓库不随本插件分发，CI 和陌生克隆都拿不到。
-
-`lib/card-fixtures.mjs` 导出 `cardFixturesAvailable()` 探测素材是否就位（默认找
-`<工作区>/_gh/Destined-Poem-Card/worldbook/命定之诗.yaml`）。不可用时这 7 个测例打印
-「缺角色卡 fixture，跳过」并不计失败；本地有权限时，设环境变量指向克隆位置即可启用：
+## 两个入口
 
 ```bash
-# Windows PowerShell
-$env:OPF_CARD_ROOT = "D:\path\to\Destined-Poem-Card"; node tools/run-tests.mjs
+node tools/build.mjs          # 重建：src/*.js + styles/*.css → index.js，并同步分发副本
+node tools/build.mjs --check  # 只校验产物与源码/文档是否同步，不写文件
+node tools/run-tests.mjs      # 先 build --check，再跑全部 test-*.mjs（39 项，约 35s）
+node tools/run-tests.mjs --verify   # 额外跑 verify-*.js（验收脚本）
+node tools/run-tests.mjs --live     # 才跑 test-stw-live.mjs（真机，默认跳过）
 ```
 
-## 目录说明
+单个测例可直接跑，例如 `node tools/test-atelier.mjs`，退出码 0 = 通过。
 
-- `build.mjs`：构建器。按文件名字典序拼接 `src/` 分块（99-boot 必须最后），压缩
-  `src/styles/` 的 CSS 为内联常量，做 vm 语法检查、顶层重复声明检查，并自动生成模块地图。
-- `run-tests.mjs`：测试入口。每个 test-*.mjs 在独立子进程跑（300s 超时），互不污染。
-- `lib/`：测试基座。`harness.mjs` 提供浏览器桩与扩展源码加载，`card-fixtures.mjs` 处理外部素材。
-- `fixtures/`：入库的小型静态夹具（如 preset 格式契约样本）。
-- `test-*.mjs`：39 个离线单测。
-- `verify-* `：7 个验收脚本，`--verify` 时才跑。
+## 目录
 
-## 为什么 oneoff 等目录不入库
+- `lib/harness.mjs` — 浏览器桩 + `loadExtension()`：把 index.js 的 export 追加进去再 import，测例都靠它拿运行时符号。
+- `fixtures/` — 卡片、世界书等测试数据。
+- `dump-命运/` — ⑦ 命定页测例直接读的样本（文件名被 test-destiny.mjs 硬编码，别改名）。
+- `ui-preview/` — 2.0-B 翻新要对照的基线页面（opf-dev.html 按分块加载 src，改样式时能直接刷）。
+- `oneoff/` — 一次性脚本与中间产物，随时可删；输出统一放 `oneoff/out/`。
+- 早期归档（人设源文、AI 改写任务、ejs 校验等）已移出，见 `归档/2026-12-02-tools整理/`。
 
-开发机上的 tools/ 还有一批**一次性脚本与中间产物**：probe/dump/diff/extract/smoke/census
-类探查脚本（oneoff/）、UI 预览截图与浏览器 profile（ui-preview/，约 10MB）、数据 dump
-（dump-rules/、dump-命运/）、人设提取中间件（persona-extract/、persona-src/）、
-Gemini 任务与 EJS 检查草稿（gemini-tasks/、ejs-check/）。它们服务于单次排查，没有回归价值，
-入库只会制造噪音和体积，故只保留 build/run-tests/lib/fixtures 与正式 test/verify。
+## 提示词可视图（在仓库外）
+
+`开局预设生成器/docs/提示词工程可视化.html` 是生成物，数据源在仓库外的 `.prompt-viz/`：
+
+```bash
+node .prompt-viz/gen/gen-regex.mjs   # 10 页各有 gen-*.mjs，从 src 取真值写 extract/<page>.json
+node .prompt-viz/check.mjs           # 逐份 JSON 校验 + 统计
+node .prompt-viz/build-html.mjs      # 拼成单文件 HTML
+node tools/build.mjs                 # 再把 HTML 同步到分发副本
+```
+
+改了提示词常量就重跑 `gen-*.mjs`，别直接手改 `extract/*.json`——那是双写，迟早对不上。
+
+## 改源码的纪律
+
+1. `src/` 按文件名字典序拼接，`99-boot.js` 必须最后；插新块用 `80a-`/`80b-` 这种后缀控制顺序。
+2. 每块首行写 `//@module 文件名 — 一句话职责`，模块地图由 build 自动生成。
+3. 改名/拆文件后要同步改读源码的测例（`test-atelier.mjs`、`test-transport-split.mjs` 这类按文件名 grep 的）。
+4. 交付前：`node tools/build.mjs && node tools/run-tests.mjs` 两边都得绿。

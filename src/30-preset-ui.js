@@ -87,7 +87,17 @@ function makeLauncherDraggable(b){
   }
   window.addEventListener("resize", clampLauncherOnResize);
 }
-function showPanel(){ var shell = getEl("opf-shell"); var s = getSettings(); if (!shell) return; shell.classList.remove("opf-shell-hidden"); document.body.classList.add("opf-shell-open"); launcher().style.display = "none"; s.visible = true; saveSettings(); switchPage(s.activePage || "preset", true); }
+function showPanel(){
+  // 惰性启动：壳还没建就先把重活跑掉（建壳/恢复草稿/手机样式），跑完再开
+  if (!getEl("opf-shell")) {
+    try {
+      var p = opfHeavyBoot();
+      if (p && typeof p.then === "function") p.then(function(){ try { showPanel(); } catch (e) { opfErr("showPanel retry", e); } }, function (e) { opfErr("opfHeavyBoot", e); });
+    } catch (e) { opfErr("opfHeavyBoot", e); }
+    return;
+  }
+  var shell = getEl("opf-shell"); var s = getSettings(); if (!shell) return; shell.classList.remove("opf-shell-hidden"); document.body.classList.add("opf-shell-open"); launcher().style.display = "none"; s.visible = true; saveSettings(); switchPage(s.activePage || "preset", true);
+}
 function hidePanel(){ var shell = getEl("opf-shell"); var s = getSettings(); if (!shell) return; shell.classList.add("opf-shell-hidden"); document.body.classList.remove("opf-shell-open"); launcher().style.display = "flex"; s.visible = false; saveSettings(); }
 function togglePanel(){ var s = getSettings(); if (s.visible) hidePanel(); else showPanel(); }
 function placePanelInView(){ /* 全屏壳：无需定位，保留空实现兼容旧调用 */ }

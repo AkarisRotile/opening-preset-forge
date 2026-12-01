@@ -135,6 +135,50 @@ if (IS_WORKSPACE_LAYOUT) {
   ok('分发镜像同步', stripStyles(fs.readFileSync(GEN + '/opening-preset-forge/index.js', 'utf8')) === concat);
 }
 
+// ---- 10. 世界书超限：按优先级整条剔除 ----
+section('10. 世界书超限按优先级整条剔除');
+const body = (ch) => ch.repeat(100);
+const mkE = (id, ch, constant, order, sel) => ({ id: id, srcKey: 'pr', comment: '条' + ch, key: 'k' + ch, content: body(ch), constant: constant, order: order, sel: sel, cat: '其他' });
+const s10 = ctx.getSettings();
+const oldCap = s10.capChars, oldInc = s10.includeWorld, oldConstOnly = s10.worldConstantOnly;
+s10.includeWorld = true; s10.worldConstantOnly = false; s10.capChars = 250;
+ctx.ST.wb = {
+  entries: [
+    mkE('pr:u1', 'A', true, 100, true),    // 常驻，优先级最高
+    mkE('pr:u2', 'B', false, 900, true),   // 关键词里 order 最大
+    mkE('pr:u3', 'C', false, 10, true),    // 关键词里 order 最小 → 该被整条剔除
+    mkE('pr:u4', 'D', false, 500, false),  // 没勾选，不该进候选
+  ],
+  books: ['测'], bookOf: { pr: '测' }, loaded: {},
+};
+ctx.updateSendText();
+const wi = ctx.ST.worldInfo;
+ok('常驻条目留下', wi.indexOf('AAAA') >= 0);
+ok('高 order 关键词条目留下', wi.indexOf('BBBB') >= 0);
+ok('低 order 条目被整条剔除', wi.indexOf('CCCC') < 0);
+ok('未勾选条目本来就不发', wi.indexOf('DDDD') < 0);
+ok('剔除计数是 1（不算未勾选的）', ctx.ST.worldDropped === 1, String(ctx.ST.worldDropped));
+ok('ST.worldTrunc 置真', ctx.ST.worldTrunc === true);
+ok('被剔条目记进 worldDropIds', ctx.ST.worldDropIds['pr:u3'] === 1 && !ctx.ST.worldDropIds['pr:u1'], JSON.stringify(Object.keys(ctx.ST.worldDropIds)));
+ok('尾部提示写明省去条数', wi.indexOf('整条省去 1 条') >= 0, wi.slice(-40));
+ok('输出保持书的原顺序（A 在 B 前）', wi.indexOf('AAAA') < wi.indexOf('BBBB'));
+
+// 放得下时不该有提示、不该有剔除
+s10.capChars = 1000;
+ctx.updateSendText();
+ok('够放时零剔除', ctx.ST.worldDropped === 0 && ctx.ST.worldTrunc === false);
+ok('够放时没有截断提示', ctx.ST.worldInfo.indexOf('注入上限') < 0);
+ok('够放时三条都发', ctx.ST.worldInfo.indexOf('AAAA') >= 0 && ctx.ST.worldInfo.indexOf('BBBB') >= 0 && ctx.ST.worldInfo.indexOf('CCCC') >= 0);
+
+// 导入时 order 要留下来（超限剔除靠它排序）
+const normed = ctx.wpkNorm([{ uid: 1, comment: '有次序', key: ['k'], content: '正文一则', order: 777, constant: false }], 'bk:', 'bk');
+ok('导入保留 order', normed.length === 1 && normed[0].order === 777, JSON.stringify(normed[0] && normed[0].order));
+const normed2 = ctx.wpkNorm([{ uid: 2, comment: '没次序', key: ['k'], content: '正文二则', constant: false }], 'bk2:', 'bk2');
+ok('缺 order 时默认 100', normed2[0].order === 100, String(normed2[0].order));
+ok('缺 order 时默认 100（数组形式也行）', normed2.length === 1);
+s10.capChars = oldCap; s10.includeWorld = oldInc; s10.worldConstantOnly = oldConstOnly;
+ctx.clearWorldbook();
+
 console.log('\n----------------------------------------');
 console.log('通过 ' + pass + ' 项' + (fails.length ? '，失败 ' + fails.length + ' 项：\n - ' + fails.join('\n - ') : '，全部通过'));
 process.exit(fails.length ? 1 : 0);

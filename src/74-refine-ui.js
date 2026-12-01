@@ -491,8 +491,11 @@ async function refineApply(mode){
     var locMsg = '[你之前提供的系统核心 · 当前稿（**只有这份文本**；本阶段不要读任何其它资料、不要改写任何内容）]\n<<<二创核心当前稿\n' + refineForPrompt(ctxText) + '\n二创核心当前稿结束>>>' + refineEjsEscNote(ctxText)
       + '\n\n[本次写好的改动清单（编号顺序不可变）]\n'
       + gen.units.map(function (u, i) {
-        return '###改动' + (i + 1) + '\n类型: ' + (u['类型'] || '后插') + '\n意图: ' + (u['意图'] || '') + '\n内容预览:\n<<<\n'
-          + refineForPrompt(String(u['内容']).slice(0, 400)) + (String(u['内容']).length > 400 ? '\n…（已截断预览，你不需要看到全文，只需要定位）' : '') + '\n>>>';
+        var isDel = refineIsDeleteType(String(u['类型'] || ''));
+        var preview = isDel
+          ? ('（这是删除单元，没有新内容；请把要删掉的那一段原文逐字复制进锚点）' + (u['内容'] ? '\n' + refineForPrompt(String(u['内容']).slice(0, 400)) : ''))
+          : (refineForPrompt(String(u['内容']).slice(0, 400)) + (String(u['内容']).length > 400 ? '\n…（已截断预览，你不需要看到全文，只需要定位）' : ''));
+        return '###改动' + (i + 1) + '\n类型: ' + (u['类型'] || '后插') + '\n意图: ' + (u['意图'] || '') + '\n内容预览:\n<<<\n' + preview + '\n>>>';
       }).join('\n\n')
       + hintBlock
       + '\n\n' + REFINE_LOCATE_SPEC;
@@ -593,7 +596,11 @@ async function refineApply(mode){
     ST.refine.lastFailed = null;
     // 落地到工作稿
     ST.refine.working = res.text;
-    if (cur) { cur.done = true; ST.refine.stepIndex = Math.min(si + 1, steps.length); }
+    // 删除没删成时，这一步只算「部分落地」：不标 done、不推进进度，逼用户在本步重试，
+    // 否则旧 EJS 没删掉、新内容却已加上，再点继续就一层层叠加（用户实测的堆叠根因之一）
+    var partial = delFailed.length > 0;
+    if (cur && !partial) { cur.done = true; ST.refine.stepIndex = Math.min(si + 1, steps.length); }
+    else if (cur) { cur.partial = true; }
     var fid = refineFidelity(src, ST.refine.working, req);
     var diffText = refineRenderDiff(src, ST.refine.working, fid.diff);
     var fLines = [];
@@ -619,7 +626,7 @@ async function refineApply(mode){
         lines.push('    锚点：' + String(f.ch && (f.ch['锚点'] || '')).slice(0, 160).replace(/\n/g, '⏎'));
         if (f.hint) lines.push('    ↳ 原文里最接近的一段是：' + String(f.hint).split(/\r?\n/)[0].slice(0, 120) + '（其余见下方差异预览）');
       });
-      lines.push('  对策：点「📍 只重跑定位」或「↻ 重新生成这一步」，会带上最近似的原文让它照抄锚点再删一次。');
+      lines.push('  对策：点「📍 只重跑定位」或「↻ 重新生成这一步」，会带上最近似的原文让它照抄锚点再删一次。本步在删除落地前不计完成、进度不推进，别带着未删的旧内容继续下一步。');
     }
     if (res.degraded) lines.push('\n⚠ 有 ' + res.degraded + ' 处是**近似定位**（锚点与原文有空白差异，或退化为按行定位）——请重点看下面的差异预览确认位置对不对。');
     if (ST.refine.taintWarn && ST.refine.taintWarn.length) lines.push('\n⚠ 材料隔离：本次有 ' + ST.refine.taintWarn.length + ' 段新内容疑似来自世界设定参考（你选择了仍然落地）——请核对它们是否本该属于这个核心。');
@@ -628,9 +635,13 @@ async function refineApply(mode){
     var remain = steps.length - ST.refine.stepIndex;
     if (steps.length) {
       lines.push('');
-      lines.push('进度：' + ST.refine.stepIndex + '/' + steps.length + ' 步已完成'
-        + (remain > 0 ? '。**先看一眼下面的差异预览与保真校验**，确认无误后点「✓ 继续第 ' + (ST.refine.stepIndex + 1) + ' 步」。' : '。全部步骤已完成，可以复制/下载成品了。'));
-      steps.forEach(function (s, i) { lines.push('   ' + (s.done ? '✓' : (i === ST.refine.stepIndex ? '▶' : '·')) + ' ' + (i + 1) + '. ' + (s.title || '') + (s.detail ? '——' + s.detail : '')); });
+      if (partial) {
+        lines.push('进度：' + ST.refine.stepIndex + '/' + steps.length + ' 步已完成。**本步有删除没能落地（旧内容还在），不计入完成、不推进进度**——请先点「📍 只重跑定位」或「↻ 重新生成这一步」把删除处理掉，再继续，否则新旧内容会叠在一起。');
+      } else {
+        lines.push('进度：' + ST.refine.stepIndex + '/' + steps.length + ' 步已完成'
+          + (remain > 0 ? '。**先看一眼下面的差异预览与保真校验**，确认无误后点「✓ 继续第 ' + (ST.refine.stepIndex + 1) + ' 步」。' : '。全部步骤已完成，可以复制/下载成品了。'));
+      }
+      steps.forEach(function (s, i) { lines.push('   ' + (s.done ? '✓' : (s.partial ? '◐' : (i === ST.refine.stepIndex ? '▶' : '·'))) + ' ' + (i + 1) + '. ' + (s.title || '') + (s.detail ? '——' + s.detail : '') + (s.partial ? '（部分落地，待重试）' : '')); });
     }
     lines.push('\n（原始文本一直是原文，这里只是生成了一份工作稿；不满意点「↩ 回退到原文」即可）');
     if (ao) ao.textContent = lines.join('\n');
@@ -642,9 +653,13 @@ async function refineApply(mode){
     var ta = getEl('opf-rf-result'); if (ta) ta.value = ST.refine.working;
     refineRender(); refineCacheSave(); refineSyncButtons();
     var warn = fid.checks.filter(function (c) { return !c.ok; }).length;
-    toast(warn ? (stepLabel + ' 已落地 ' + res.applied.length + ' 处，但保真校验有 ' + warn + ' 项需你看一眼')
-      : (stepLabel + ' 已落地 ' + res.applied.length + ' 处变更，保真校验通过'), warn ? 'warning' : 'success');
-    refineNote('③ ' + stepLabel + ' 完成' + (remain > 0 ? '（还剩 ' + remain + ' 步）' : '（全部完成）') + (warn ? '（' + warn + ' 项待核对）' : ''));
+    if (partial) {
+      toast(stepLabel + ' 有 ' + delFailed.length + ' 处删除没删成（旧内容仍在），本步不计完成——请重跑定位或重新生成，别直接继续', 'warning');
+    } else {
+      toast(warn ? (stepLabel + ' 已落地 ' + res.applied.length + ' 处，但保真校验有 ' + warn + ' 项需你看一眼')
+        : (stepLabel + ' 已落地 ' + res.applied.length + ' 处变更，保真校验通过'), warn ? 'warning' : 'success');
+    }
+    refineNote('③ ' + stepLabel + (partial ? ' 部分落地（' + delFailed.length + ' 处删除待重试，进度不推进）' : (' 完成' + (remain > 0 ? '（还剩 ' + remain + ' 步）' : '（全部完成）') + (warn ? '（' + warn + ' 项待核对）' : ''))));
   } catch (e) { toast('置入出错：' + (e && e.message ? e.message : e), 'error'); refineNote('置入失败'); }
   finally { opfFinishTask(task); renderRunButtons(); }
 }
@@ -672,7 +687,7 @@ function refineCacheSave(){
     if (!ST.refine) return;
     // P1-⑤ Commit ②：草稿已进受管键，IDB 恢复完成前不落盘（空状态不能覆写旧草稿）
     if (!opfStoreReady()) return;
-    lsSet(OPF_KEY_REFINE, { name: ST.refine.name, src: ST.refine.src, scan: ST.refine.scan, analysis: ST.refine.analysis, analysisObj: ST.refine.analysisObj, request: ST.refine.request, plan: ST.refine.plan, planObj: ST.refine.planObj, result: ST.refine.result, applied: ST.refine.applied, fidelityText: ST.refine.fidelityText, diffText: ST.refine.diffText, appliedText: ST.refine.appliedText });
+    lsSet(OPF_KEY_REFINE, { name: ST.refine.name, src: ST.refine.src, scan: ST.refine.scan, analysis: ST.refine.analysis, analysisObj: ST.refine.analysisObj, request: ST.refine.request, plan: ST.refine.plan, planObj: ST.refine.planObj, result: ST.refine.result, applied: ST.refine.applied, fidelityText: ST.refine.fidelityText, diffText: ST.refine.diffText, appliedText: ST.refine.appliedText, working: ST.refine.working, steps: ST.refine.steps, stepIndex: ST.refine.stepIndex, partial: ST.refine.steps && ST.refine.steps.some(function (s) { return s.partial; }) });
   }, 600);
 }
 function refineCacheRestore(){
@@ -684,7 +699,12 @@ function refineCacheRestore(){
   ST.refine.request = c.request || ''; ST.refine.plan = c.plan || ''; ST.refine.planObj = c.planObj || null;
   ST.refine.result = c.result || ''; ST.refine.applied = c.applied || [];
   ST.refine.fidelityText = c.fidelityText || ''; ST.refine.diffText = c.diffText || ''; ST.refine.appliedText = c.appliedText || '';
+  // 工作稿与分步进度一起恢复（旧缓存没有这几个字段时回退到结果稿/空计划，不报错）
+  ST.refine.working = c.working || c.result || '';
+  ST.refine.steps = Array.isArray(c.steps) ? c.steps : [];
+  ST.refine.stepIndex = typeof c.stepIndex === 'number' ? c.stepIndex : 0;
   var set = function (id, v) { var e = getEl(id); if (e && v != null) e.value = v; };
   set('opf-rf-src', ST.refine.src); set('opf-rf-req', ST.refine.request); set('opf-rf-result', ST.refine.result);
-  refineRender();
+  if (ST.refine.steps.length) refineNote('已恢复到第 ' + ST.refine.stepIndex + '/' + ST.refine.steps.length + ' 步' + (c.partial ? '（含部分落地、待重试的步骤）' : ''));
+  refineRender(); refineSyncButtons();
 }
