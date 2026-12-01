@@ -1,482 +1,480 @@
 /* =====================================================================
    3. COMPONENTS：组件结构与交互底座
    ===================================================================== */
-@layer opf-components {
-  /* 字号档位：原型这一层没给输入类设字号（靠 #opf-shell 继承），
-     这里挂到变量上，四档字号才真正作用到输入框。 */
-  #opf-shell .opf-textarea,
-  #opf-shell .opf-select,
-  #opf-shell .opf-input { font-size: var(--opf-fs-editor); }
+/* 字号档位：原型这一层没给输入类设字号（靠 #opf-shell 继承），
+   这里挂到变量上，四档字号才真正作用到输入框。 */
+#opf-shell .opf-textarea,
+#opf-shell .opf-select,
+#opf-shell .opf-input { font-size: var(--opf-fs-editor); }
 
-  #opf-shell .opf-emblem {
-    position: relative;
-    display: inline-flex;
-    flex-direction: column;
-    align-self: flex-start;
-    padding: 11px 24px 11px 16px;
-    background: var(--opf-ink);
-    transition: transform 200ms var(--opf-ease), box-shadow 200ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-emblem-en {
-    font-family: var(--opf-font-mono);
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    color: var(--opf-accent);
-  }
-
-  #opf-shell .opf-emblem-cn {
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    color: var(--opf-stark);
-    line-height: 1.18;
-  }
-
-  /* HUD 标牌 */
-  #opf-shell .opf-hud-card {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 15px;
-    background: var(--opf-ink);
-    border: 2px solid var(--opf-stark);
-    cursor: pointer;
-    transition: transform 140ms var(--opf-ease), box-shadow 140ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-hud-inner {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-
-  #opf-shell .opf-hud-tag {
-    font-family: var(--opf-font-mono);
-    font-size: 10px;
-    padding: 1px 6px;
-    background: var(--opf-accent);
-    color: var(--opf-accent-ink);
-    font-weight: 900;
-  }
-
-  #opf-shell .opf-gauge {
-    width: 58px;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid var(--opf-accent);
-    overflow: hidden;
-  }
-
-  #opf-shell .opf-gauge > i {
-    display: block;
-    height: 100%;
-    background: var(--opf-accent);
-  }
-
-  #opf-shell .opf-theme-bar {
-    display: inline-flex;
-    background: var(--opf-ink);
-    border: 2px solid var(--opf-accent);
-    padding: 2px;
-    gap: 2px;
-  }
-
-  #opf-shell .opf-theme-btn {
-    border: 0;
-    background: transparent;
-    color: var(--opf-text-dim);
-    padding: 4px 11px;
-    font-size: 11.5px;
-    font-weight: 900;
-    cursor: pointer;
-    transition: background-color 140ms var(--opf-ease), color 140ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-theme-btn > span { display: inline-block; }
-
-  #opf-shell .opf-theme-btn.is-active {
-    background: var(--opf-accent);
-    color: var(--opf-accent-ink);
-  }
-
-  /* 左侧导航容器（留足四周呼吸空间，防止旋转/滑出被滚轮边界裁切） */
-  #opf-shell .opf-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 6px 26px 16px 6px;
-  }
-
-  #opf-shell .opf-menu-sep {
-    margin: 10px 0 2px 4px;
-    font-family: var(--opf-font-mono);
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.18em;
-    color: var(--opf-stark);
-    opacity: 0.82;
-  }
-
-  #opf-shell .opf-cmd {
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    width: 100%;
-    padding: 11px 24px 11px 18px;
-    border: 0;
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-    transition: transform 160ms var(--opf-ease), background-color 150ms var(--opf-ease), color 150ms var(--opf-ease), filter 160ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-cmd-num {
-    font-family: var(--opf-font-display);
-    font-size: 14px;
-    font-style: italic;
-    min-width: 24px;
-  }
-
-  #opf-shell .opf-cmd-label {
-    font-size: 19.5px;
-    font-weight: 900;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-  }
-
-  /* 页眉 */
-  #opf-shell .opf-hero {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    padding-bottom: 6px;
-  }
-
-  #opf-shell .opf-hero-title-wrap {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    gap: 12px;
-  }
-
-  #opf-shell .opf-hero-num {
-    font-family: var(--opf-font-display);
-    font-size: 54px;
-    font-style: italic;
-    line-height: 0.82;
-    color: transparent;
-    -webkit-text-stroke: 2.5px var(--opf-accent);
-    user-select: none;
-  }
-
-  #opf-shell .opf-hero-title {
-    margin: 0;
-    font-size: 34px;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    color: var(--opf-stark);
-  }
-
-  #opf-shell .opf-hero-sub {
-    margin-top: 6px;
-    font-family: var(--opf-font-mono);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    color: var(--opf-accent);
-    text-transform: uppercase;
-  }
-
-  #opf-shell .opf-hero-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-  /* 六段管线 */
-  #opf-shell .opf-track {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-    padding: 6px 4px;
-  }
-
-  #opf-shell .opf-node {
-    position: relative;
-    border: 0;
-    padding: 10px 14px;
-    text-align: left;
-    cursor: pointer;
-    transition: transform 150ms var(--opf-ease), background-color 150ms var(--opf-ease), color 150ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-node > span { display: block; }
-  #opf-shell .opf-node-k { font-family: var(--opf-font-mono); font-size: 10px; font-weight: 900; opacity: 0.78; }
-  #opf-shell .opf-node-v { font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* 高阶折页条 */
-  #opf-shell .opf-cassette {
-    position: relative;
-    background: var(--opf-ink);
-    border: 2px solid var(--opf-border);
-  }
-
-  #opf-shell .opf-cassette > summary {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 16px;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  #opf-shell .opf-cassette > summary::-webkit-details-marker { display: none; }
-
-  #opf-shell .opf-cassette-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 900;
-    font-size: 14px;
-    letter-spacing: 0.05em;
-  }
-
-  #opf-shell .opf-cassette-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    background: var(--opf-accent);
-    color: var(--opf-accent-ink);
-    font-style: normal;
-    transition: transform 160ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-cassette[open] .opf-cassette-arrow { transform: rotate(90deg); }
-  #opf-shell .opf-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-
-  #opf-shell .opf-chip {
-    padding: 2px 10px;
-    background: var(--opf-stark);
-    color: var(--opf-stark-ink);
-    font-size: 11px;
-    font-weight: 900;
-  }
-
-  #opf-shell .opf-chip > span { display: inline-block; }
-
-  #opf-shell .opf-cassette-body {
-    padding: 16px;
-    border-top: 2px dashed var(--opf-border);
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 14px;
-    background: var(--opf-sheet-alt);
-  }
-
-  /* 非对称叠层工作纸面 */
-  #opf-shell .opf-asymmetric {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: 28px;
-    align-items: start;
-    padding-top: 14px;
-  }
-
-  #opf-shell .opf-sheet {
-    position: relative;
-    padding: 28px 20px 20px;
-    background: var(--opf-sheet);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    z-index: 2;
-  }
-
-  #opf-shell .opf-sheet::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  #opf-shell .opf-sheet.is-secondary {
-    margin-top: 20px;
-    background: var(--opf-sheet-alt);
-  }
-
-  #opf-shell .opf-ribbon {
-    position: absolute;
-    top: -17px;
-    left: 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 18px;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.05em;
-  }
-
-  #opf-shell .opf-ribbon-meta {
-    position: absolute;
-    top: -12px;
-    right: 16px;
-    padding: 2px 10px;
-    background: var(--opf-ink);
-    border: 1.5px solid var(--opf-accent);
-    color: var(--opf-accent);
-    font-family: var(--opf-font-mono);
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  /* 文本与代码区（永远 0° 水平高可读） */
-  #opf-shell .opf-textarea,
-  #opf-shell .opf-select {
-    width: 100%;
-    padding: 12px 14px;
-    background: var(--opf-editor);
-    border: 1.5px solid var(--opf-border);
-    color: var(--opf-text);
-    line-height: 1.72;
-    outline: none;
-    transition: border-color 140ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-textarea { min-height: 168px; resize: vertical; }
-  #opf-shell .opf-textarea:focus,
-  #opf-shell .opf-select:focus { border-color: var(--opf-stark); }
-
-  #opf-shell .opf-code {
-    margin: 0;
-    padding: 14px;
-    background: var(--opf-editor);
-    border-left: 4px solid var(--opf-accent);
-    font-family: var(--opf-font-mono);
-    font-size: var(--opf-fs-code);
-    line-height: 1.68;
-    color: var(--opf-text);
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 360px;
-    overflow: auto;
-  }
-
-  /* 按钮 */
-  #opf-shell .opf-actions {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    padding-top: 4px;
-  }
-
-  #opf-shell .opf-cta {
-    position: relative;
-    border: 0;
-    padding: 12px 30px;
-    background: var(--opf-accent);
-    color: var(--opf-accent-ink);
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: transform 140ms var(--opf-ease), background-color 140ms var(--opf-ease), color 140ms var(--opf-ease), filter 140ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-btn {
-    padding: 8px 16px;
-    border: 2px solid var(--opf-stark);
-    background: var(--opf-ink);
-    color: var(--opf-stark);
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 130ms var(--opf-ease), background-color 130ms var(--opf-ease), color 130ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-btn > span { display: inline-block; }
-
-  /* 命定子标签与预览沙箱 */
-  #opf-shell .opf-subtabs { display: flex; gap: 10px; flex-wrap: wrap; }
-
-  #opf-shell .opf-subtab {
-    padding: 9px 22px;
-    border: 2px solid var(--opf-border);
-    background: var(--opf-ink);
-    color: var(--opf-text-dim);
-    font-size: 14px;
-    font-weight: 900;
-    cursor: pointer;
-    transition: transform 140ms var(--opf-ease), background-color 140ms var(--opf-ease), color 140ms var(--opf-ease);
-  }
-
-  #opf-shell .opf-subtab > span { display: inline-block; }
-
-  /* 说明：本组两条按紧凑写法保留——tools/test-rx-preview-sandbox.mjs
-     直接对源码做 .opf-rx-preview{ / height:170px 的正则断言，声明与原型逐字一致，只是空白不同。 */
-  #opf-shell .opf-rx-preview{width:100%;height:170px;min-height:90px;max-height:70vh;resize:vertical;overflow:auto;border:2px dashed var(--opf-accent);background:var(--opf-editor);}
-  #opf-shell .opf-rx-preview>iframe{display:block;width:100%;height:calc(100% - 12px);border:0;}
-
-  /* 聊天立牌 */
-  #opf-shell .opf-chat-stage { display: flex; flex-direction: column; gap: 24px; max-width: 920px; }
-
-  #opf-shell .opf-dialogue {
-    position: relative;
-    max-width: 84%;
-    padding: 24px 24px 16px;
-    background: var(--opf-ink);
-  }
-
-  #opf-shell .opf-dialogue.is-user { align-self: flex-end; background: var(--opf-sheet); }
-
-  #opf-shell .opf-speaker {
-    position: absolute;
-    top: -18px;
-    left: 18px;
-    padding: 4px 22px;
-    font-size: 14px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-  }
-
-  #opf-shell .opf-dialogue.is-user .opf-speaker { left: auto; right: 18px; }
-  #opf-shell .opf-dialogue-text { white-space: pre-wrap; line-height: 1.78; font-size: var(--opf-fs-chat); color: var(--opf-text); }
-
-  #opf-shell .opf-dialogue-foot {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--opf-border);
-    font-family: var(--opf-font-mono);
-    font-size: 11px;
-    color: var(--opf-accent);
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  #opf-shell .opf-composer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px;
-    align-items: end;
-    padding: 16px 18px;
-    background: var(--opf-sheet);
-  }
-
-  #opf-shell .opf-composer .opf-textarea { min-height: 76px; }
-  #opf-shell .opf-view { display: none; flex-direction: column; gap: 22px; }
-  #opf-shell .opf-view.is-active { display: flex; }
+#opf-shell .opf-emblem {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-self: flex-start;
+  padding: 11px 24px 11px 16px;
+  background: var(--opf-ink);
+  transition: transform 200ms var(--opf-ease), box-shadow 200ms var(--opf-ease);
 }
+
+#opf-shell .opf-emblem-en {
+  font-family: var(--opf-font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--opf-accent);
+}
+
+#opf-shell .opf-emblem-cn {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--opf-stark);
+  line-height: 1.18;
+}
+
+/* HUD 标牌 */
+#opf-shell .opf-hud-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 15px;
+  background: var(--opf-ink);
+  border: 2px solid var(--opf-stark);
+  cursor: pointer;
+  transition: transform 140ms var(--opf-ease), box-shadow 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-hud-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#opf-shell .opf-hud-tag {
+  font-family: var(--opf-font-mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  background: var(--opf-accent);
+  color: var(--opf-accent-ink);
+  font-weight: 900;
+}
+
+#opf-shell .opf-gauge {
+  width: 58px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--opf-accent);
+  overflow: hidden;
+}
+
+#opf-shell .opf-gauge > i {
+  display: block;
+  height: 100%;
+  background: var(--opf-accent);
+}
+
+#opf-shell .opf-theme-bar {
+  display: inline-flex;
+  background: var(--opf-ink);
+  border: 2px solid var(--opf-accent);
+  padding: 2px;
+  gap: 2px;
+}
+
+#opf-shell .opf-theme-btn {
+  border: 0;
+  background: transparent;
+  color: var(--opf-text-dim);
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color 140ms var(--opf-ease), color 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-theme-btn > span { display: inline-block; }
+
+#opf-shell .opf-theme-btn.is-active {
+  background: var(--opf-accent);
+  color: var(--opf-accent-ink);
+}
+
+/* 左侧导航容器（留足四周呼吸空间，防止旋转/滑出被滚轮边界裁切） */
+#opf-shell .opf-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 26px 16px 6px;
+}
+
+#opf-shell .opf-menu-sep {
+  margin: 10px 0 2px 4px;
+  font-family: var(--opf-font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--opf-stark);
+  opacity: 0.82;
+}
+
+#opf-shell .opf-cmd {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 24px 11px 18px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--opf-ease), background-color 150ms var(--opf-ease), color 150ms var(--opf-ease), filter 160ms var(--opf-ease);
+}
+
+#opf-shell .opf-cmd-num {
+  font-family: var(--opf-font-display);
+  font-size: 14px;
+  font-style: italic;
+  min-width: 24px;
+}
+
+#opf-shell .opf-cmd-label {
+  font-size: 19.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* 页眉 */
+#opf-shell .opf-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+
+#opf-shell .opf-hero-title-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+#opf-shell .opf-hero-num {
+  font-family: var(--opf-font-display);
+  font-size: 54px;
+  font-style: italic;
+  line-height: 0.82;
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--opf-accent);
+  user-select: none;
+}
+
+#opf-shell .opf-hero-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--opf-stark);
+}
+
+#opf-shell .opf-hero-sub {
+  margin-top: 6px;
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--opf-accent);
+  text-transform: uppercase;
+}
+
+#opf-shell .opf-hero-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* 六段管线 */
+#opf-shell .opf-track {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+#opf-shell .opf-node {
+  position: relative;
+  border: 0;
+  padding: 10px 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms var(--opf-ease), background-color 150ms var(--opf-ease), color 150ms var(--opf-ease);
+}
+
+#opf-shell .opf-node > span { display: block; }
+#opf-shell .opf-node-k { font-family: var(--opf-font-mono); font-size: 10px; font-weight: 900; opacity: 0.78; }
+#opf-shell .opf-node-v { font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 高阶折页条 */
+#opf-shell .opf-cassette {
+  position: relative;
+  background: var(--opf-ink);
+  border: 2px solid var(--opf-border);
+}
+
+#opf-shell .opf-cassette > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+#opf-shell .opf-cassette > summary::-webkit-details-marker { display: none; }
+
+#opf-shell .opf-cassette-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+#opf-shell .opf-cassette-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: var(--opf-accent);
+  color: var(--opf-accent-ink);
+  font-style: normal;
+  transition: transform 160ms var(--opf-ease);
+}
+
+#opf-shell .opf-cassette[open] .opf-cassette-arrow { transform: rotate(90deg); }
+#opf-shell .opf-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+#opf-shell .opf-chip {
+  padding: 2px 10px;
+  background: var(--opf-stark);
+  color: var(--opf-stark-ink);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+#opf-shell .opf-chip > span { display: inline-block; }
+
+#opf-shell .opf-cassette-body {
+  padding: 16px;
+  border-top: 2px dashed var(--opf-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  background: var(--opf-sheet-alt);
+}
+
+/* 非对称叠层工作纸面 */
+#opf-shell .opf-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 28px;
+  align-items: start;
+  padding-top: 14px;
+}
+
+#opf-shell .opf-sheet {
+  position: relative;
+  padding: 28px 20px 20px;
+  background: var(--opf-sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 2;
+}
+
+#opf-shell .opf-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+#opf-shell .opf-sheet.is-secondary {
+  margin-top: 20px;
+  background: var(--opf-sheet-alt);
+}
+
+#opf-shell .opf-ribbon {
+  position: absolute;
+  top: -17px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 18px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+#opf-shell .opf-ribbon-meta {
+  position: absolute;
+  top: -12px;
+  right: 16px;
+  padding: 2px 10px;
+  background: var(--opf-ink);
+  border: 1.5px solid var(--opf-accent);
+  color: var(--opf-accent);
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 文本与代码区（永远 0° 水平高可读） */
+#opf-shell .opf-textarea,
+#opf-shell .opf-select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--opf-editor);
+  border: 1.5px solid var(--opf-border);
+  color: var(--opf-text);
+  line-height: 1.72;
+  outline: none;
+  transition: border-color 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-textarea { min-height: 168px; resize: vertical; }
+#opf-shell .opf-textarea:focus,
+#opf-shell .opf-select:focus { border-color: var(--opf-stark); }
+
+#opf-shell .opf-code {
+  margin: 0;
+  padding: 14px;
+  background: var(--opf-editor);
+  border-left: 4px solid var(--opf-accent);
+  font-family: var(--opf-font-mono);
+  font-size: var(--opf-fs-code);
+  line-height: 1.68;
+  color: var(--opf-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow: auto;
+}
+
+/* 按钮 */
+#opf-shell .opf-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+#opf-shell .opf-cta {
+  position: relative;
+  border: 0;
+  padding: 12px 30px;
+  background: var(--opf-accent);
+  color: var(--opf-accent-ink);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 140ms var(--opf-ease), background-color 140ms var(--opf-ease), color 140ms var(--opf-ease), filter 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-btn {
+  padding: 8px 16px;
+  border: 2px solid var(--opf-stark);
+  background: var(--opf-ink);
+  color: var(--opf-stark);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 130ms var(--opf-ease), background-color 130ms var(--opf-ease), color 130ms var(--opf-ease);
+}
+
+#opf-shell .opf-btn > span { display: inline-block; }
+
+/* 命定子标签与预览沙箱 */
+#opf-shell .opf-subtabs { display: flex; gap: 10px; flex-wrap: wrap; }
+
+#opf-shell .opf-subtab {
+  padding: 9px 22px;
+  border: 2px solid var(--opf-border);
+  background: var(--opf-ink);
+  color: var(--opf-text-dim);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 140ms var(--opf-ease), background-color 140ms var(--opf-ease), color 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-subtab > span { display: inline-block; }
+
+/* 说明：本组两条按紧凑写法保留——tools/test-rx-preview-sandbox.mjs
+   直接对源码做 .opf-rx-preview{ / height:170px 的正则断言，声明与原型逐字一致，只是空白不同。 */
+#opf-shell .opf-rx-preview{width:100%;height:170px;min-height:90px;max-height:70vh;resize:vertical;overflow:auto;border:2px dashed var(--opf-accent);background:var(--opf-editor);}
+#opf-shell .opf-rx-preview>iframe{display:block;width:100%;height:calc(100% - 12px);border:0;}
+
+/* 聊天立牌 */
+#opf-shell .opf-chat-stage { display: flex; flex-direction: column; gap: 24px; max-width: 920px; }
+
+#opf-shell .opf-dialogue {
+  position: relative;
+  max-width: 84%;
+  padding: 24px 24px 16px;
+  background: var(--opf-ink);
+}
+
+#opf-shell .opf-dialogue.is-user { align-self: flex-end; background: var(--opf-sheet); }
+
+#opf-shell .opf-speaker {
+  position: absolute;
+  top: -18px;
+  left: 18px;
+  padding: 4px 22px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+#opf-shell .opf-dialogue.is-user .opf-speaker { left: auto; right: 18px; }
+#opf-shell .opf-dialogue-text { white-space: pre-wrap; line-height: 1.78; font-size: var(--opf-fs-chat); color: var(--opf-text); }
+
+#opf-shell .opf-dialogue-foot {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--opf-border);
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+  color: var(--opf-accent);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#opf-shell .opf-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: end;
+  padding: 16px 18px;
+  background: var(--opf-sheet);
+}
+
+#opf-shell .opf-composer .opf-textarea { min-height: 76px; }
+#opf-shell .opf-view { display: none; flex-direction: column; gap: 22px; }
+#opf-shell .opf-view.is-active { display: flex; }

@@ -1,262 +1,258 @@
 /* =====================================================================
    4C. THEME · clock（P4G 深夜电视）：黄铜电视条 + 扫描线 + 棋盘格
    ===================================================================== */
-@layer opf-theme {
-  /* -------------------------------------------------------------------
-     C. clock · P4G（保留满意版本：深夜电视 + 六色彩条 + 扫描线 + 棋盘格）
-     ------------------------------------------------------------------- */
-  #opf-shell.opf-theme-clock {
-    --opf-bg: #111114;
-    --opf-sheet: #191813;
-    --opf-sheet-alt: #12110d;
-    --opf-editor: #0c0b08;
-    --opf-accent: #f5cc00;
-    --opf-accent-ink: #0f0e08;
-    --opf-stark: #fffef4;
-    --opf-stark-ink: #11100a;
-    --opf-text: #fcf9ed;
-    --opf-text-dim: #d2c9a8;
-    --opf-border: rgba(245, 204, 0, 0.52);
-    --opf-ink: #080809;
-    --opf-word-stroke: rgba(245, 204, 0, 0.24);
-    --opf-tv-bars: linear-gradient(90deg, #00d2ff 0 20%, #ff2a85 20% 40%, #f5cc00 40% 60%, #44e660 60% 80%, #ff6b1a 80% 100%);
-    --opf-tv-bars-v: linear-gradient(180deg, #00d2ff 0 20%, #ff2a85 20% 40%, #f5cc00 40% 60%, #44e660 60% 80%, #ff6b1a 80% 100%);
-  }
+/* -------------------------------------------------------------------
+   C. clock · P4G（保留满意版本：深夜电视 + 六色彩条 + 扫描线 + 棋盘格）
+   ------------------------------------------------------------------- */
+#opf-shell.opf-theme-clock {
+  --opf-bg: #111114;
+  --opf-sheet: #191813;
+  --opf-sheet-alt: #12110d;
+  --opf-editor: #0c0b08;
+  --opf-accent: #f5cc00;
+  --opf-accent-ink: #0f0e08;
+  --opf-stark: #fffef4;
+  --opf-stark-ink: #11100a;
+  --opf-text: #fcf9ed;
+  --opf-text-dim: #d2c9a8;
+  --opf-border: rgba(245, 204, 0, 0.52);
+  --opf-ink: #080809;
+  --opf-word-stroke: rgba(245, 204, 0, 0.24);
+  --opf-tv-bars: linear-gradient(90deg, #00d2ff 0 20%, #ff2a85 20% 40%, #f5cc00 40% 60%, #44e660 60% 80%, #ff6b1a 80% 100%);
+  --opf-tv-bars-v: linear-gradient(180deg, #00d2ff 0 20%, #ff2a85 20% 40%, #f5cc00 40% 60%, #44e660 60% 80%, #ff6b1a 80% 100%);
+}
 
-  #opf-shell.opf-theme-clock .opf-backdrop::before {
-    background: #f5cc00;
-    clip-path: polygon(0 0, 31% 0, 21% 100%, 0 100%);
-  }
+#opf-shell.opf-theme-clock .opf-backdrop::before {
+  background: #f5cc00;
+  clip-path: polygon(0 0, 31% 0, 21% 100%, 0 100%);
+}
 
-  #opf-shell.opf-theme-clock .opf-backdrop::after {
-    background:
-      linear-gradient(102deg,
-        transparent 0 25.4%,
-        #080809 25.45% 26.2%,
-        #00d2ff 26.25% 27.1%,
-        #ff2a85 27.15% 28.0%,
-        #44e660 28.05% 28.9%,
-        #ff6b1a 28.95% 29.8%,
-        #080809 29.85% 30.3%,
-        transparent 30.35% 100%);
-  }
+#opf-shell.opf-theme-clock .opf-backdrop::after {
+  background:
+    linear-gradient(102deg,
+      transparent 0 25.4%,
+      #080809 25.45% 26.2%,
+      #00d2ff 26.25% 27.1%,
+      #ff2a85 27.15% 28.0%,
+      #44e660 28.05% 28.9%,
+      #ff6b1a 28.95% 29.8%,
+      #080809 29.85% 30.3%,
+      transparent 30.35% 100%);
+}
 
-  #opf-shell.opf-theme-clock .opf-motif {
-    background-image:
-      var(--opf-tv-bars),
-      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Ccircle cx='160' cy='60' r='82' fill='none' stroke='%23f5cc00' stroke-opacity='0.22' stroke-width='10' stroke-dasharray='18 10'/%3E%3Ccircle cx='160' cy='60' r='54' fill='none' stroke='%2300d2ff' stroke-opacity='0.24' stroke-width='4'/%3E%3C/svg%3E");
-    background-size: 100% 5px, 100% 4px, 220px 220px;
-    background-repeat: no-repeat, repeat, no-repeat;
-    background-position: top left, 0 0, right -20px top 10px;
-  }
+#opf-shell.opf-theme-clock .opf-motif {
+  background-image:
+    var(--opf-tv-bars),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Ccircle cx='160' cy='60' r='82' fill='none' stroke='%23f5cc00' stroke-opacity='0.22' stroke-width='10' stroke-dasharray='18 10'/%3E%3Ccircle cx='160' cy='60' r='54' fill='none' stroke='%2300d2ff' stroke-opacity='0.24' stroke-width='4'/%3E%3C/svg%3E");
+  background-size: 100% 5px, 100% 4px, 220px 220px;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-position: top left, 0 0, right -20px top 10px;
+}
 
-  #opf-shell.opf-theme-clock .opf-emblem {
-    background: #080809;
-    border: 2.5px solid #080809;
-    padding-bottom: 15px;
-    box-shadow: 5px 5px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-emblem::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 6px;
-    background: var(--opf-tv-bars);
-  }
-  #opf-shell.opf-theme-clock .opf-emblem-en::before {
-    content: '● CH-00 · ';
-    color: #ff2a85;
-  }
+#opf-shell.opf-theme-clock .opf-emblem {
+  background: #080809;
+  border: 2.5px solid #080809;
+  padding-bottom: 15px;
+  box-shadow: 5px 5px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-emblem::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 6px;
+  background: var(--opf-tv-bars);
+}
+#opf-shell.opf-theme-clock .opf-emblem-en::before {
+  content: '● CH-00 · ';
+  color: #ff2a85;
+}
 
-  #opf-shell.opf-theme-clock .opf-hud-card,
-  #opf-shell.opf-theme-clock .opf-theme-bar {
-    background: #080809;
-    border: 2px solid #f5cc00;
-    box-shadow: 4px 4px 0 #f5cc00;
-  }
+#opf-shell.opf-theme-clock .opf-hud-card,
+#opf-shell.opf-theme-clock .opf-theme-bar {
+  background: #080809;
+  border: 2px solid #f5cc00;
+  box-shadow: 4px 4px 0 #f5cc00;
+}
 
-  #opf-shell.opf-theme-clock .opf-cmd {
-    background: #080809;
-    color: #fffef4;
-    border: 2px solid #080809;
-    border-left: 6px solid #fffef4;
-    box-shadow: 4px 4px 0 rgba(8, 8, 9, 0.45);
-  }
-  #opf-shell.opf-theme-clock .opf-cmd-num { color: #f5cc00; font-style: normal; }
-  #opf-shell.opf-theme-clock .opf-cmd:hover {
-    background: #1f1e18;
-    border-left-color: #00d2ff;
-    transform: translateX(8px);
-  }
-  #opf-shell.opf-theme-clock .opf-cmd.is-active {
-    background: #fffef4;
-    color: #080809;
-    border: 2.5px solid #080809;
-    border-left: 0;
-    padding-left: 24px;
-    transform: translateX(12px);
-    box-shadow: 6px 6px 0 #080809;
-    z-index: 5;
-  }
-  #opf-shell.opf-theme-clock .opf-cmd.is-active::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 9px;
-    background: var(--opf-tv-bars-v);
-  }
-  #opf-shell.opf-theme-clock .opf-cmd.is-active .opf-cmd-num { color: #ff2a85; }
-  #opf-shell.opf-theme-clock .opf-menu-sep { color: #080809; opacity: 0.92; }
+#opf-shell.opf-theme-clock .opf-cmd {
+  background: #080809;
+  color: #fffef4;
+  border: 2px solid #080809;
+  border-left: 6px solid #fffef4;
+  box-shadow: 4px 4px 0 rgba(8, 8, 9, 0.45);
+}
+#opf-shell.opf-theme-clock .opf-cmd-num { color: #f5cc00; font-style: normal; }
+#opf-shell.opf-theme-clock .opf-cmd:hover {
+  background: #1f1e18;
+  border-left-color: #00d2ff;
+  transform: translateX(8px);
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-active {
+  background: #fffef4;
+  color: #080809;
+  border: 2.5px solid #080809;
+  border-left: 0;
+  padding-left: 24px;
+  transform: translateX(12px);
+  box-shadow: 6px 6px 0 #080809;
+  z-index: 5;
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 9px;
+  background: var(--opf-tv-bars-v);
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-active .opf-cmd-num { color: #ff2a85; }
+#opf-shell.opf-theme-clock .opf-menu-sep { color: #080809; opacity: 0.92; }
 
-  #opf-shell.opf-theme-clock .opf-hero-num { font-style: normal; -webkit-text-stroke: 2.5px #f5cc00; }
-  #opf-shell.opf-theme-clock .opf-hero-title {
-    text-shadow: 4px 4px 0 #080809, 6px 6px 0 rgba(245, 204, 0, 0.35);
-  }
+#opf-shell.opf-theme-clock .opf-hero-num { font-style: normal; -webkit-text-stroke: 2.5px #f5cc00; }
+#opf-shell.opf-theme-clock .opf-hero-title {
+  text-shadow: 4px 4px 0 #080809, 6px 6px 0 rgba(245, 204, 0, 0.35);
+}
 
-  #opf-shell.opf-theme-clock .opf-node {
-    background: #171611;
-    color: var(--opf-text-dim);
-    border: 2px solid rgba(245, 204, 0, 0.35);
-    border-top: 4px solid rgba(245, 204, 0, 0.35);
-  }
-  #opf-shell.opf-theme-clock .opf-node.is-done { border-top-color: #44e660; color: var(--opf-text); }
-  #opf-shell.opf-theme-clock .opf-node.is-active {
-    background: #f5cc00;
-    color: #080809;
-    border-color: #080809;
-    border-top: 5px solid #ff2a85;
-    transform: translateY(-5px);
-    box-shadow: 5px 5px 0 #080809;
-  }
+#opf-shell.opf-theme-clock .opf-node {
+  background: #171611;
+  color: var(--opf-text-dim);
+  border: 2px solid rgba(245, 204, 0, 0.35);
+  border-top: 4px solid rgba(245, 204, 0, 0.35);
+}
+#opf-shell.opf-theme-clock .opf-node.is-done { border-top-color: #44e660; color: var(--opf-text); }
+#opf-shell.opf-theme-clock .opf-node.is-active {
+  background: #f5cc00;
+  color: #080809;
+  border-color: #080809;
+  border-top: 5px solid #ff2a85;
+  transform: translateY(-5px);
+  box-shadow: 5px 5px 0 #080809;
+}
 
-  #opf-shell.opf-theme-clock .opf-sheet {
-    border: 2.5px solid #f5cc00;
-    border-top: 6px solid #f5cc00;
-    box-shadow: 6px 6px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-sheet::before {
-    background-image: repeating-conic-gradient(#f5cc00 0% 25%, #080809 0% 50%);
-    background-size: 14px 14px;
-    transform: translate(-8px, 8px);
-    opacity: 0.85;
-  }
-  #opf-shell.opf-theme-clock .opf-sheet.is-secondary::before {
-    transform: translate(8px, 8px);
-    background-image: repeating-conic-gradient(#00d2ff 0% 25%, #080809 0% 50%);
-    opacity: 0.45;
-  }
-  #opf-shell.opf-theme-clock .opf-ribbon {
-    background: #f5cc00;
-    color: #080809;
-    border: 2px solid #080809;
-    box-shadow: 4px 4px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-ribbon::before {
-    content: '';
-    width: 10px;
-    height: 10px;
-    background: var(--opf-tv-bars);
-    border: 1px solid #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-cassette {
-    border: 2px solid #f5cc00;
-    box-shadow: 5px 5px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-cassette > summary {
-    background: linear-gradient(90deg, rgba(245, 204, 0, 0.22), #080809 55%);
-  }
+#opf-shell.opf-theme-clock .opf-sheet {
+  border: 2.5px solid #f5cc00;
+  border-top: 6px solid #f5cc00;
+  box-shadow: 6px 6px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-sheet::before {
+  background-image: repeating-conic-gradient(#f5cc00 0% 25%, #080809 0% 50%);
+  background-size: 14px 14px;
+  transform: translate(-8px, 8px);
+  opacity: 0.85;
+}
+#opf-shell.opf-theme-clock .opf-sheet.is-secondary::before {
+  transform: translate(8px, 8px);
+  background-image: repeating-conic-gradient(#00d2ff 0% 25%, #080809 0% 50%);
+  opacity: 0.45;
+}
+#opf-shell.opf-theme-clock .opf-ribbon {
+  background: #f5cc00;
+  color: #080809;
+  border: 2px solid #080809;
+  box-shadow: 4px 4px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-ribbon::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--opf-tv-bars);
+  border: 1px solid #080809;
+}
+#opf-shell.opf-theme-clock .opf-cassette {
+  border: 2px solid #f5cc00;
+  box-shadow: 5px 5px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-cassette > summary {
+  background: linear-gradient(90deg, rgba(245, 204, 0, 0.22), #080809 55%);
+}
 
-  #opf-shell.opf-theme-clock .opf-cta {
-    background: #f5cc00;
-    color: #080809;
-    border: 2.5px solid #080809;
-    box-shadow: 5px 5px 0 #080809, 9px 9px 0 #ff2a85;
-  }
-  #opf-shell.opf-theme-clock .opf-cta:hover {
-    background: #fffef4;
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 #080809, 11px 11px 0 #00d2ff;
-  }
-  #opf-shell.opf-theme-clock .opf-btn,
-  #opf-shell.opf-theme-clock .opf-subtab {
-    border-color: #f5cc00;
-    box-shadow: 3px 3px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-btn:hover,
-  #opf-shell.opf-theme-clock .opf-subtab.is-active {
-    background: #f5cc00;
-    color: #080809;
-    border-color: #080809;
-    box-shadow: 4px 4px 0 #00d2ff;
-  }
+#opf-shell.opf-theme-clock .opf-cta {
+  background: #f5cc00;
+  color: #080809;
+  border: 2.5px solid #080809;
+  box-shadow: 5px 5px 0 #080809, 9px 9px 0 #ff2a85;
+}
+#opf-shell.opf-theme-clock .opf-cta:hover {
+  background: #fffef4;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #080809, 11px 11px 0 #00d2ff;
+}
+#opf-shell.opf-theme-clock .opf-btn,
+#opf-shell.opf-theme-clock .opf-subtab {
+  border-color: #f5cc00;
+  box-shadow: 3px 3px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-btn:hover,
+#opf-shell.opf-theme-clock .opf-subtab.is-active {
+  background: #f5cc00;
+  color: #080809;
+  border-color: #080809;
+  box-shadow: 4px 4px 0 #00d2ff;
+}
 
-  #opf-shell.opf-theme-clock .opf-dialogue,
-  #opf-shell.opf-theme-clock .opf-composer {
-    border: 2.5px solid #f5cc00;
-    border-top: 6px solid #f5cc00;
-    box-shadow: 6px 6px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-speaker {
-    background: #f5cc00;
-    color: #080809;
-    border: 2px solid #080809;
-    padding-left: 26px;
-    box-shadow: 4px 4px 0 #080809;
-  }
-  #opf-shell.opf-theme-clock .opf-speaker::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 8px;
-    background: var(--opf-tv-bars-v);
-  }
-  #opf-shell.opf-theme-clock .opf-dialogue.is-user .opf-speaker {
-    background: #fffef4;
-    color: #080809;
-  }
+#opf-shell.opf-theme-clock .opf-dialogue,
+#opf-shell.opf-theme-clock .opf-composer {
+  border: 2.5px solid #f5cc00;
+  border-top: 6px solid #f5cc00;
+  box-shadow: 6px 6px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-speaker {
+  background: #f5cc00;
+  color: #080809;
+  border: 2px solid #080809;
+  padding-left: 26px;
+  box-shadow: 4px 4px 0 #080809;
+}
+#opf-shell.opf-theme-clock .opf-speaker::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: var(--opf-tv-bars-v);
+}
+#opf-shell.opf-theme-clock .opf-dialogue.is-user .opf-speaker {
+  background: #fffef4;
+  color: #080809;
 }
 
 /* =====================================================================
    v2.0-A 过渡：旧业务页纸面化（P4G）
    ===================================================================== */
-@layer opf-theme {
-  #opf-shell.opf-theme-clock .opf-page .opf-card,
-  #opf-shell.opf-theme-clock .opf-page .opf-step {
-    border: 2.5px solid #f5cc00;
-    background: #191813;
-    box-shadow: 6px 6px 0 #080809;
-  }
+#opf-shell.opf-theme-clock .opf-page .opf-card,
+#opf-shell.opf-theme-clock .opf-page .opf-step {
+  border: 2.5px solid #f5cc00;
+  background: #191813;
+  box-shadow: 6px 6px 0 #080809;
+}
 
-  #opf-shell.opf-theme-clock .opf-page .opf-card::before,
-  #opf-shell.opf-theme-clock .opf-page .opf-step::before {
-    border: 0;
-    background-image: repeating-conic-gradient(#f5cc00 0% 25%, #080809 0% 50%);
-    background-size: 14px 14px;
-    opacity: 0.85;
-  }
+#opf-shell.opf-theme-clock .opf-page .opf-card::before,
+#opf-shell.opf-theme-clock .opf-page .opf-step::before {
+  border: 0;
+  background-image: repeating-conic-gradient(#f5cc00 0% 25%, #080809 0% 50%);
+  background-size: 14px 14px;
+  opacity: 0.85;
+}
 
-  #opf-shell.opf-theme-clock .opf-page .opf-card-hd,
-  #opf-shell.opf-theme-clock .opf-page .opf-step-head {
-    border-bottom: 3px solid #080809;
-    background: #f5cc00;
-    color: #080809;
-    box-shadow: inset 5px 0 0 #ff2a85;
-  }
+#opf-shell.opf-theme-clock .opf-page .opf-card-hd,
+#opf-shell.opf-theme-clock .opf-page .opf-step-head {
+  border-bottom: 3px solid #080809;
+  background: #f5cc00;
+  color: #080809;
+  box-shadow: inset 5px 0 0 #ff2a85;
+}
 
-  #opf-shell.opf-theme-clock .opf-page .opf-card-t,
-  #opf-shell.opf-theme-clock .opf-page .opf-step-title { color: #080809; }
-  #opf-shell.opf-theme-clock .opf-page .opf-card-sub,
-  #opf-shell.opf-theme-clock .opf-page .opf-step-sub { color: #080809; opacity: 0.72; }
+#opf-shell.opf-theme-clock .opf-page .opf-card-t,
+#opf-shell.opf-theme-clock .opf-page .opf-step-title { color: #080809; }
+#opf-shell.opf-theme-clock .opf-page .opf-card-sub,
+#opf-shell.opf-theme-clock .opf-page .opf-step-sub { color: #080809; opacity: 0.72; }
 
-  #opf-shell.opf-theme-clock .opf-page .opf-card-no {
-    background: #080809;
-    color: #f5cc00;
-  }
+#opf-shell.opf-theme-clock .opf-page .opf-card-no {
+  background: #080809;
+  color: #f5cc00;
+}
 
-  /* 旧页 hero 副标题在红/黄底上要用浅色，否则读不出来 */
-  #opf-shell.opf-theme-clock .opf-page .opf-hero-sub {
-    color: #fffef4;
-    text-shadow: 0 1px 0 #000000;
-  }
+/* 旧页 hero 副标题在红/黄底上要用浅色，否则读不出来 */
+#opf-shell.opf-theme-clock .opf-page .opf-hero-sub {
+  color: #fffef4;
+  text-shadow: 0 1px 0 #000000;
 }

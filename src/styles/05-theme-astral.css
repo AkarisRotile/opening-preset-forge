@@ -1,300 +1,296 @@
 /* =====================================================================
    4B. THEME · astral（P5R 预告信）：红黑白剪纸 + 黑贴纸分组
    ===================================================================== */
-@layer opf-theme {
-  /* -------------------------------------------------------------------
-     B. astral · P5R（修复剪纸左缘穿帮：纯 ::before 剪纸底块 + 黑贴纸分组）
-     ------------------------------------------------------------------- */
-  #opf-shell.opf-theme-astral {
-    --opf-bg: #08080a;
-    --opf-sheet: #131317;
-    --opf-sheet-alt: #0b0b0e;
-    --opf-editor: #070709;
-    --opf-accent: #e60012;
-    --opf-accent-ink: #ffffff;
-    --opf-stark: #ffffff;
-    --opf-stark-ink: #070709;
-    --opf-text: #f6f6f8;
-    --opf-text-dim: #c6c6d0;
-    --opf-border: rgba(255, 255, 255, 0.34);
-    --opf-ink: #000000;
-    --opf-word-stroke: rgba(230, 0, 18, 0.34);
-  }
+/* -------------------------------------------------------------------
+   B. astral · P5R（修复剪纸左缘穿帮：纯 ::before 剪纸底块 + 黑贴纸分组）
+   ------------------------------------------------------------------- */
+#opf-shell.opf-theme-astral {
+  --opf-bg: #08080a;
+  --opf-sheet: #131317;
+  --opf-sheet-alt: #0b0b0e;
+  --opf-editor: #070709;
+  --opf-accent: #e60012;
+  --opf-accent-ink: #ffffff;
+  --opf-stark: #ffffff;
+  --opf-stark-ink: #070709;
+  --opf-text: #f6f6f8;
+  --opf-text-dim: #c6c6d0;
+  --opf-border: rgba(255, 255, 255, 0.34);
+  --opf-ink: #000000;
+  --opf-word-stroke: rgba(230, 0, 18, 0.34);
+}
 
-  #opf-shell.opf-theme-astral .opf-backdrop::before {
-    background: #d90012;
-    clip-path: polygon(0 0, 39% 0, 13% 100%, 0 100%);
-  }
+#opf-shell.opf-theme-astral .opf-backdrop::before {
+  background: #d90012;
+  clip-path: polygon(0 0, 39% 0, 13% 100%, 0 100%);
+}
 
-  #opf-shell.opf-theme-astral .opf-backdrop::after {
-    background:
-      linear-gradient(109deg,
-        transparent 0 25.2%,
-        #000000 25.25% 25.9%,
-        #ffffff 25.95% 26.65%,
-        transparent 26.7% 100%),
-      radial-gradient(rgba(230, 0, 18, 0.36) 2px, transparent 2px);
-    background-size: 100% 100%, 11px 11px;
-  }
+#opf-shell.opf-theme-astral .opf-backdrop::after {
+  background:
+    linear-gradient(109deg,
+      transparent 0 25.2%,
+      #000000 25.25% 25.9%,
+      #ffffff 25.95% 26.65%,
+      transparent 26.7% 100%),
+    radial-gradient(rgba(230, 0, 18, 0.36) 2px, transparent 2px);
+  background-size: 100% 100%, 11px 11px;
+}
 
-  #opf-shell.opf-theme-astral .opf-motif {
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cpolygon points='230,28 244,72 290,72 253,99 267,143 230,116 193,143 207,99 170,72 216,72' fill='%23e60012' fill-opacity='0.22' stroke='%23ffffff' stroke-opacity='0.26' stroke-width='2' transform='rotate(14 230 86)'/%3E%3Cpolygon points='115,180 123,205 150,205 128,220 136,245 115,230 94,245 102,220 80,205 107,205' fill='%23ffffff' fill-opacity='0.14' transform='rotate(-18 115 212)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cpolygon points='70,30 82,66 120,66 89,88 101,124 70,102 39,124 51,88 20,66 58,66' fill='%23000000' fill-opacity='0.32' transform='rotate(-12 70 78)'/%3E%3C/svg%3E");
-    background-repeat: no-repeat, no-repeat;
-    background-position: right 10px top 24px, left 12px bottom 24px;
-  }
+#opf-shell.opf-theme-astral .opf-motif {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cpolygon points='230,28 244,72 290,72 253,99 267,143 230,116 193,143 207,99 170,72 216,72' fill='%23e60012' fill-opacity='0.22' stroke='%23ffffff' stroke-opacity='0.26' stroke-width='2' transform='rotate(14 230 86)'/%3E%3Cpolygon points='115,180 123,205 150,205 128,220 136,245 115,230 94,245 102,220 80,205 107,205' fill='%23ffffff' fill-opacity='0.14' transform='rotate(-18 115 212)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cpolygon points='70,30 82,66 120,66 89,88 101,124 70,102 39,124 51,88 20,66 58,66' fill='%23000000' fill-opacity='0.32' transform='rotate(-12 70 78)'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 10px top 24px, left 12px bottom 24px;
+}
 
-  #opf-shell.opf-theme-astral .opf-emblem {
-    background: #000000;
-    border: 3px solid #ffffff;
-    transform: rotate(-3.5deg) skewX(-8deg);
-    box-shadow: 6px 6px 0 #000000, 10px 10px 0 #ffffff;
-  }
-  #opf-shell.opf-theme-astral .opf-emblem::after {
-    content: '★';
-    position: absolute;
-    top: -11px;
-    right: -9px;
-    font-size: 22px;
-    color: #e60012;
-    text-shadow: 2px 2px 0 #ffffff;
-  }
+#opf-shell.opf-theme-astral .opf-emblem {
+  background: #000000;
+  border: 3px solid #ffffff;
+  transform: rotate(-3.5deg) skewX(-8deg);
+  box-shadow: 6px 6px 0 #000000, 10px 10px 0 #ffffff;
+}
+#opf-shell.opf-theme-astral .opf-emblem::after {
+  content: '★';
+  position: absolute;
+  top: -11px;
+  right: -9px;
+  font-size: 22px;
+  color: #e60012;
+  text-shadow: 2px 2px 0 #ffffff;
+}
 
-  #opf-shell.opf-theme-astral .opf-hud-card,
-  #opf-shell.opf-theme-astral .opf-theme-bar {
-    transform: rotate(-1.4deg) skewX(-10deg);
-    background: #000000;
-    border: 2.5px solid #ffffff;
-    box-shadow: 5px 5px 0 #e60012;
-  }
-  #opf-shell.opf-theme-astral .opf-hud-inner,
-  #opf-shell.opf-theme-astral .opf-theme-btn > span { transform: skewX(10deg); }
+#opf-shell.opf-theme-astral .opf-hud-card,
+#opf-shell.opf-theme-astral .opf-theme-bar {
+  transform: rotate(-1.4deg) skewX(-10deg);
+  background: #000000;
+  border: 2.5px solid #ffffff;
+  box-shadow: 5px 5px 0 #e60012;
+}
+#opf-shell.opf-theme-astral .opf-hud-inner,
+#opf-shell.opf-theme-astral .opf-theme-btn > span { transform: skewX(10deg); }
 
-  /* P5R 分组标：预告信黑底白字小贴条 */
-  #opf-shell.opf-theme-astral .opf-menu-sep {
-    display: inline-block;
-    align-self: flex-start;
-    margin: 12px 0 4px 2px;
-    padding: 3px 12px;
-    background: #000000;
-    color: #ffffff;
-    opacity: 1;
-    transform: rotate(-2deg) skewX(-10deg);
-    box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.85);
-  }
+/* P5R 分组标：预告信黑底白字小贴条 */
+#opf-shell.opf-theme-astral .opf-menu-sep {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 12px 0 4px 2px;
+  padding: 3px 12px;
+  background: #000000;
+  color: #ffffff;
+  opacity: 1;
+  transform: rotate(-2deg) skewX(-10deg);
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.85);
+}
 
-  /* P5R 导航项：彻底去掉 border-left，用 ::before 纯净剪纸底块杜绝边角碎三角 */
-  #opf-shell.opf-theme-astral .opf-cmd {
-    padding: 11px 22px 11px 18px;
-    color: #ffffff;
-    transform: rotate(-2deg) translateX(0);
-    filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.72));
-  }
+/* P5R 导航项：彻底去掉 border-left，用 ::before 纯净剪纸底块杜绝边角碎三角 */
+#opf-shell.opf-theme-astral .opf-cmd {
+  padding: 11px 22px 11px 18px;
+  color: #ffffff;
+  transform: rotate(-2deg) translateX(0);
+  filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.72));
+}
 
-  #opf-shell.opf-theme-astral .opf-cmd::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #000000;
-    clip-path: polygon(2% 7%, 100% 0, 94% 100%, 0 92%);
-    transition: background-color 140ms var(--opf-ease);
-  }
+#opf-shell.opf-theme-astral .opf-cmd::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #000000;
+  clip-path: polygon(2% 7%, 100% 0, 94% 100%, 0 92%);
+  transition: background-color 140ms var(--opf-ease);
+}
 
-  #opf-shell.opf-theme-astral .opf-cmd:nth-of-type(even) {
-    transform: rotate(1.2deg) translateX(6px);
-  }
-  #opf-shell.opf-theme-astral .opf-cmd:nth-of-type(even)::before {
-    clip-path: polygon(0 2%, 97% 7%, 100% 94%, 3% 100%);
-  }
+#opf-shell.opf-theme-astral .opf-cmd:nth-of-type(even) {
+  transform: rotate(1.2deg) translateX(6px);
+}
+#opf-shell.opf-theme-astral .opf-cmd:nth-of-type(even)::before {
+  clip-path: polygon(0 2%, 97% 7%, 100% 94%, 3% 100%);
+}
 
-  #opf-shell.opf-theme-astral .opf-cmd-num { color: #e60012; }
-  #opf-shell.opf-theme-astral .opf-cmd-label { font-style: italic; }
+#opf-shell.opf-theme-astral .opf-cmd-num { color: #e60012; }
+#opf-shell.opf-theme-astral .opf-cmd-label { font-style: italic; }
 
-  /* P5R 悬浮：弹出纯白硬底影，利落不穿帮 */
-  #opf-shell.opf-theme-astral .opf-cmd:hover {
-    transform: rotate(-1.5deg) translateX(9px) scale(1.03);
-    filter: drop-shadow(5px 5px 0 #ffffff) drop-shadow(3px 3px 0 #000000);
-  }
+/* P5R 悬浮：弹出纯白硬底影，利落不穿帮 */
+#opf-shell.opf-theme-astral .opf-cmd:hover {
+  transform: rotate(-1.5deg) translateX(9px) scale(1.03);
+  filter: drop-shadow(5px 5px 0 #ffffff) drop-shadow(3px 3px 0 #000000);
+}
 
-  /* P5R 选中：白底黑字剪纸 + 纯黑硬投影 + 右侧红星（留足边距不裁切） */
-  #opf-shell.opf-theme-astral .opf-cmd.is-active {
-    color: #000000;
-    padding: 13px 38px 13px 18px;
-    transform: rotate(-2.4deg) translateX(10px) scale(1.04);
-    filter: drop-shadow(6px 6px 0 #000000);
-    z-index: 6;
-  }
-  #opf-shell.opf-theme-astral .opf-cmd.is-active::before {
-    background: #ffffff;
-    clip-path: polygon(0 5%, 100% 0, 95% 100%, 2% 95%);
-  }
-  #opf-shell.opf-theme-astral .opf-cmd.is-active::after {
-    content: '★';
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%) rotate(12deg);
-    font-size: 16px;
-    color: #e60012;
-  }
+/* P5R 选中：白底黑字剪纸 + 纯黑硬投影 + 右侧红星（留足边距不裁切） */
+#opf-shell.opf-theme-astral .opf-cmd.is-active {
+  color: #000000;
+  padding: 13px 38px 13px 18px;
+  transform: rotate(-2.4deg) translateX(10px) scale(1.04);
+  filter: drop-shadow(6px 6px 0 #000000);
+  z-index: 6;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-active::before {
+  background: #ffffff;
+  clip-path: polygon(0 5%, 100% 0, 95% 100%, 2% 95%);
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-active::after {
+  content: '★';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%) rotate(12deg);
+  font-size: 16px;
+  color: #e60012;
+}
 
-  /* P5R 页眉、阶段条、纸面、按钮与对话 */
-  #opf-shell.opf-theme-astral .opf-hero-num { transform: rotate(-6deg) skewX(-12deg); }
-  #opf-shell.opf-theme-astral .opf-hero-title {
-    font-style: italic;
-    transform: rotate(-2.5deg) skewX(-10deg);
-    text-shadow: 4px 4px 0 #000000, 8px 8px 0 #e60012;
-  }
+/* P5R 页眉、阶段条、纸面、按钮与对话 */
+#opf-shell.opf-theme-astral .opf-hero-num { transform: rotate(-6deg) skewX(-12deg); }
+#opf-shell.opf-theme-astral .opf-hero-title {
+  font-style: italic;
+  transform: rotate(-2.5deg) skewX(-10deg);
+  text-shadow: 4px 4px 0 #000000, 8px 8px 0 #e60012;
+}
 
-  #opf-shell.opf-theme-astral .opf-node {
-    background: #000000;
-    color: var(--opf-text-dim);
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    transform: rotate(-1.8deg) skewX(-8deg);
-  }
-  #opf-shell.opf-theme-astral .opf-node > span { transform: skewX(8deg); }
-  #opf-shell.opf-theme-astral .opf-node:nth-child(even) { transform: rotate(1.4deg) skewX(-8deg); }
-  #opf-shell.opf-theme-astral .opf-node.is-done { border-color: #e60012; color: #ffffff; }
-  #opf-shell.opf-theme-astral .opf-node.is-active {
-    background: #e60012;
-    color: #ffffff;
-    border-color: #ffffff;
-    transform: rotate(-3deg) skewX(-8deg) translateY(-7px) scale(1.06);
-    box-shadow: 6px 7px 0 #000000;
-    z-index: 4;
-  }
+#opf-shell.opf-theme-astral .opf-node {
+  background: #000000;
+  color: var(--opf-text-dim);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transform: rotate(-1.8deg) skewX(-8deg);
+}
+#opf-shell.opf-theme-astral .opf-node > span { transform: skewX(8deg); }
+#opf-shell.opf-theme-astral .opf-node:nth-child(even) { transform: rotate(1.4deg) skewX(-8deg); }
+#opf-shell.opf-theme-astral .opf-node.is-done { border-color: #e60012; color: #ffffff; }
+#opf-shell.opf-theme-astral .opf-node.is-active {
+  background: #e60012;
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: rotate(-3deg) skewX(-8deg) translateY(-7px) scale(1.06);
+  box-shadow: 6px 7px 0 #000000;
+  z-index: 4;
+}
 
-  #opf-shell.opf-theme-astral .opf-sheet {
-    border: 3px solid #ffffff;
-    box-shadow: 6px 6px 0 #000000;
-  }
-  #opf-shell.opf-theme-astral .opf-sheet::before {
-    background: #e60012;
-    transform: translate(-10px, 11px) rotate(-1.8deg);
-  }
-  #opf-shell.opf-theme-astral .opf-sheet.is-secondary { border-color: #e60012; }
-  #opf-shell.opf-theme-astral .opf-sheet.is-secondary::before {
-    background: #ffffff;
-    transform: translate(10px, 10px) rotate(1.6deg);
-  }
-  #opf-shell.opf-theme-astral .opf-ribbon {
-    background: #ffffff;
-    color: #000000;
-    border: 2.5px solid #000000;
-    font-style: italic;
-    transform: rotate(-3.2deg) skewX(-10deg);
-    box-shadow: 5px 5px 0 #e60012;
-  }
-  #opf-shell.opf-theme-astral .opf-sheet.is-secondary .opf-ribbon {
-    background: #e60012;
-    color: #ffffff;
-    border-color: #ffffff;
-    transform: rotate(2.2deg) skewX(-10deg);
-    box-shadow: 5px 5px 0 #000000;
-  }
-  #opf-shell.opf-theme-astral .opf-cassette {
-    border: 2.5px solid #ffffff;
-    box-shadow: 6px 6px 0 #e60012;
-  }
-  #opf-shell.opf-theme-astral .opf-cassette > summary {
-    background: linear-gradient(95deg, #e60012 0 18%, #000000 18.5% 100%);
-  }
-  #opf-shell.opf-theme-astral .opf-chip { transform: rotate(-2deg) skewX(-10deg); }
+#opf-shell.opf-theme-astral .opf-sheet {
+  border: 3px solid #ffffff;
+  box-shadow: 6px 6px 0 #000000;
+}
+#opf-shell.opf-theme-astral .opf-sheet::before {
+  background: #e60012;
+  transform: translate(-10px, 11px) rotate(-1.8deg);
+}
+#opf-shell.opf-theme-astral .opf-sheet.is-secondary { border-color: #e60012; }
+#opf-shell.opf-theme-astral .opf-sheet.is-secondary::before {
+  background: #ffffff;
+  transform: translate(10px, 10px) rotate(1.6deg);
+}
+#opf-shell.opf-theme-astral .opf-ribbon {
+  background: #ffffff;
+  color: #000000;
+  border: 2.5px solid #000000;
+  font-style: italic;
+  transform: rotate(-3.2deg) skewX(-10deg);
+  box-shadow: 5px 5px 0 #e60012;
+}
+#opf-shell.opf-theme-astral .opf-sheet.is-secondary .opf-ribbon {
+  background: #e60012;
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: rotate(2.2deg) skewX(-10deg);
+  box-shadow: 5px 5px 0 #000000;
+}
+#opf-shell.opf-theme-astral .opf-cassette {
+  border: 2.5px solid #ffffff;
+  box-shadow: 6px 6px 0 #e60012;
+}
+#opf-shell.opf-theme-astral .opf-cassette > summary {
+  background: linear-gradient(95deg, #e60012 0 18%, #000000 18.5% 100%);
+}
+#opf-shell.opf-theme-astral .opf-chip { transform: rotate(-2deg) skewX(-10deg); }
 
-  #opf-shell.opf-theme-astral .opf-cta {
-    font-style: italic;
-    background: #e60012;
-    color: #ffffff;
-    clip-path: polygon(5% 0, 100% 5%, 95% 100%, 0 94%);
-    transform: rotate(-2.5deg);
-    filter: drop-shadow(5px 5px 0 #000000) drop-shadow(3px 3px 0 #ffffff);
-  }
-  #opf-shell.opf-theme-astral .opf-cta:hover {
-    background: #ffffff;
-    color: #000000;
-    transform: rotate(-3.5deg) translate(-2px, -3px) scale(1.05);
-    filter: drop-shadow(7px 7px 0 #e60012) drop-shadow(3px 3px 0 #000000);
-  }
-  #opf-shell.opf-theme-astral .opf-btn,
-  #opf-shell.opf-theme-astral .opf-subtab {
-    transform: rotate(-1.5deg) skewX(-10deg);
-    box-shadow: 4px 4px 0 #e60012;
-  }
-  #opf-shell.opf-theme-astral .opf-btn:hover,
-  #opf-shell.opf-theme-astral .opf-subtab.is-active {
-    background: #ffffff;
-    color: #000000;
-    border-color: #000000;
-    box-shadow: 6px 6px 0 #e60012;
-  }
+#opf-shell.opf-theme-astral .opf-cta {
+  font-style: italic;
+  background: #e60012;
+  color: #ffffff;
+  clip-path: polygon(5% 0, 100% 5%, 95% 100%, 0 94%);
+  transform: rotate(-2.5deg);
+  filter: drop-shadow(5px 5px 0 #000000) drop-shadow(3px 3px 0 #ffffff);
+}
+#opf-shell.opf-theme-astral .opf-cta:hover {
+  background: #ffffff;
+  color: #000000;
+  transform: rotate(-3.5deg) translate(-2px, -3px) scale(1.05);
+  filter: drop-shadow(7px 7px 0 #e60012) drop-shadow(3px 3px 0 #000000);
+}
+#opf-shell.opf-theme-astral .opf-btn,
+#opf-shell.opf-theme-astral .opf-subtab {
+  transform: rotate(-1.5deg) skewX(-10deg);
+  box-shadow: 4px 4px 0 #e60012;
+}
+#opf-shell.opf-theme-astral .opf-btn:hover,
+#opf-shell.opf-theme-astral .opf-subtab.is-active {
+  background: #ffffff;
+  color: #000000;
+  border-color: #000000;
+  box-shadow: 6px 6px 0 #e60012;
+}
 
-  #opf-shell.opf-theme-astral .opf-dialogue,
-  #opf-shell.opf-theme-astral .opf-composer {
-    border: 3px solid #ffffff;
-    box-shadow: 9px 9px 0 #e60012, 13px 13px 0 #000000;
-  }
-  #opf-shell.opf-theme-astral .opf-dialogue.is-user {
-    border-color: #e60012;
-    box-shadow: -9px 9px 0 #ffffff;
-  }
-  #opf-shell.opf-theme-astral .opf-speaker {
-    background: #e60012;
-    color: #ffffff;
-    border: 2px solid #ffffff;
-    font-style: italic;
-    transform: rotate(-4deg) skewX(-10deg);
-    box-shadow: 5px 5px 0 #000000;
-  }
-  #opf-shell.opf-theme-astral .opf-speaker::before { content: '★ '; }
-  #opf-shell.opf-theme-astral .opf-dialogue.is-user .opf-speaker {
-    background: #ffffff;
-    color: #000000;
-    border-color: #000000;
-    transform: rotate(3deg) skewX(-10deg);
-    box-shadow: 5px 5px 0 #e60012;
-  }
+#opf-shell.opf-theme-astral .opf-dialogue,
+#opf-shell.opf-theme-astral .opf-composer {
+  border: 3px solid #ffffff;
+  box-shadow: 9px 9px 0 #e60012, 13px 13px 0 #000000;
+}
+#opf-shell.opf-theme-astral .opf-dialogue.is-user {
+  border-color: #e60012;
+  box-shadow: -9px 9px 0 #ffffff;
+}
+#opf-shell.opf-theme-astral .opf-speaker {
+  background: #e60012;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-style: italic;
+  transform: rotate(-4deg) skewX(-10deg);
+  box-shadow: 5px 5px 0 #000000;
+}
+#opf-shell.opf-theme-astral .opf-speaker::before { content: '★ '; }
+#opf-shell.opf-theme-astral .opf-dialogue.is-user .opf-speaker {
+  background: #ffffff;
+  color: #000000;
+  border-color: #000000;
+  transform: rotate(3deg) skewX(-10deg);
+  box-shadow: 5px 5px 0 #e60012;
 }
 
 /* =====================================================================
    v2.0-A 过渡：旧业务页纸面化（P5R）
    ===================================================================== */
-@layer opf-theme {
-  #opf-shell.opf-theme-astral .opf-page .opf-card,
-  #opf-shell.opf-theme-astral .opf-page .opf-step {
-    border: 2.5px solid #ffffff;
-    background: #131317;
-    box-shadow: 6px 6px 0 #000000;
-  }
+#opf-shell.opf-theme-astral .opf-page .opf-card,
+#opf-shell.opf-theme-astral .opf-page .opf-step {
+  border: 2.5px solid #ffffff;
+  background: #131317;
+  box-shadow: 6px 6px 0 #000000;
+}
 
-  #opf-shell.opf-theme-astral .opf-page .opf-card::before,
-  #opf-shell.opf-theme-astral .opf-page .opf-step::before {
-    background: #e60012;
-    border: 0;
-  }
+#opf-shell.opf-theme-astral .opf-page .opf-card::before,
+#opf-shell.opf-theme-astral .opf-page .opf-step::before {
+  background: #e60012;
+  border: 0;
+}
 
-  #opf-shell.opf-theme-astral .opf-page .opf-card-hd,
-  #opf-shell.opf-theme-astral .opf-page .opf-step-head {
-    border-bottom: 2.5px solid #000000;
-    background: #ffffff;
-    color: #000000;
-    box-shadow: inset 0 -4px 0 #e60012;
-  }
+#opf-shell.opf-theme-astral .opf-page .opf-card-hd,
+#opf-shell.opf-theme-astral .opf-page .opf-step-head {
+  border-bottom: 2.5px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: inset 0 -4px 0 #e60012;
+}
 
-  #opf-shell.opf-theme-astral .opf-page .opf-card-t,
-  #opf-shell.opf-theme-astral .opf-page .opf-step-title { color: #000000; }
-  #opf-shell.opf-theme-astral .opf-page .opf-card-sub,
-  #opf-shell.opf-theme-astral .opf-page .opf-step-sub { color: #000000; opacity: 0.7; }
+#opf-shell.opf-theme-astral .opf-page .opf-card-t,
+#opf-shell.opf-theme-astral .opf-page .opf-step-title { color: #000000; }
+#opf-shell.opf-theme-astral .opf-page .opf-card-sub,
+#opf-shell.opf-theme-astral .opf-page .opf-step-sub { color: #000000; opacity: 0.7; }
 
-  #opf-shell.opf-theme-astral .opf-page .opf-card-no {
-    background: #000000;
-    color: #ffffff;
-  }
+#opf-shell.opf-theme-astral .opf-page .opf-card-no {
+  background: #000000;
+  color: #ffffff;
+}
 
-  /* 旧页 hero 副标题在红/黄底上要用浅色，否则读不出来 */
-  #opf-shell.opf-theme-astral .opf-page .opf-hero-sub {
-    color: #ffffff;
-    text-shadow: 0 1px 0 #000000;
-  }
+/* 旧页 hero 副标题在红/黄底上要用浅色，否则读不出来 */
+#opf-shell.opf-theme-astral .opf-page .opf-hero-sub {
+  color: #ffffff;
+  text-shadow: 0 1px 0 #000000;
 }

@@ -1,249 +1,247 @@
 /* =====================================================================
-   5. MOBILE：位于最后一层，统一重置弧线缩进/剪纸/刀锋，零 !important
+   5. MOBILE：去 @layer 后靠 #opf-shell#opf-shell 双 ID 权重稳压桌面主题，零 !important
    两条通道共用同一套声明：
    ① 窄屏媒体查询（原型的真实响应式，一字不改）；
-   ② 强制手机模式：外壳按 settings.uiLayout=mobile 给 #opf-shell 加
+   ② 强制手机模式：外壳按 settings.uiLayout=mobile 给 #opf-shell#opf-shell 加
       .opf-layout-mobile，不依赖窗口宽度，桌面/平板也能整屏跑手机版式。
-      两份规则同声明、同顺序，只多一层 #opf-shell.opf-layout-mobile 限定。
+      两份规则同声明、同顺序，只多一层 #opf-shell#opf-shell.opf-layout-mobile 限定。
    ===================================================================== */
-@layer opf-mobile {
-  @media (max-width: 820px) {
-    #opf-shell .opf-backdrop::before {
-      clip-path: polygon(0 0, 100% 0, 100% 18%, 0 28%);
-    }
-
-    #opf-shell .opf-hud {
-      position: relative;
-      top: auto;
-      right: auto;
-      padding: 10px 12px 0;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    #opf-shell .opf-hud-card,
-    #opf-shell .opf-theme-bar { transform: none; }
-    #opf-shell .opf-hud-inner,
-    #opf-shell .opf-theme-btn > span { transform: none; }
-
-    /* HUD 在手机是正常流（position:relative），展开后变高。外壳用 flex 纵向排，
-       stage 吃掉剩余高度，避免「HUD + calc(100% - 52px)」总高超过 100dvh 把底部 rail 裁掉。 */
-    #opf-shell { display: flex; flex-direction: column; }
-    #opf-shell .opf-hud { flex: none; }
-    #opf-shell .opf-stage {
-      flex: 1 1 auto;
-      height: auto;
-      min-height: 0;
-      grid-template-columns: 1fr;
-      grid-template-rows: minmax(0, 1fr) auto;
-      height: calc(100% - 52px);
-    }
-
-    #opf-shell .opf-rail {
-      order: 2;
-      flex-direction: row;
-      align-items: center;
-      padding: 8px 10px;
-      gap: 8px;
-      background: var(--opf-ink);
-      border-top: 2.5px solid var(--opf-accent);
-      overflow-x: auto;
-      overflow-y: hidden;
-      writing-mode: horizontal-tb;
-    }
-
-    #opf-shell .opf-emblem,
-    #opf-shell .opf-menu-sep { display: none; }
-
-    #opf-shell .opf-menu {
-      flex-direction: row;
-      gap: 6px;
-      padding: 0;
-    }
-
-    #opf-shell .opf-cmd,
-    #opf-shell .opf-cmd:nth-of-type(n) {
-      width: auto;
-      margin-left: 0;
-      padding: 8px 14px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--opf-text);
-      border: 1px solid var(--opf-border);
-      transform: none;
-      clip-path: none;
-      filter: none;
-      box-shadow: none;
-      flex-shrink: 0;
-    }
-
-    #opf-shell .opf-cmd::before,
-    #opf-shell .opf-cmd::after { display: none; }
-
-    #opf-shell .opf-cmd.is-active {
-      padding: 8px 16px;
-      background: var(--opf-accent);
-      color: var(--opf-accent-ink);
-      border-color: var(--opf-accent);
-      transform: none;
-      filter: none;
-      box-shadow: none;
-    }
-
-    #opf-shell .opf-cmd-label { font-size: 13.5px; text-shadow: none; }
-
-    /* 手机版：canvas 不再吃满 100% 高（否则会盖住 stage 第二行的底部导航） */
-    #opf-shell .opf-canvas { order: 1; height: auto; min-height: 0; padding: 16px 14px 28px; gap: 18px; }
-    #opf-shell .opf-split-list { grid-template-columns: 1fr; }
-    #opf-shell .opf-list { max-height: 320px; }
-
-    /* ① 页 A 母版：高级设定标题和 chips 在窄屏各占整行，避免标题被挤成竖排 */
-    #opf-shell .opf-cassette > summary { flex-wrap: wrap; }
-    #opf-shell .opf-cassette-title { flex: 1 1 100%; }
-    #opf-shell .opf-chips { width: 100%; }
-
-    /* 移动端导出兜底按钮（桌面由 08 隐藏） */
-    #opf-shell #opf-m-export,
-    #opf-shell #opf-m-export2 {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 42px;
-      margin-top: 8px;
-      padding: 8px 12px;
-      border: 1.5px solid var(--opf-border);
-      background: var(--opf-sheet-alt);
-      color: var(--opf-text);
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    #opf-shell .opf-hero-title-wrap { align-items: flex-start; }
-    #opf-shell .opf-hero-num { font-size: 30px; line-height: 1; }
-    #opf-shell .opf-hero-title { font-size: 24px; transform: none; }
-    #opf-shell .opf-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #opf-shell .opf-node,
-    #opf-shell .opf-node:first-child { clip-path: none; transform: none; padding: 8px 10px; }
-    #opf-shell .opf-asymmetric { grid-template-columns: 1fr; gap: 26px; }
-    #opf-shell .opf-sheet.is-secondary { margin-top: 0; }
-    #opf-shell .opf-dialogue { max-width: 96%; }
-    #opf-shell .opf-composer { grid-template-columns: 1fr; }
+@media (max-width: 820px) {
+  #opf-shell#opf-shell .opf-backdrop::before {
+    clip-path: polygon(0 0, 100% 0, 100% 18%, 0 28%);
   }
 
-  /* 强制手机模式（配合 settings.uiLayout=mobile；不改上面的媒体查询版本） */
-    #opf-shell.opf-layout-mobile .opf-backdrop::before {
-      clip-path: polygon(0 0, 100% 0, 100% 18%, 0 28%);
-    }
+  #opf-shell#opf-shell .opf-hud {
+    position: relative;
+    top: auto;
+    right: auto;
+    padding: 10px 12px 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 
-    #opf-shell.opf-layout-mobile .opf-hud {
-      position: relative;
-      top: auto;
-      right: auto;
-      padding: 10px 12px 0;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+  #opf-shell#opf-shell .opf-hud-card,
+  #opf-shell#opf-shell .opf-theme-bar { transform: none; }
+  #opf-shell#opf-shell .opf-hud-inner,
+  #opf-shell#opf-shell .opf-theme-btn > span { transform: none; }
 
-    #opf-shell.opf-layout-mobile .opf-hud-card,
-    #opf-shell.opf-layout-mobile .opf-theme-bar { transform: none; }
-    #opf-shell.opf-layout-mobile .opf-hud-inner,
-    #opf-shell.opf-layout-mobile .opf-theme-btn > span { transform: none; }
+  /* HUD 在手机是正常流（position:relative），展开后变高。外壳用 flex 纵向排，
+     stage 吃掉剩余高度，避免「HUD + calc(100% - 52px)」总高超过 100dvh 把底部 rail 裁掉。 */
+  #opf-shell#opf-shell { display: flex; flex-direction: column; }
+  #opf-shell#opf-shell .opf-hud { flex: none; }
+  #opf-shell#opf-shell .opf-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: calc(100% - 52px);
+  }
 
-    #opf-shell.opf-layout-mobile { display: flex; flex-direction: column; }
-    #opf-shell.opf-layout-mobile .opf-hud { flex: none; }
-    #opf-shell.opf-layout-mobile .opf-stage {
-      flex: 1 1 auto;
-      height: auto;
-      min-height: 0;
-      grid-template-columns: 1fr;
-      grid-template-rows: minmax(0, 1fr) auto;
-      height: calc(100% - 52px);
-    }
+  #opf-shell#opf-shell .opf-rail {
+    order: 2;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 8px;
+    background: var(--opf-ink);
+    border-top: 2.5px solid var(--opf-accent);
+    overflow-x: auto;
+    overflow-y: hidden;
+    writing-mode: horizontal-tb;
+  }
 
-    #opf-shell.opf-layout-mobile .opf-rail {
-      order: 2;
-      flex-direction: row;
-      align-items: center;
-      padding: 8px 10px;
-      gap: 8px;
-      background: var(--opf-ink);
-      border-top: 2.5px solid var(--opf-accent);
-      overflow-x: auto;
-      overflow-y: hidden;
-      writing-mode: horizontal-tb;
-    }
+  #opf-shell#opf-shell .opf-emblem,
+  #opf-shell#opf-shell .opf-menu-sep { display: none; }
 
-    #opf-shell.opf-layout-mobile .opf-emblem,
-    #opf-shell.opf-layout-mobile .opf-menu-sep { display: none; }
+  #opf-shell#opf-shell .opf-menu {
+    flex-direction: row;
+    gap: 6px;
+    padding: 0;
+  }
 
-    #opf-shell.opf-layout-mobile .opf-menu {
-      flex-direction: row;
-      gap: 6px;
-      padding: 0;
-    }
+  #opf-shell#opf-shell .opf-cmd,
+  #opf-shell#opf-shell .opf-cmd:nth-of-type(n) {
+    width: auto;
+    margin-left: 0;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--opf-text);
+    border: 1px solid var(--opf-border);
+    transform: none;
+    clip-path: none;
+    filter: none;
+    box-shadow: none;
+    flex-shrink: 0;
+  }
 
-    #opf-shell.opf-layout-mobile .opf-cmd,
-    #opf-shell.opf-layout-mobile .opf-cmd:nth-of-type(n) {
-      width: auto;
-      margin-left: 0;
-      padding: 8px 14px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--opf-text);
-      border: 1px solid var(--opf-border);
-      transform: none;
-      clip-path: none;
-      filter: none;
-      box-shadow: none;
-      flex-shrink: 0;
-    }
+  #opf-shell#opf-shell .opf-cmd::before,
+  #opf-shell#opf-shell .opf-cmd::after { display: none; }
 
-    #opf-shell.opf-layout-mobile .opf-cmd::before,
-    #opf-shell.opf-layout-mobile .opf-cmd::after { display: none; }
+  #opf-shell#opf-shell .opf-cmd.is-active {
+    padding: 8px 16px;
+    background: var(--opf-accent);
+    color: var(--opf-accent-ink);
+    border-color: var(--opf-accent);
+    transform: none;
+    filter: none;
+    box-shadow: none;
+  }
 
-    #opf-shell.opf-layout-mobile .opf-cmd.is-active {
-      padding: 8px 16px;
-      background: var(--opf-accent);
-      color: var(--opf-accent-ink);
-      border-color: var(--opf-accent);
-      transform: none;
-      filter: none;
-      box-shadow: none;
-    }
+  #opf-shell#opf-shell .opf-cmd-label { font-size: 13.5px; text-shadow: none; }
 
-    #opf-shell.opf-layout-mobile .opf-cmd-label { font-size: 13.5px; text-shadow: none; }
+  /* 手机版：canvas 不再吃满 100% 高（否则会盖住 stage 第二行的底部导航） */
+  #opf-shell#opf-shell .opf-canvas { order: 1; height: auto; min-height: 0; padding: 16px 14px 28px; gap: 18px; }
+  #opf-shell#opf-shell .opf-split-list { grid-template-columns: 1fr; }
+  #opf-shell#opf-shell .opf-list { max-height: 320px; }
 
-    #opf-shell.opf-layout-mobile .opf-canvas { order: 1; height: auto; min-height: 0; padding: 16px 14px 28px; gap: 18px; }
-    #opf-shell.opf-layout-mobile .opf-split-list { grid-template-columns: 1fr; }
-    #opf-shell.opf-layout-mobile .opf-list { max-height: 320px; }
-    #opf-shell.opf-layout-mobile .opf-cassette > summary { flex-wrap: wrap; }
-    #opf-shell.opf-layout-mobile .opf-cassette-title { flex: 1 1 100%; }
-    #opf-shell.opf-layout-mobile .opf-chips { width: 100%; }
-    #opf-shell.opf-layout-mobile #opf-m-export,
-    #opf-shell.opf-layout-mobile #opf-m-export2 {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 42px;
-      margin-top: 8px;
-      padding: 8px 12px;
-      border: 1.5px solid var(--opf-border);
-      background: var(--opf-sheet-alt);
-      color: var(--opf-text);
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    #opf-shell.opf-layout-mobile .opf-hero-title-wrap { align-items: flex-start; }
-    #opf-shell.opf-layout-mobile .opf-hero-num { font-size: 30px; line-height: 1; }
-    #opf-shell.opf-layout-mobile .opf-hero-title { font-size: 24px; transform: none; }
-    #opf-shell.opf-layout-mobile .opf-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #opf-shell.opf-layout-mobile .opf-node,
-    #opf-shell.opf-layout-mobile .opf-node:first-child { clip-path: none; transform: none; padding: 8px 10px; }
-    #opf-shell.opf-layout-mobile .opf-asymmetric { grid-template-columns: 1fr; gap: 26px; }
-    #opf-shell.opf-layout-mobile .opf-sheet.is-secondary { margin-top: 0; }
-    #opf-shell.opf-layout-mobile .opf-dialogue { max-width: 96%; }
-    #opf-shell.opf-layout-mobile .opf-composer { grid-template-columns: 1fr; }
+  /* ① 页 A 母版：高级设定标题和 chips 在窄屏各占整行，避免标题被挤成竖排 */
+  #opf-shell#opf-shell .opf-cassette > summary { flex-wrap: wrap; }
+  #opf-shell#opf-shell .opf-cassette-title { flex: 1 1 100%; }
+  #opf-shell#opf-shell .opf-chips { width: 100%; }
+
+  /* 移动端导出兜底按钮（桌面由 08 隐藏） */
+  #opf-shell#opf-shell #opf-m-export,
+  #opf-shell#opf-shell #opf-m-export2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--opf-border);
+    background: var(--opf-sheet-alt);
+    color: var(--opf-text);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #opf-shell#opf-shell .opf-hero-title-wrap { align-items: flex-start; }
+  #opf-shell#opf-shell .opf-hero-num { font-size: 30px; line-height: 1; }
+  #opf-shell#opf-shell .opf-hero-title { font-size: 24px; transform: none; }
+  #opf-shell#opf-shell .opf-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #opf-shell#opf-shell .opf-node,
+  #opf-shell#opf-shell .opf-node:first-child { clip-path: none; transform: none; padding: 8px 10px; }
+  #opf-shell#opf-shell .opf-asymmetric { grid-template-columns: 1fr; gap: 26px; }
+  #opf-shell#opf-shell .opf-sheet.is-secondary { margin-top: 0; }
+  #opf-shell#opf-shell .opf-dialogue { max-width: 96%; }
+  #opf-shell#opf-shell .opf-composer { grid-template-columns: 1fr; }
 }
+
+/* 强制手机模式（配合 settings.uiLayout=mobile；不改上面的媒体查询版本） */
+  #opf-shell#opf-shell.opf-layout-mobile .opf-backdrop::before {
+    clip-path: polygon(0 0, 100% 0, 100% 18%, 0 28%);
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hud {
+    position: relative;
+    top: auto;
+    right: auto;
+    padding: 10px 12px 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hud-card,
+  #opf-shell#opf-shell.opf-layout-mobile .opf-theme-bar { transform: none; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hud-inner,
+  #opf-shell#opf-shell.opf-layout-mobile .opf-theme-btn > span { transform: none; }
+
+  #opf-shell#opf-shell.opf-layout-mobile { display: flex; flex-direction: column; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hud { flex: none; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: calc(100% - 52px);
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-rail {
+    order: 2;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 8px;
+    background: var(--opf-ink);
+    border-top: 2.5px solid var(--opf-accent);
+    overflow-x: auto;
+    overflow-y: hidden;
+    writing-mode: horizontal-tb;
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-emblem,
+  #opf-shell#opf-shell.opf-layout-mobile .opf-menu-sep { display: none; }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-menu {
+    flex-direction: row;
+    gap: 6px;
+    padding: 0;
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cmd,
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cmd:nth-of-type(n) {
+    width: auto;
+    margin-left: 0;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--opf-text);
+    border: 1px solid var(--opf-border);
+    transform: none;
+    clip-path: none;
+    filter: none;
+    box-shadow: none;
+    flex-shrink: 0;
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cmd::before,
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cmd::after { display: none; }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cmd.is-active {
+    padding: 8px 16px;
+    background: var(--opf-accent);
+    color: var(--opf-accent-ink);
+    border-color: var(--opf-accent);
+    transform: none;
+    filter: none;
+    box-shadow: none;
+  }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cmd-label { font-size: 13.5px; text-shadow: none; }
+
+  #opf-shell#opf-shell.opf-layout-mobile .opf-canvas { order: 1; height: auto; min-height: 0; padding: 16px 14px 28px; gap: 18px; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-split-list { grid-template-columns: 1fr; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-list { max-height: 320px; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cassette > summary { flex-wrap: wrap; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-cassette-title { flex: 1 1 100%; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-chips { width: 100%; }
+  #opf-shell#opf-shell.opf-layout-mobile #opf-m-export,
+  #opf-shell#opf-shell.opf-layout-mobile #opf-m-export2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--opf-border);
+    background: var(--opf-sheet-alt);
+    color: var(--opf-text);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hero-title-wrap { align-items: flex-start; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hero-num { font-size: 30px; line-height: 1; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-hero-title { font-size: 24px; transform: none; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-node,
+  #opf-shell#opf-shell.opf-layout-mobile .opf-node:first-child { clip-path: none; transform: none; padding: 8px 10px; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-asymmetric { grid-template-columns: 1fr; gap: 26px; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-sheet.is-secondary { margin-top: 0; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-dialogue { max-width: 96%; }
+  #opf-shell#opf-shell.opf-layout-mobile .opf-composer { grid-template-columns: 1fr; }

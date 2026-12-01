@@ -1,296 +1,294 @@
 /* =====================================================================
    4A. THEME · frost（P3R 影时间）：深钴蓝斜域 + 青刀锋 + 双层白/青选中
    ===================================================================== */
-@layer opf-theme {
-  /* -------------------------------------------------------------------
-     A. frost · P3R（无盒弧线浮空排版 + 双层白/青刀锋选中 + 影时间表盘）
-     ------------------------------------------------------------------- */
-  #opf-shell.opf-theme-frost {
-    --opf-bg: #020c24;
-    --opf-sheet: rgba(7, 22, 54, 0.84);
-    --opf-sheet-alt: rgba(4, 14, 36, 0.88);
-    --opf-editor: #030a1a;
-    --opf-accent: #00e5ff;
-    --opf-accent-ink: #02142b;
-    --opf-stark: #f2fbff;
-    --opf-stark-ink: #031533;
-    --opf-text: #eef7ff;
-    --opf-text-dim: #9ec6ef;
-    --opf-border: rgba(0, 229, 255, 0.42);
-    --opf-ink: #020817;
-    --opf-word-stroke: rgba(0, 229, 255, 0.16);
-  }
+/* -------------------------------------------------------------------
+   A. frost · P3R（无盒弧线浮空排版 + 双层白/青刀锋选中 + 影时间表盘）
+   ------------------------------------------------------------------- */
+#opf-shell.opf-theme-frost {
+  --opf-bg: #020c24;
+  --opf-sheet: rgba(7, 22, 54, 0.84);
+  --opf-sheet-alt: rgba(4, 14, 36, 0.88);
+  --opf-editor: #030a1a;
+  --opf-accent: #00e5ff;
+  --opf-accent-ink: #02142b;
+  --opf-stark: #f2fbff;
+  --opf-stark-ink: #031533;
+  --opf-text: #eef7ff;
+  --opf-text-dim: #9ec6ef;
+  --opf-border: rgba(0, 229, 255, 0.42);
+  --opf-ink: #020817;
+  --opf-word-stroke: rgba(0, 229, 255, 0.16);
+}
 
-  /* P3R 背景：深钴蓝斜域 + 透明玻璃折射光束 */
-  #opf-shell.opf-theme-frost .opf-backdrop::before {
-    background: linear-gradient(160deg, #0c4bd6 0%, #06277a 58%, #020e2e 100%);
-    clip-path: polygon(0 0, 33% 0, 19% 100%, 0 100%);
-  }
+/* P3R 背景：深钴蓝斜域 + 透明玻璃折射光束 */
+#opf-shell.opf-theme-frost .opf-backdrop::before {
+  background: linear-gradient(160deg, #0c4bd6 0%, #06277a 58%, #020e2e 100%);
+  clip-path: polygon(0 0, 33% 0, 19% 100%, 0 100%);
+}
 
-  #opf-shell.opf-theme-frost .opf-backdrop::after {
-    background:
-      linear-gradient(112deg,
-        transparent 0 24.8%,
-        rgba(0, 229, 255, 0.9) 24.85% 25.15%,
-        rgba(0, 229, 255, 0.16) 25.2% 30%,
-        transparent 30.1% 31.6%,
-        rgba(86, 175, 255, 0.11) 31.7% 36.5%,
-        transparent 36.6% 100%),
-      radial-gradient(circle at 82% 16%, rgba(0, 229, 255, 0.16), transparent 44%);
-  }
+#opf-shell.opf-theme-frost .opf-backdrop::after {
+  background:
+    linear-gradient(112deg,
+      transparent 0 24.8%,
+      rgba(0, 229, 255, 0.9) 24.85% 25.15%,
+      rgba(0, 229, 255, 0.16) 25.2% 30%,
+      transparent 30.1% 31.6%,
+      rgba(86, 175, 255, 0.11) 31.7% 36.5%,
+      transparent 36.6% 100%),
+    radial-gradient(circle at 82% 16%, rgba(0, 229, 255, 0.16), transparent 44%);
+}
 
-  /* P3R 专属图腾：右上影时间表盘 + 左侧大弧线轨迹（衬托弧线浮空菜单） */
-  #opf-shell.opf-theme-frost .opf-motif {
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%2300e5ff' stroke-opacity='0.22'%3E%3Ccircle cx='210' cy='150' r='128' stroke-width='1.5'/%3E%3Ccircle cx='210' cy='150' r='108' stroke-width='1' stroke-dasharray='4 8'/%3E%3Ccircle cx='210' cy='150' r='76' stroke-width='1' stroke-opacity='0.14'/%3E%3Cline x1='210' y1='14' x2='210' y2='34' stroke-width='2.5'/%3E%3Cline x1='346' y1='150' x2='326' y2='150' stroke-width='2'/%3E%3Cline x1='210' y1='286' x2='210' y2='266' stroke-width='2'/%3E%3Cline x1='74' y1='150' x2='94' y2='150' stroke-width='2'/%3E%3Cpath d='M222 108 A44 44 0 1 0 222 192 A32 32 0 1 1 222 108 Z' fill='%2300e5ff' fill-opacity='0.12' stroke='none'/%3E%3Ctext x='197' y='52' fill='%2300e5ff' fill-opacity='0.34' font-family='serif' font-size='14' letter-spacing='2'%3EXII%3C/text%3E%3C/g%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='760' viewBox='0 0 290 760'%3E%3Cpath d='M-40,70 C115,210 115,510 -40,690' fill='none' stroke='%2300e5ff' stroke-opacity='0.36' stroke-width='1.5'/%3E%3Cpath d='M-55,90 C92,225 92,500 -55,670' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='1' stroke-dasharray='3 7'/%3E%3C/svg%3E");
-    background-repeat: no-repeat, no-repeat;
-    background-position: right -30px top -20px, left top;
-  }
+/* P3R 专属图腾：右上影时间表盘 + 左侧大弧线轨迹（衬托弧线浮空菜单） */
+#opf-shell.opf-theme-frost .opf-motif {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%2300e5ff' stroke-opacity='0.22'%3E%3Ccircle cx='210' cy='150' r='128' stroke-width='1.5'/%3E%3Ccircle cx='210' cy='150' r='108' stroke-width='1' stroke-dasharray='4 8'/%3E%3Ccircle cx='210' cy='150' r='76' stroke-width='1' stroke-opacity='0.14'/%3E%3Cline x1='210' y1='14' x2='210' y2='34' stroke-width='2.5'/%3E%3Cline x1='346' y1='150' x2='326' y2='150' stroke-width='2'/%3E%3Cline x1='210' y1='286' x2='210' y2='266' stroke-width='2'/%3E%3Cline x1='74' y1='150' x2='94' y2='150' stroke-width='2'/%3E%3Cpath d='M222 108 A44 44 0 1 0 222 192 A32 32 0 1 1 222 108 Z' fill='%2300e5ff' fill-opacity='0.12' stroke='none'/%3E%3Ctext x='197' y='52' fill='%2300e5ff' fill-opacity='0.34' font-family='serif' font-size='14' letter-spacing='2'%3EXII%3C/text%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='760' viewBox='0 0 290 760'%3E%3Cpath d='M-40,70 C115,210 115,510 -40,690' fill='none' stroke='%2300e5ff' stroke-opacity='0.36' stroke-width='1.5'/%3E%3Cpath d='M-55,90 C92,225 92,500 -55,670' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='1' stroke-dasharray='3 7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat;
+  background-position: right -30px top -20px, left top;
+}
 
-  /* P3R 徽章 */
-  #opf-shell.opf-theme-frost .opf-emblem {
-    background: linear-gradient(120deg, rgba(6, 26, 68, 0.9), rgba(0, 229, 255, 0.16));
-    border: 1.5px solid rgba(0, 229, 255, 0.72);
-    border-left: 5px solid var(--opf-accent);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-    filter: drop-shadow(0 8px 18px rgba(0, 229, 255, 0.18));
-  }
-  #opf-shell.opf-theme-frost .opf-emblem::after {
-    content: '☽ 00:00';
-    position: absolute;
-    top: 6px;
-    right: 16px;
-    font-family: var(--opf-font-mono);
-    font-size: 10px;
-    color: var(--opf-accent);
-    opacity: 0.82;
-  }
+/* P3R 徽章 */
+#opf-shell.opf-theme-frost .opf-emblem {
+  background: linear-gradient(120deg, rgba(6, 26, 68, 0.9), rgba(0, 229, 255, 0.16));
+  border: 1.5px solid rgba(0, 229, 255, 0.72);
+  border-left: 5px solid var(--opf-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  filter: drop-shadow(0 8px 18px rgba(0, 229, 255, 0.18));
+}
+#opf-shell.opf-theme-frost .opf-emblem::after {
+  content: '☽ 00:00';
+  position: absolute;
+  top: 6px;
+  right: 16px;
+  font-family: var(--opf-font-mono);
+  font-size: 10px;
+  color: var(--opf-accent);
+  opacity: 0.82;
+}
 
-  /* P3R HUD */
-  #opf-shell.opf-theme-frost .opf-hud-card,
-  #opf-shell.opf-theme-frost .opf-theme-bar {
-    transform: skewX(-16deg);
-    background: rgba(4, 16, 42, 0.85);
-    border: 1.5px solid rgba(0, 229, 255, 0.65);
-    box-shadow: 4px 4px 0 rgba(0, 229, 255, 0.25);
-  }
-  #opf-shell.opf-theme-frost .opf-hud-inner,
-  #opf-shell.opf-theme-frost .opf-theme-btn > span { transform: skewX(16deg); }
+/* P3R HUD */
+#opf-shell.opf-theme-frost .opf-hud-card,
+#opf-shell.opf-theme-frost .opf-theme-bar {
+  transform: skewX(-16deg);
+  background: rgba(4, 16, 42, 0.85);
+  border: 1.5px solid rgba(0, 229, 255, 0.65);
+  box-shadow: 4px 4px 0 rgba(0, 229, 255, 0.25);
+}
+#opf-shell.opf-theme-frost .opf-hud-inner,
+#opf-shell.opf-theme-frost .opf-theme-btn > span { transform: skewX(16deg); }
 
-  /* P3R 边栏重构：无背景盒子！大号浮空斜体文字沿弧线错落，选中射出白+青双层刀锋 */
-  #opf-shell.opf-theme-frost .opf-menu {
-    gap: 8px;
-    padding: 4px 14px 16px 2px;
-  }
+/* P3R 边栏重构：无背景盒子！大号浮空斜体文字沿弧线错落，选中射出白+青双层刀锋 */
+#opf-shell.opf-theme-frost .opf-menu {
+  gap: 8px;
+  padding: 4px 14px 16px 2px;
+}
 
-  #opf-shell.opf-theme-frost .opf-menu-sep {
-    color: #82f0ff;
-    opacity: 0.85;
-    width: 158px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.34);
-    letter-spacing: 0.22em;
-  }
+#opf-shell.opf-theme-frost .opf-menu-sep {
+  color: #82f0ff;
+  opacity: 0.85;
+  width: 158px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.34);
+  letter-spacing: 0.22em;
+}
 
-  #opf-shell.opf-theme-frost .opf-cmd {
-    width: auto;
-    align-self: flex-start;
-    padding: 9px 26px 9px 18px;
-    background: transparent;
-    color: rgba(182, 238, 255, 0.9);
-  }
+#opf-shell.opf-theme-frost .opf-cmd {
+  width: auto;
+  align-self: flex-start;
+  padding: 9px 26px 9px 18px;
+  background: transparent;
+  color: rgba(182, 238, 255, 0.9);
+}
 
-  /* 标志性 P3R 弧线阶梯缩进 */
-  #opf-shell.opf-theme-frost .opf-cmd:nth-of-type(1) { margin-left: 2px; }
-  #opf-shell.opf-theme-frost .opf-cmd:nth-of-type(2) { margin-left: 14px; }
-  #opf-shell.opf-theme-frost .opf-cmd:nth-of-type(3) { margin-left: 22px; }
-  #opf-shell.opf-theme-frost .opf-cmd:nth-of-type(4) { margin-left: 20px; }
-  #opf-shell.opf-theme-frost .opf-cmd:nth-of-type(5) { margin-left: 12px; }
-  #opf-shell.opf-theme-frost .opf-cmd:nth-of-type(6) { margin-left: 2px; }
+/* 标志性 P3R 弧线阶梯缩进 */
+#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(1) { margin-left: 2px; }
+#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(2) { margin-left: 14px; }
+#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(3) { margin-left: 22px; }
+#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(4) { margin-left: 20px; }
+#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(5) { margin-left: 12px; }
+#opf-shell.opf-theme-frost .opf-cmd:nth-of-type(6) { margin-left: 2px; }
 
-  /* 隐藏的刀锋伪元素层（平时透明，悬浮/选中瞬间切出） */
-  #opf-shell.opf-theme-frost .opf-cmd::before,
-  #opf-shell.opf-theme-frost .opf-cmd::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    transition: opacity 150ms var(--opf-ease), transform 180ms var(--opf-ease);
-  }
+/* 隐藏的刀锋伪元素层（平时透明，悬浮/选中瞬间切出） */
+#opf-shell.opf-theme-frost .opf-cmd::before,
+#opf-shell.opf-theme-frost .opf-cmd::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  transition: opacity 150ms var(--opf-ease), transform 180ms var(--opf-ease);
+}
 
-  #opf-shell.opf-theme-frost .opf-cmd::before {
-    inset: 0;
-    z-index: -1;
-    opacity: 0;
-    background: linear-gradient(95deg, rgba(0, 229, 255, 0.32), rgba(0, 229, 255, 0.06));
-    clip-path: polygon(14px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
-    transform: translateX(-14px);
-  }
+#opf-shell.opf-theme-frost .opf-cmd::before {
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(95deg, rgba(0, 229, 255, 0.32), rgba(0, 229, 255, 0.06));
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  transform: translateX(-14px);
+}
 
-  #opf-shell.opf-theme-frost .opf-cmd::after {
-    inset: 5px -8px -5px 8px;
-    z-index: -2;
-    opacity: 0;
-    background: #00e5ff;
-    clip-path: polygon(14px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
-    transform: translateX(-18px);
-  }
+#opf-shell.opf-theme-frost .opf-cmd::after {
+  inset: 5px -8px -5px 8px;
+  z-index: -2;
+  opacity: 0;
+  background: #00e5ff;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  transform: translateX(-18px);
+}
 
-  #opf-shell.opf-theme-frost .opf-cmd-num {
-    font-family: var(--opf-font-mono);
-    font-size: 11px;
-    font-weight: 800;
-    color: #00e5ff;
-    opacity: 0.78;
-    min-width: 18px;
-  }
+#opf-shell.opf-theme-frost .opf-cmd-num {
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: #00e5ff;
+  opacity: 0.78;
+  min-width: 18px;
+}
 
-  #opf-shell.opf-theme-frost .opf-cmd-label {
-    font-size: 23px;
-    font-weight: 900;
-    font-style: italic;
-    letter-spacing: 0.04em;
-    text-shadow: 0 2px 12px rgba(2, 10, 32, 0.85);
-  }
+#opf-shell.opf-theme-frost .opf-cmd-label {
+  font-size: 23px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(2, 10, 32, 0.85);
+}
 
-  /* P3R 悬浮：冰青光刃滑入 + 字符亮白 */
-  #opf-shell.opf-theme-frost .opf-cmd:hover {
-    color: #ffffff;
-    transform: translateX(8px);
-  }
-  #opf-shell.opf-theme-frost .opf-cmd:hover::before {
-    opacity: 1;
-    transform: translateX(0);
-  }
+/* P3R 悬浮：冰青光刃滑入 + 字符亮白 */
+#opf-shell.opf-theme-frost .opf-cmd:hover {
+  color: #ffffff;
+  transform: translateX(8px);
+}
+#opf-shell.opf-theme-frost .opf-cmd:hover::before {
+  opacity: 1;
+  transform: translateX(0);
+}
 
-  /* P3R 选中：纯白主刃 + 错位电光青残影 + 深海蓝反冲大字 */
-  #opf-shell.opf-theme-frost .opf-cmd.is-active {
-    color: #02122e;
-    padding: 11px 30px 11px 22px;
-    transform: translateX(10px) scale(1.04);
-    z-index: 5;
-  }
-  #opf-shell.opf-theme-frost .opf-cmd.is-active::before {
-    opacity: 1;
-    background: #ffffff;
-    transform: translateX(0);
-    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.5));
-  }
-  #opf-shell.opf-theme-frost .opf-cmd.is-active::after {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  #opf-shell.opf-theme-frost .opf-cmd.is-active .opf-cmd-num {
-    color: #0a49d6;
-    opacity: 1;
-  }
-  #opf-shell.opf-theme-frost .opf-cmd.is-active .opf-cmd-label {
-    text-shadow: none;
-  }
+/* P3R 选中：纯白主刃 + 错位电光青残影 + 深海蓝反冲大字 */
+#opf-shell.opf-theme-frost .opf-cmd.is-active {
+  color: #02122e;
+  padding: 11px 30px 11px 22px;
+  transform: translateX(10px) scale(1.04);
+  z-index: 5;
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-active::before {
+  opacity: 1;
+  background: #ffffff;
+  transform: translateX(0);
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.5));
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-active::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-active .opf-cmd-num {
+  color: #0a49d6;
+  opacity: 1;
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-active .opf-cmd-label {
+  text-shadow: none;
+}
 
-  /* P3R 页眉与六段流线刀片 */
-  #opf-shell.opf-theme-frost .opf-hero-num { transform: skewX(-16deg); }
-  #opf-shell.opf-theme-frost .opf-hero-title {
-    font-style: italic;
-    transform: skewX(-10deg);
-    text-shadow: 0 0 24px rgba(0, 229, 255, 0.35), 3px 3px 0 #020817;
-  }
+/* P3R 页眉与六段流线刀片 */
+#opf-shell.opf-theme-frost .opf-hero-num { transform: skewX(-16deg); }
+#opf-shell.opf-theme-frost .opf-hero-title {
+  font-style: italic;
+  transform: skewX(-10deg);
+  text-shadow: 0 0 24px rgba(0, 229, 255, 0.35), 3px 3px 0 #020817;
+}
 
-  #opf-shell.opf-theme-frost .opf-node {
-    background: rgba(5, 19, 50, 0.82);
-    color: var(--opf-text-dim);
-    border-bottom: 2px solid rgba(0, 229, 255, 0.35);
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 10px 50%);
-    padding-left: 18px;
-  }
-  #opf-shell.opf-theme-frost .opf-node:first-child {
-    padding-left: 12px;
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
-  }
-  #opf-shell.opf-theme-frost .opf-node.is-done { background: rgba(0, 229, 255, 0.16); color: var(--opf-text); }
-  #opf-shell.opf-theme-frost .opf-node.is-active {
-    background: linear-gradient(120deg, #00e5ff, #80f4ff);
-    color: #02142b;
-    transform: translateY(-5px);
-    filter: drop-shadow(0 6px 14px rgba(0, 229, 255, 0.4));
-  }
+#opf-shell.opf-theme-frost .opf-node {
+  background: rgba(5, 19, 50, 0.82);
+  color: var(--opf-text-dim);
+  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 10px 50%);
+  padding-left: 18px;
+}
+#opf-shell.opf-theme-frost .opf-node:first-child {
+  padding-left: 12px;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+#opf-shell.opf-theme-frost .opf-node.is-done { background: rgba(0, 229, 255, 0.16); color: var(--opf-text); }
+#opf-shell.opf-theme-frost .opf-node.is-active {
+  background: linear-gradient(120deg, #00e5ff, #80f4ff);
+  color: #02142b;
+  transform: translateY(-5px);
+  filter: drop-shadow(0 6px 14px rgba(0, 229, 255, 0.4));
+}
 
-  /* P3R 纸面、按钮与对话 */
-  #opf-shell.opf-theme-frost .opf-sheet {
-    border: 1.5px solid rgba(0, 229, 255, 0.65);
-    backdrop-filter: blur(8px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 28px rgba(0, 8, 28, 0.55);
-  }
-  #opf-shell.opf-theme-frost .opf-sheet::before {
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.36), transparent 60%);
-    transform: translate(-7px, 7px);
-    border: 1px solid rgba(0, 229, 255, 0.35);
-  }
-  #opf-shell.opf-theme-frost .opf-sheet.is-secondary::before {
-    transform: translate(7px, 7px);
-    background: rgba(11, 70, 199, 0.22);
-  }
-  #opf-shell.opf-theme-frost .opf-ribbon {
-    background: linear-gradient(95deg, #00e5ff, #b3f8ff);
-    color: #02142b;
-    font-style: italic;
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-    filter: drop-shadow(3px 3px 0 #020817);
-  }
-  #opf-shell.opf-theme-frost .opf-cassette {
-    background: rgba(4, 16, 42, 0.86);
-    border: 1.5px solid rgba(0, 229, 255, 0.45);
-  }
-  #opf-shell.opf-theme-frost .opf-cassette > summary {
-    background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), transparent 55%);
-  }
-  #opf-shell.opf-theme-frost .opf-cassette-arrow,
-  #opf-shell.opf-theme-frost .opf-chip,
-  #opf-shell.opf-theme-frost .opf-ribbon-meta { transform: skewX(-14deg); }
-  #opf-shell.opf-theme-frost .opf-chip > span { transform: skewX(14deg); }
+/* P3R 纸面、按钮与对话 */
+#opf-shell.opf-theme-frost .opf-sheet {
+  border: 1.5px solid rgba(0, 229, 255, 0.65);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 28px rgba(0, 8, 28, 0.55);
+}
+#opf-shell.opf-theme-frost .opf-sheet::before {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.36), transparent 60%);
+  transform: translate(-7px, 7px);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+}
+#opf-shell.opf-theme-frost .opf-sheet.is-secondary::before {
+  transform: translate(7px, 7px);
+  background: rgba(11, 70, 199, 0.22);
+}
+#opf-shell.opf-theme-frost .opf-ribbon {
+  background: linear-gradient(95deg, #00e5ff, #b3f8ff);
+  color: #02142b;
+  font-style: italic;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  filter: drop-shadow(3px 3px 0 #020817);
+}
+#opf-shell.opf-theme-frost .opf-cassette {
+  background: rgba(4, 16, 42, 0.86);
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+}
+#opf-shell.opf-theme-frost .opf-cassette > summary {
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), transparent 55%);
+}
+#opf-shell.opf-theme-frost .opf-cassette-arrow,
+#opf-shell.opf-theme-frost .opf-chip,
+#opf-shell.opf-theme-frost .opf-ribbon-meta { transform: skewX(-14deg); }
+#opf-shell.opf-theme-frost .opf-chip > span { transform: skewX(14deg); }
 
-  #opf-shell.opf-theme-frost .opf-cta {
-    font-style: italic;
-    background: linear-gradient(100deg, #00e5ff, #66f2ff);
-    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.45)) drop-shadow(4px 4px 0 #020817);
-  }
-  #opf-shell.opf-theme-frost .opf-cta:hover {
-    background: #ffffff;
-    transform: translate(-2px, -2px);
-    filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.7)) drop-shadow(5px 5px 0 #00e5ff);
-  }
-  #opf-shell.opf-theme-frost .opf-btn,
-  #opf-shell.opf-theme-frost .opf-subtab {
-    transform: skewX(-14deg);
-    border-color: rgba(0, 229, 255, 0.65);
-  }
-  #opf-shell.opf-theme-frost .opf-btn > span,
-  #opf-shell.opf-theme-frost .opf-subtab > span { transform: skewX(14deg); }
-  #opf-shell.opf-theme-frost .opf-btn:hover,
-  #opf-shell.opf-theme-frost .opf-subtab.is-active {
-    background: var(--opf-accent);
-    color: var(--opf-accent-ink);
-    box-shadow: 4px 4px 0 #020817;
-  }
+#opf-shell.opf-theme-frost .opf-cta {
+  font-style: italic;
+  background: linear-gradient(100deg, #00e5ff, #66f2ff);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.45)) drop-shadow(4px 4px 0 #020817);
+}
+#opf-shell.opf-theme-frost .opf-cta:hover {
+  background: #ffffff;
+  transform: translate(-2px, -2px);
+  filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.7)) drop-shadow(5px 5px 0 #00e5ff);
+}
+#opf-shell.opf-theme-frost .opf-btn,
+#opf-shell.opf-theme-frost .opf-subtab {
+  transform: skewX(-14deg);
+  border-color: rgba(0, 229, 255, 0.65);
+}
+#opf-shell.opf-theme-frost .opf-btn > span,
+#opf-shell.opf-theme-frost .opf-subtab > span { transform: skewX(14deg); }
+#opf-shell.opf-theme-frost .opf-btn:hover,
+#opf-shell.opf-theme-frost .opf-subtab.is-active {
+  background: var(--opf-accent);
+  color: var(--opf-accent-ink);
+  box-shadow: 4px 4px 0 #020817;
+}
 
-  #opf-shell.opf-theme-frost .opf-dialogue,
-  #opf-shell.opf-theme-frost .opf-composer {
-    border: 1.5px solid rgba(0, 229, 255, 0.65);
-    border-top: 3px solid var(--opf-accent);
-    background: rgba(5, 19, 48, 0.9);
-    box-shadow: 0 10px 26px rgba(0, 8, 28, 0.55);
-  }
-  #opf-shell.opf-theme-frost .opf-speaker {
-    background: var(--opf-accent);
-    color: var(--opf-accent-ink);
-    font-style: italic;
-    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-  #opf-shell.opf-theme-frost .opf-dialogue.is-user .opf-speaker {
-    background: var(--opf-stark);
-    color: var(--opf-stark-ink);
-  }
+#opf-shell.opf-theme-frost .opf-dialogue,
+#opf-shell.opf-theme-frost .opf-composer {
+  border: 1.5px solid rgba(0, 229, 255, 0.65);
+  border-top: 3px solid var(--opf-accent);
+  background: rgba(5, 19, 48, 0.9);
+  box-shadow: 0 10px 26px rgba(0, 8, 28, 0.55);
+}
+#opf-shell.opf-theme-frost .opf-speaker {
+  background: var(--opf-accent);
+  color: var(--opf-accent-ink);
+  font-style: italic;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+#opf-shell.opf-theme-frost .opf-dialogue.is-user .opf-speaker {
+  background: var(--opf-stark);
+  color: var(--opf-stark-ink);
 }
 
 /* =====================================================================
@@ -298,37 +296,35 @@
    旧页 HTML 还没翻新，先把 .opf-card/.opf-step 抬成同族纸面；
    2.0-B 翻页 / 2.0-C 删 legacy 层时整块删除。
    ===================================================================== */
-@layer opf-theme {
-  #opf-shell.opf-theme-frost .opf-page .opf-card,
-  #opf-shell.opf-theme-frost .opf-page .opf-step {
-    border-color: rgba(0, 229, 255, 0.65);
-    background: rgba(5, 19, 48, 0.9);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 28px rgba(0, 8, 28, 0.55);
-    backdrop-filter: blur(8px);
-  }
+#opf-shell.opf-theme-frost .opf-page .opf-card,
+#opf-shell.opf-theme-frost .opf-page .opf-step {
+  border-color: rgba(0, 229, 255, 0.65);
+  background: rgba(5, 19, 48, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 28px rgba(0, 8, 28, 0.55);
+  backdrop-filter: blur(8px);
+}
 
-  #opf-shell.opf-theme-frost .opf-page .opf-card::before,
-  #opf-shell.opf-theme-frost .opf-page .opf-step::before {
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), transparent 60%);
-    border: 1px solid rgba(0, 229, 255, 0.35);
-  }
+#opf-shell.opf-theme-frost .opf-page .opf-card::before,
+#opf-shell.opf-theme-frost .opf-page .opf-step::before {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), transparent 60%);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+}
 
-  #opf-shell.opf-theme-frost .opf-page .opf-card-hd,
-  #opf-shell.opf-theme-frost .opf-page .opf-step-head {
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-    background: linear-gradient(95deg, #00e5ff, #b3f8ff);
-    color: #02142b;
-    font-style: italic;
-    filter: drop-shadow(3px 3px 0 #020817);
-  }
+#opf-shell.opf-theme-frost .opf-page .opf-card-hd,
+#opf-shell.opf-theme-frost .opf-page .opf-step-head {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: linear-gradient(95deg, #00e5ff, #b3f8ff);
+  color: #02142b;
+  font-style: italic;
+  filter: drop-shadow(3px 3px 0 #020817);
+}
 
-  #opf-shell.opf-theme-frost .opf-page .opf-card-t,
-  #opf-shell.opf-theme-frost .opf-page .opf-step-title { color: #02142b; }
-  #opf-shell.opf-theme-frost .opf-page .opf-card-sub,
-  #opf-shell.opf-theme-frost .opf-page .opf-step-sub { color: #02142b; opacity: 0.72; }
+#opf-shell.opf-theme-frost .opf-page .opf-card-t,
+#opf-shell.opf-theme-frost .opf-page .opf-step-title { color: #02142b; }
+#opf-shell.opf-theme-frost .opf-page .opf-card-sub,
+#opf-shell.opf-theme-frost .opf-page .opf-step-sub { color: #02142b; opacity: 0.72; }
 
-  #opf-shell.opf-theme-frost .opf-page .opf-card-no {
-    background: #02142b;
-    color: #00e5ff;
-  }
+#opf-shell.opf-theme-frost .opf-page .opf-card-no {
+  background: #02142b;
+  color: #00e5ff;
 }

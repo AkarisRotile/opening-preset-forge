@@ -1,7 +1,8 @@
 # UI 契约 · v2.0（业务页只拼积木）
 
 v2.0 的界面分两层：**结构**由 `src/41-ui-kit.js` 的工厂函数产出，**皮肤**由
-`src/styles/*.css` 的 `@layer` 决定。业务页（30–39、80 等）不碰 CSS，只拼积木。
+`src/styles/*.css` 按文件名字典序拼接决定（v2.0 样式已去 `@layer`，层叠靠顺序与选择器权重；
+仅保留 `@layer opf-legacy` 承接旧业务页注入的最低层样式）。业务页（30–39、80 等）不碰 CSS，只拼积木。
 
 ## 一、四套母版与积木组合
 
@@ -34,7 +35,7 @@ v2.0 的界面分两层：**结构**由 `src/41-ui-kit.js` 的工厂函数产出
 
 - 类名一律 `opf-` 前缀；状态用 `.is-*`（`is-active` / `is-done` / `is-selected` / `is-danger` …）；数据钩子用 `data-opf-*`。
 - CSS 变量只允许 `--opf-*`，且必须挂在 `#opf-shell`（或其主题类）下；不新增全局变量、不借用旧 `--ink-*`。
-- 主题覆盖只写 `#opf-shell.opf-theme-frost|astral|clock`；手机版式只写进 07 的 `@layer opf-mobile`。
+- 主题覆盖只写 `#opf-shell.opf-theme-frost|astral|clock`；手机版式只写进 07-mobile.css（去层后根选择器用 `#opf-shell#opf-shell` 双 ID 权重稳压桌面主题，零 !important）。
 
 ## 三、新页面接入 4 步
 
@@ -45,16 +46,16 @@ v2.0 的界面分两层：**结构**由 `src/41-ui-kit.js` 的工厂函数产出
 
 ## 四、层顺序、变量与字号
 
-层声明固定在 `src/styles/00-layers.css`，顺序不可改：
+`src/styles/00-layers.css` 现在只保留一条声明：
 
-`@layer opf-legacy, opf-base, opf-stage, opf-components, opf-theme, opf-mobile;`
+`@layer opf-legacy;`
 
-- `opf-legacy`：旧业务页过渡样式（08-legacy-bridge），迁移完就删；
-- `opf-base`：重置、四档字号变量、`#opf-shell` 变量全集；
-- `opf-stage`：backdrop / motif / bg-word / hud / stage / rail / canvas 舞台骨架；
-- `opf-components`：hero、track、cassette、sheet、btn、subtab、toolbar、list、form、switch、empty、dialogue；
-- `opf-theme`：三套主题（frost / astral / clock）的 token 与形态差异；
-- `opf-mobile`：窄屏与 `#opf-shell.opf-layout-mobile` 强制手机版式。
+- `opf-legacy`：唯一保留的层，专门承接旧业务分块（30–39、80 等）往 `document.head` 注入的
+  `@layer opf-legacy { ... }` 旧样式。它最先声明、处在最低层，保证 v2.0 无层样式永远压得住它；
+  旧页面全部迁移完后连这条一起删。
+- v2.0 自有样式（01-base 到 08-legacy-bridge）**不再使用任何 `@layer`**，层叠顺序完全由
+  `build.mjs` 的文件名字典序拼接保证：base → stage → components（含 03b）→ 四主题 → mobile（双 ID 权重）→ legacy-bridge。
+- 手机版式的强制优先级不靠层，而靠 07-mobile.css 里的 `#opf-shell#opf-shell` 双 ID 选择器权重。
 
 核心 token（每套主题都必须齐）：`--opf-bg` `--opf-sheet` `--opf-sheet-alt` `--opf-editor` `--opf-accent` `--opf-accent-ink` `--opf-stark` `--opf-stark-ink` `--opf-text` `--opf-text-dim` `--opf-border` `--opf-ink` `--opf-word-stroke`，外加 03b 的状态色 `--opf-danger` / `--opf-ok` / `--opf-warn`。
 
