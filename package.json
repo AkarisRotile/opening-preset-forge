@@ -1,0 +1,16 @@
+{
+  "name": "opening-preset-forge",
+  "version": "1.28.0",
+  "private": true,
+  "description": "始弦的魔法大典（openingPresetForge）——SillyTavern/酒馆助手扩展，零第三方运行依赖，单文件分发。tools/ 为构建与测试工程链。",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node tools/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "见仓库 LICENSE/仓库声明"
+}
