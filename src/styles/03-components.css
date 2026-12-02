@@ -18,6 +18,7 @@
 }
 
 #opf-shell .opf-emblem-en {
+  white-space: nowrap;
   font-family: var(--opf-font-mono);
   font-size: 10.5px;
   font-weight: 800;
@@ -26,6 +27,7 @@
 }
 
 #opf-shell .opf-emblem-cn {
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.04em;

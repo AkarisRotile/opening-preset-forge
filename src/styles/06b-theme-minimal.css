@@ -38,6 +38,7 @@
   background: linear-gradient(180deg, #2e323c 0%, #20232a 100%);
   border: 1px solid #8a7b5c;
   border-radius: 5px;
+  padding-bottom: 24px;
   transform: none;
   clip-path: none;
   box-shadow:
@@ -48,7 +49,8 @@
 #opf-shell.opf-theme-minimal .opf-emblem::after {
   content: '◆ MINIMAL';
   position: absolute;
-  top: 7px;
+  top: auto;
+  bottom: 8px;
   right: 12px;
   font-family: var(--opf-font-mono);
   font-size: 9.5px;

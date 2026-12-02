@@ -52,14 +52,16 @@
   background: linear-gradient(120deg, rgba(6, 26, 68, 0.9), rgba(0, 229, 255, 0.16));
   border: 1.5px solid rgba(0, 229, 255, 0.72);
   border-left: 5px solid var(--opf-accent);
+  padding-bottom: 24px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
   filter: drop-shadow(0 8px 18px rgba(0, 229, 255, 0.18));
 }
 #opf-shell.opf-theme-frost .opf-emblem::after {
   content: '☽ 00:00';
   position: absolute;
-  top: 6px;
-  right: 16px;
+  top: auto;
+  bottom: 8px;
+  right: 18px;
   font-family: var(--opf-font-mono);
   font-size: 10px;
   color: var(--opf-accent);

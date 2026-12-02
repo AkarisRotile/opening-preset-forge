@@ -27,8 +27,9 @@
   gap: 22px;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 18px 20px 28px;
+  padding: 18px 20px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-x: hidden;
   font-size: var(--opf-fs-body);
   color: var(--opf-text);
