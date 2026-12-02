@@ -1,0 +1,29 @@
+Copyright (c) 2026 AkarisRotile. All Rights Reserved.
+
+This repository (opening-preset-forge) is source-available, NOT open source.
+No license is granted under MIT, GPL, Apache, Creative Commons, or any other
+open-source or public license.
+
+Upstream Attribution:
+This tool is primarily designed for creating derivative works for the character
+card repository: [https://github.com/The-poem-of-destiny/Destined-Poem-Card](https://github.com/The-poem-of-destiny/Destined-Poem-Card)
+Certain terminology, output item structures, and EJS formatting/coding
+conventions originate from Destined-Poem-Card and remain the property of their
+respective creators.
+
+License Restrictions:
+1. You may install and use this software strictly for personal, non-commercial
+   use within your own SillyTavern instance.
+2. Any form of secondary modification (二改), re-uploading (二传),
+   redistribution (分发), derivative work creation, repackaging, or commercial
+   use is strictly prohibited.
+3. No code, prompt templates, workflows, validation rules, regex engines, or UI
+   assets may be copied, extracted, referenced, or adapted without the explicit
+   PRIOR written permission of the copyright holder.
+4. Retroactive ("act first, ask later" / 先斩后奏) authorization requests are
+   explicitly rejected. Attribution or credit alone does not constitute
+   permission.
+
+Contact:
+GitHub: https://github.com/AkarisRotile
+Issues: https://github.com/AkarisRotile/opening-preset-forge/issues

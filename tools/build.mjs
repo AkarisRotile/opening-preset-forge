@@ -155,14 +155,25 @@ if (readme.indexOf('| v' + version + ' |') < 0) {
 }
 
 // ---------- ③ 拼包 + 注入版本（写到 src/00-header.js，保证 src 拼回来与 index.js 一致） ----------
+const COPYRIGHT_BANNER = [
+  "/*!",
+  " * opening-preset-forge (始弦的魔法大典)",
+  " * Copyright (c) 2026 AkarisRotile. All Rights Reserved.",
+  " * Source-Available / NOT Open Source.",
+  " * 严禁未经事前书面授权的二改、二传、分发、移植、摘抄或“先斩后奏”式使用。",
+  " * Upstream card spec attribution: [https://github.com/The-poem-of-destiny/Destined-Poem-Card](https://github.com/The-poem-of-destiny/Destined-Poem-Card)",
+  " */"
+].join('\n');
+const BANNER_RE = /^\/\*!\n \* opening-preset-forge[\s\S]*?\n \*\/\n/;
 const verRe = /^var OPF_VERSION = "[^"]*";$/m;
 const headerPart = parts.filter(p => p.f === '00-header.js')[0];
 if (!headerPart) { console.log('✗ 找不到 00-header.js，无法注入版本'); process.exit(1); }
 if (!verRe.test(headerPart.text)) { console.log('✗ 00-header.js 里找不到 var OPF_VERSION 行，无法注入版本'); process.exit(1); }
-const patchedHeader = headerPart.text.replace(verRe, 'var OPF_VERSION = "' + version + '";');
+const headerText = headerPart.text.replace(BANNER_RE, '');
+const patchedHeader = COPYRIGHT_BANNER + '\n' + headerText.replace(verRe, 'var OPF_VERSION = "' + version + '";');
 if (patchedHeader !== headerPart.text) {
   if (checkOnly) {
-    problems.push('src/00-header.js 的 OPF_VERSION 与 manifest 版本不一致（跑 node tools/build.mjs 会写入）');
+    problems.push('src/00-header.js 的版权头或 OPF_VERSION 与构建脚本不一致（跑 node tools/build.mjs 会写入）');
   } else {
     fs.writeFileSync(path.join(SRC, '00-header.js'), patchedHeader, 'utf8');
     headerPart.text = patchedHeader;

@@ -1,3 +1,10 @@
+/*!
+ * opening-preset-forge (始弦的魔法大典)
+ * Copyright (c) 2026 AkarisRotile. All Rights Reserved.
+ * Source-Available / NOT Open Source.
+ * 严禁未经事前书面授权的二改、二传、分发、移植、摘抄或“先斩后奏”式使用。
+ * Upstream card spec attribution: [https://github.com/The-poem-of-destiny/Destined-Poem-Card](https://github.com/The-poem-of-destiny/Destined-Poem-Card)
+ */
 // 版本号唯一真源是 manifest.json：构建时把下面这行写成真实版本；源里的值是占位。
 var OPF_VERSION = "1.28.1";
 //@module 00-header — 文件头与总说明
