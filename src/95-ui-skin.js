@@ -26,11 +26,14 @@ function opfSkinEl(tag, cls, text) {
 
 // 主题应用：设置里的键保持 frost / astral / clock 向后兼容
 function opfSkinTheme() {
-  var sh = getEl("opf-shell");
-  if (!sh) return;
   var t = "frost";
   try { t = getSettings().uiTheme || "frost"; } catch (e) {}
   if (OPF_SKIN_THEME_IDS.indexOf(t) < 0) t = "frost";
+  // ✦ 入口在壳外，换肤必须先把纯键名写进它的 data-theme；
+  // 而且要在 sh 判空之前做——入口比壳先挂出来，早退会让它停在默认皮肤。
+  try { if (typeof opfSyncLauncherTheme === "function") opfSyncLauncherTheme(t); } catch (e) {}
+  var sh = getEl("opf-shell");
+  if (!sh) return;
   for (var i = 0; i < OPF_SKIN_THEMES.length; i++) {
     sh.classList.toggle("opf-theme-" + OPF_SKIN_THEMES[i].id, OPF_SKIN_THEMES[i].id === t);
   }

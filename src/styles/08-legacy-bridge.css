@@ -197,7 +197,8 @@
       data-theme 硬编码四套。尺寸与定位必须硬锁，详见下方注释。
    ------------------------------------------------------------------ */
 /* 尺寸必须硬锁：JS 拖拽会同时写 top/left，若 bottom 没被清成 auto，
-   top + bottom 一起生效会把按钮从视口顶拉到底，变成一根竖直长条。 */
+   top + bottom 一起生效会把按钮从视口顶拉到底，变成一根竖直长条。
+   造型是 44x44 居中徽章，状态点收进右上角当角标（不与 ✦ 并排）。 */
 #opf-launcher {
   position: fixed;
   right: 22px;
@@ -208,115 +209,140 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 42px;
-  min-height: 42px;
-  max-height: 42px;
-  min-width: 46px;
-  width: fit-content;
-  max-width: 180px;
-  padding: 0 14px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
   margin: 0;
   box-sizing: border-box;
   line-height: 1;
-  white-space: nowrap;
+  font-size: 19px;
   cursor: pointer;
   user-select: none;
-  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 800;
-  background: linear-gradient(180deg, #2e323c 0%, #20232a 100%);
-  color: #f3ead4;
-  border: 1.5px solid #8a7b5c;
-  border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.16), 0 6px 18px rgba(0, 0, 0, 0.45);
-  transition: transform 150ms cubic-bezier(0.18, 0.92, 0.24, 1), box-shadow 150ms ease, filter 150ms ease;
+  background: linear-gradient(160deg, #2b2f38 0%, #191b21 100%);
+  color: #e6d19e;
+  border: 1px solid rgba(208, 184, 130, 0.55);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.16),
+    inset 0 0 0 3px rgba(18, 19, 23, 0.72),
+    0 6px 18px rgba(0, 0, 0, 0.48);
+  transition: transform 160ms cubic-bezier(0.18, 0.92, 0.24, 1), box-shadow 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 #opf-launcher:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.08);
+  transform: translateY(-2px) scale(1.04);
 }
 
+/* 状态指示点收至右上角做精致角标，不再和 ✦ 并排挤占居中位置 */
 #opf-launcher .opf-la-dot {
-  width: 7px;
-  height: 7px;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  flex-shrink: 0;
-  background: currentColor;
-  opacity: 0.85;
+  margin: 0;
+  pointer-events: none;
+  background: #d0b882;
+  box-shadow: 0 0 0 1.5px rgba(10, 12, 16, 0.75);
 }
 
-/* 拖拽中不要跟着 hover 上浮，否则 pointermove 的坐标基准会跳 */
+/* 拖拽中别跟着 hover 上浮，否则 pointermove 的坐标基准会跳 */
 #opf-launcher.dragging {
   cursor: grabbing;
-  transform: none;
-  filter: none;
 }
 
-/* P3R 影时间 */
+/* 1. P3R 影时间：深钴蓝星环圆标 + 电光青光晕 */
 #opf-launcher[data-theme="frost"] {
-  background: linear-gradient(120deg, #062159 0%, #020c24 100%);
-  color: #f2fbff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #1048a8 0%, #051b4d 58%, #020b22 100%);
+  color: #e8fcff;
   border: 1.5px solid #00e5ff;
-  border-radius: 0;
-  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
-  padding: 0 18px;
-  box-shadow: none;
-  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.4)) drop-shadow(3px 3px 0 #020817);
+  transform: none;
+  box-shadow:
+    inset 0 0 10px rgba(0, 229, 255, 0.28),
+    0 0 14px rgba(0, 229, 255, 0.38),
+    0 6px 16px rgba(2, 8, 23, 0.65);
 }
 #opf-launcher[data-theme="frost"]:hover {
-  background: #00e5ff;
+  background: radial-gradient(circle at 32% 28%, #00e5ff 0%, #0b6bc2 100%);
   color: #02142b;
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.65), 0 8px 18px rgba(2, 8, 23, 0.7);
 }
-#opf-launcher[data-theme="frost"] .opf-la-dot { background: #00e5ff; opacity: 1; }
-#opf-launcher[data-theme="frost"]:hover .opf-la-dot { background: #02142b; }
+#opf-launcher[data-theme="frost"] .opf-la-dot {
+  top: 4px;
+  right: 4px;
+  background: #00e5ff;
+}
 
-/* P5R 预告信 */
+/* 2. P5R 预告信：倾斜黑底白框剪纸方标 + 正红硬投影 */
 #opf-launcher[data-theme="astral"] {
-  background: #000000;
+  border-radius: 2px;
+  background: #0a0a0c;
   color: #ffffff;
   border: 2px solid #ffffff;
-  border-radius: 0;
-  transform: rotate(-2.5deg) skewX(-8deg);
-  box-shadow: 4px 4px 0 #e60012;
+  transform: rotate(-6deg);
+  box-shadow: 4px 4px 0 #e60012, 0 8px 16px rgba(0, 0, 0, 0.55);
 }
 #opf-launcher[data-theme="astral"]:hover {
   background: #e60012;
   color: #ffffff;
-  transform: rotate(-3.5deg) skewX(-8deg) translateY(-2px);
-  box-shadow: 5px 5px 0 #000000;
+  border-color: #ffffff;
+  transform: rotate(-9deg) translateY(-2px) scale(1.06);
+  box-shadow: 5px 5px 0 #000000, 0 10px 18px rgba(230, 0, 18, 0.35);
 }
-#opf-launcher[data-theme="astral"].dragging { transform: rotate(-2.5deg) skewX(-8deg); }
-#opf-launcher[data-theme="astral"] .opf-la-dot { background: #e60012; opacity: 1; }
-#opf-launcher[data-theme="astral"]:hover .opf-la-dot { background: #ffffff; }
+#opf-launcher[data-theme="astral"] .opf-la-dot {
+  background: #e60012;
+}
+#opf-launcher[data-theme="astral"]:hover .opf-la-dot {
+  background: #ffffff;
+}
 
-/* P4G 深夜电视 */
+/* 3. P4G 深夜电视：炭黑明黄电视方标 + 青粉双色彩条投影 */
 #opf-launcher[data-theme="clock"] {
-  background: #080809;
+  border-radius: 4px;
+  background: #0b0b0e;
   color: #f5cc00;
   border: 2px solid #f5cc00;
-  border-radius: 0;
-  box-shadow: 4px 4px 0 #080809, 6px 6px 0 #ff2a85;
+  transform: none;
+  box-shadow: 3px 3px 0 #00d2ff, 6px 6px 0 #ff2a85, 0 8px 16px rgba(0, 0, 0, 0.5);
 }
 #opf-launcher[data-theme="clock"]:hover {
   background: #f5cc00;
   color: #080809;
-  transform: translateY(-2px);
+  border-color: #080809;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 3px 3px 0 #ff2a85, 6px 6px 0 #00d2ff;
 }
-#opf-launcher[data-theme="clock"] .opf-la-dot { background: #ff2a85; opacity: 1; }
-#opf-launcher[data-theme="clock"]:hover .opf-la-dot { background: #080809; }
+#opf-launcher[data-theme="clock"] .opf-la-dot {
+  background: #ff2a85;
+}
+#opf-launcher[data-theme="clock"]:hover .opf-la-dot {
+  background: #080809;
+}
 
-/* 简约版 */
+/* 4. 简约版：哑光炭灰香槟金双框方印 */
 #opf-launcher[data-theme="minimal"] {
-  background: linear-gradient(180deg, #2e323c 0%, #20232a 100%);
-  color: #f3ead4;
-  border: 1px solid #8a7b5c;
-  border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.16), 0 6px 16px rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #2b2f38 0%, #191b21 100%);
+  color: #e6d19e;
+  border: 1px solid rgba(208, 184, 130, 0.6);
+  transform: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.16),
+    inset 0 0 0 3px rgba(18, 19, 23, 0.72),
+    0 6px 18px rgba(0, 0, 0, 0.48);
 }
-#opf-launcher[data-theme="minimal"] .opf-la-dot { background: #d0b882; opacity: 1; }
+#opf-launcher[data-theme="minimal"]:hover {
+  border-color: #e6d19e;
+  color: #f7eed6;
+  transform: translateY(-2px) scale(1.04);
+}
 
 /* ------------------------------------------------------------------
    5. #opf-root / #opf-lside 的 static 归一

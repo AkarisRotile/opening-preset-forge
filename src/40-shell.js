@@ -123,11 +123,20 @@ function opfStylesReady() {
 }
 
 // ---------------- 主题 / 字号 ----------------
+// ✦ 入口在 #opf-shell 之外，拿不到 .opf-theme-* 类，皮肤只认它自己的 data-theme。
+// 换肤有三条路径（opfSkinTheme / opfShellApplyTheme / 建壳时写属性），全部走这里，
+// 否则总有一条路径漏掉，按钮就停在默认皮肤上不跟着变。
+function opfSyncLauncherTheme(t) {
+  try {
+    var k = t || opfThemeKey();
+    for (var i = 0; i < OPF_THEMES.length; i++) if (OPF_THEMES[i].id === k) { var lb = getEl("opf-launcher"); if (lb) lb.setAttribute("data-theme", k); return; }
+    // 非法键一律落回默认主题，别把 opf-theme-xxx 这种前缀写进属性
+    var lb2 = getEl("opf-launcher"); if (lb2) lb2.setAttribute("data-theme", "frost");
+  } catch (e) {}
+}
 function opfShellApplyTheme() {
   var t = opfThemeKey();
-  // ✦ 入口挂在 #opf-shell 之外，主题靠它自己的 data-theme 属性（CSS 四套皮肤）。
-  // 注意要在 sh 判空之前同步：入口比壳先建出来。
-  try { var lb = getEl("opf-launcher"); if (lb) lb.setAttribute("data-theme", t); } catch (e) {}
+  opfSyncLauncherTheme(t);
   var sh = getEl("opf-shell");
   if (!sh) return;
   OPF_THEMES.forEach(function (x) { sh.classList.toggle("opf-theme-" + x.id, x.id === t); });
@@ -508,6 +517,7 @@ function buildShell(){
   shell.className = "opf-shell-hidden";
   shell.classList.add("opf-theme-" + opfThemeKey());
   try { shell.setAttribute("data-theme", opfThemeKey()); } catch (e) {}
+  opfSyncLauncherTheme();   // 建壳时也补一次：入口可能早于主题应用就挂上了
   try { shell.dataset.fs = opfFontSizeKey(); } catch (e) { try { shell.setAttribute("data-fs", opfFontSizeKey()); } catch (e2) {} }
 
   // ---- 背景舞台：motif + 英文大字 ----
