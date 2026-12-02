@@ -262,7 +262,7 @@ ok('导航「管理」组里有 stw', /\{ title: "管理", items: \["stw"\] \}/.
 ok('建页时注入 STW_HTML', /p\.id === "stw"/.test(built) && /d\.innerHTML = STW_HTML/.test(built));
 ok('启动时绑页面', /stwBindPage\(\);/.test(built));
 ok('切到 stw 时渲染', /if \(id === "stw"\) \{ try \{ stwRenderPage\(\); \} catch \(e\) \{\} \}/.test(built));
-ok('新舞台 rail 用 NAV_GROUPS 渲染 #opf-tab-<id>（含 stw）', /nav\.appendChild\(opfNavButton\(id, label, word, num, false\)\)/.test(built));
+ok('新舞台 rail 用 NAV_GROUPS 渲染 #opf-tab-<id>（含 stw）', /nav\.appendChild\(opfNavButton\(id, label, PAGE_WORDS\[id\] \|\| "", PAGE_NUMS\[id\], false\)\)/.test(built) && /id = "opf-tab-" \+ id/.test(built));
 ok('页面有刷新/筛选/清空', built.indexOf('opf-stw-refresh') >= 0 && built.indexOf('opf-stw-filter') >= 0 && built.indexOf('opf-stw-none') >= 0);
 ok('页面没有全选（防误触）', built.indexOf('opf-stw-all') < 0);
 ok('有回收站与恢复', built.indexOf('opf-stw-trash') >= 0 && built.indexOf('stwRestoreBook') >= 0);

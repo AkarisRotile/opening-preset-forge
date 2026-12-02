@@ -128,8 +128,8 @@ const rawStyles = styleFiles.map(f => fs.readFileSync(path.join(STYLES, f), 'utf
 const rawStyleChars = rawStyles.reduce((a, s) => a + s.length, 0);
 const stylesCss = minifyCss(rawStyles.join('\n'));
 const layerDecl = rawStyles[0];
-if (!/@layer\s+opf-legacy,\s*opf-base,\s*opf-stage,\s*opf-components,\s*opf-theme,\s*opf-mobile;/.test(layerDecl)) {
-  console.log('✗ 00-layers.css 的层顺序不是 opf-legacy, opf-base, opf-stage, opf-components, opf-theme, opf-mobile'); process.exit(1);
+if (!/^@layer\s+opf-legacy;\s*$/.test(layerDecl.trim())) {
+  console.log('✗ 00-layers.css 必须只保留 @layer opf-legacy;（旧业务注入样式的最低承接层，v2.0 样式已去层）'); process.exit(1);
 }
 const styleDecl = 'var OPF_STYLES_CSS = ' + JSON.stringify(stylesCss) + ';';
 

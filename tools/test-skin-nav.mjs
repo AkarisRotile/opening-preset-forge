@@ -1,8 +1,9 @@
 // v2.0-A 外观层：主题入口（95）+ 布局模式引擎（96）+ 占位（97）
 // 旧思路是「95 注入 10 万字符皮肤 + 60ms 观察器全量改按钮文案」，已整体删除；
 // 现在视觉规则在 src/styles/*.css（构建期常量 OPF_STYLES_CSS），JS 只留主题/布局/字号行为。
-// 布局模式的强制生效必须能钻进 <style id=NS+"_css_v2"> 的 @layer opf-mobile 改 @media。
+// 布局模式的强制生效靠 #opf-shell#opf-shell.opf-layout-mobile 双 ID 类规则（去 @layer 后不再改写 mediaText）。
 import fs from 'node:fs';
+import path from 'node:path';
 
 const src95 = fs.readFileSync('开局预设生成器/src/95-ui-skin.js', 'utf8');
 const src96 = fs.readFileSync('开局预设生成器/src/96-mobile.js', 'utf8');
@@ -56,6 +57,34 @@ ok(!built.includes('var MOBILE_PAGES_CSS'), '产物无 MOBILE_PAGES_CSS');
 ok(!/setTimeout\(function \(\) \{ try \{ opfSkinButtons/.test(built), '产物无 60ms 全量按钮重写器');
 ok(built.includes('opf-hud-theme') && built.includes('opf-bg-word'), '产物已包含新舞台外壳（HUD / 背景大字）');
 ok(!built.includes('opf-nav-mask') && !built.includes('opf-nav-toggle'), '产物已无旧抽屉导航');
+
+console.log('\n===== 5. 父子导航样式契约（第 2 步：submenu / is-parent / is-sub / caret） =====');
+const cssDir = path.join('开局预设生成器', 'src', 'styles');
+const readCss = (name) => fs.readFileSync(path.join(cssDir, name), 'utf8');
+const c03 = readCss('03-components.css');
+const c04 = readCss('04-theme-frost.css');
+const c05 = readCss('05-theme-astral.css');
+const c06 = readCss('06-theme-clock.css');
+const c06b = readCss('06b-theme-minimal.css');
+const c07 = readCss('07-mobile.css');
+ok(/#opf-shell \.opf-submenu \{[^}]*border-left: 1\.5px solid var\(--opf-border\)/.test(c03), '03 定义 .opf-submenu 引导线容器（1.5px border-left）');
+ok(/\.opf-submenu\.is-collapsed \{ display: none; \}/.test(c03), '03 定义折叠态 .opf-submenu.is-collapsed');
+ok(/#opf-shell \.opf-cmd\.is-sub \{[^}]*padding: 7px 14px 7px 12px/.test(c03) && /is-sub \.opf-cmd-label \{[^}]*font-size: 14px/.test(c03), '03 定义 .is-sub 紧凑 padding 与 14px 标签');
+ok(/\.opf-cmd-caret \{[^}]*transition:[^}]*transform/.test(c03), '03 定义 .opf-cmd-caret 旋转过渡');
+ok(/#opf-shell #opf-subbar(?:\.is-visible)? \{ display: none; \}/.test(c03), '桌面端横向 #opf-subbar 默认隐藏（DOM 保留）');
+ok(/rgba\(0, 229, 255, 0\.35\)/.test(c04) && /is-parent\.is-branch-active/.test(c04) && /is-sub\.is-active/.test(c04), 'frost：青引导线 + 父项 branch 态 + 子项选中双层刀锋');
+ok(/rgba\(255, 255, 255, 0\.55\)/.test(c05) && /is-parent\.is-branch-active[\s\S]{0,260}?#ffffff/.test(c05) && /is-sub\.is-active[\s\S]{0,400}?★/.test(c05), 'astral：白引导线 + 父项保持白字剪纸 + 仅子项选中翻白挂红星');
+ok(/#f5cc00/.test(c06) && /is-sub\.is-active[\s\S]{0,260}?var\(--opf-tv-bars-v\)/.test(c06), 'clock：父项明黄竖条 + 子项选中左侧六色彩条');
+ok(/rgba\(208, 184, 130, 0\.32\)/.test(c06b) && /#f3ead4/.test(c06b) && /is-sub\.is-active[\s\S]{0,200}?inset 3px 0 0 var\(--opf-accent\)/.test(c06b), 'minimal：金引导线 + 父项仅提亮 #f3ead4 + 子项选中左 3px 金竖条');
+ok(/#opf-shell#opf-shell \.opf-submenu \{ display: none; \}/.test(c07) && /#opf-shell#opf-shell \.opf-cmd-caret \{ display: none; \}/.test(c07), '07 媒体通道：底栏隐藏 submenu 与 caret');
+ok(/#opf-shell#opf-shell\.opf-layout-mobile \.opf-submenu \{ display: none; \}/.test(c07) && /#opf-shell#opf-shell\.opf-layout-mobile \.opf-cmd-caret \{ display: none; \}/.test(c07), '07 强制手机通道同样隐藏 submenu 与 caret');
+ok(/#opf-shell#opf-shell \.opf-cmd\.is-branch-active \{[^}]*background: var\(--opf-accent\)/.test(c07) && /#opf-shell#opf-shell\.opf-layout-mobile \.opf-cmd\.is-branch-active \{[^}]*background: var\(--opf-accent\)/.test(c07), '两通道父项 branch 态套 is-active 同款 accent 高亮');
+ok(/#opf-shell#opf-shell #opf-subbar,\s*\n?\s*#opf-shell#opf-shell #opf-subbar\.is-visible \{\s*display: flex;/.test(c07) && /opf-layout-mobile #opf-subbar/.test(c07), '两通道命定页顶部横向子标签栏强制可见');
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+const newCss = stripComments(c03 + c04 + c05 + c06 + c06b + c07);
+ok(!/!important/.test(newCss), '全部新样式零 !important（剥注释后）');
+ok(!/@layer/.test(newCss), 'v2.0 样式继续不包 @layer（剥注释后）');
+ok(built.includes('opf-submenu') && built.includes('is-branch-active') && built.includes('opf-cmd-caret'), '构建产物含父子导航结构与状态类');
 
 console.log('\n' + (bad ? ('✗ 失败 ' + bad + ' 项') : '✓ 全部通过'));
 process.exit(bad ? 1 : 0);

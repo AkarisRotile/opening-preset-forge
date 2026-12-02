@@ -40,6 +40,12 @@ ok(m.DOMAINS[0].pages.join() === 'destiny,refine,regex', '领域覆盖 destiny /
 ok(m.CREATE_TYPES.map(t => t.id).join() === 'preset,char,destiny', '带工程草稿的流水线仍是三条');
 ok(/g\.items\.forEach/.test(src40) && /d\.tabs\.forEach/.test(src40), 'buildShell 渲染分组 + 领域子页命令（#opf-tab-<id>）');
 ok(/id = "opf-tab-" \+ id/.test(src40), '导航按钮 id 是 opf-tab-<id>');
+ok(/opfNavParentButton\(d\)/.test(src40) && /className = "opf-cmd is-parent"/.test(src40), '领域父项走 opfNavParentButton，挂 is-parent');
+ok(/id = "opf-submenu-" \+ d\.nav/.test(src40) && /className = "opf-submenu"/.test(src40) && /setAttribute\("data-parent", d\.nav\)/.test(src40), '子项收进 #opf-submenu-<nav>.opf-submenu[data-parent]');
+ok(/opfEl\("span", "opf-cmd-caret", "\\u25BE"\)/.test(src40), '父项带 .opf-cmd-caret（▾）');
+ok(/t\.num \|\| PAGE_NUMS\[t\.id\]/.test(src40), '子项编号优先取 tabs[].num（04.1/04.2/04.3）');
+ok(m.DOMAINS[0].tabs.map(t => t.num).join() === '04.1,04.2,04.3', '命定三子项编号为 04.1 / 04.2 / 04.3', m.DOMAINS[0].tabs.map(t => t.num).join(','));
+ok(m.DOMAINS[0].parentNum === '04' && m.DOMAINS[0].collapseKey === 'destinyMenuCollapsed', '父项编号 04，折叠态键 destinyMenuCollapsed');
 ok(/id = "opf-page-" \+ p\.id/.test(src40), '页面容器 id 是 opf-page-<id>');
 ok(/id = "opf-projlist"/.test(src40) && /rail\.appendChild\(proj\)/.test(src40), '工程草稿 #opf-projlist 仍挂在 rail 内');
 
@@ -103,8 +109,14 @@ ok(/function switchPage\(id, force\)/.test(src40), 'switchPage 保留');
 ok(/var dNav = domainByNav\(id\)/.test(src40), 'switchPage 支持领域入口 destinyhub');
 ok(/classList\.toggle\("active", on\)/.test(src40) && /classList\.toggle\("is-active", on\)/.test(src40), '页面容器同时切 active 与 is-active（真机测例兼容）');
 ok(/s\[dPage\.remember\] = id/.test(src40), '各领域记住自己的子页');
-ok(/dn && dn\.pages\.indexOf\(id\) >= 0/.test(src40), '领域入口在其任一子页都保持高亮');
+ok(/function opfSyncNavState\(activeId\)/.test(src40) && /opfSyncNavState\(id\)/.test(src40), '切页走 opfSyncNavState 统一刷 rail 状态');
+ok(/t\.classList\.toggle\("is-branch-active", inBranch\)/.test(src40) && /t\.classList\.toggle\("is-active", false\)/.test(src40), '父项只挂 is-branch-active，绝不挂 is-active');
+ok(/if \(inBranch\) opfSetSubmenuCollapsed\(tid, false\)/.test(src40), '进入任一子页时其父 submenu 自动展开');
+ok(/function opfToggleSubmenu\(navId\)/.test(src40) && /function opfSetSubmenuCollapsed\(navId, collapsed\)/.test(src40), 'caret 折叠/展开有独立函数，不触发切页');
+ok(/ev\.stopPropagation\(\)/.test(src40), 'caret 点击 stopPropagation，与父项切页行为隔离');
+ok(/box\.classList\.toggle\("is-collapsed"/.test(src40) && /aria-expanded/.test(src40), '折叠态挂 is-collapsed 并同步 aria-expanded');
 ok(/function renderSubbar\(activeId\)/.test(src40) && /opf-subtab-/.test(src40), 'renderSubbar 按当前领域动态渲染子标签');
+ok(/sb\.classList\.add\("is-visible"\)/.test(src40) && !/sb\.style\.display/.test(src40), 'subbar 可见性走 is-visible 类，不再写内联 display');
 
 console.log('\n===== 7. 旧外壳 / 旧皮肤彻底移除 =====');
 ok(!/var SHELL_CSS\b/.test(src40) && !/var SHELL_CSS2\b/.test(src40), '40-shell 不再内置 SHELL_CSS / SHELL_CSS2 大段 CSS');
