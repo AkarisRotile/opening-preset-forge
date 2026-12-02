@@ -145,6 +145,7 @@ function opfLog() {
 function opfErr() {
   var args = Array.prototype.slice.call(arguments);
   args.unshift('[' + NS + ']');
+  args.unshift('[OPF]');   // 固定前缀，方便在酒馆控制台一眼过滤
   try { console.error.apply(console, args); } catch (e) {}
 }
 function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
@@ -2227,8 +2228,15 @@ function segUndoTop(holder) {
 // v2.0-B1：旧页内联样式已全部迁出（控件小件进 03b、兜底进 08-legacy-bridge），本文件不再注入任何 CSS。
 var OPF_HTML = "<div id=\"opf-body\"><header class=\"opf-hero\"><div class=\"opf-hero-title-wrap\"><span class=\"opf-hero-num\">01</span><div><h1 class=\"opf-hero-title\">开局预设工坊</h1><div class=\"opf-hero-sub\" id=\"opf-hero-sub\">PHASE 01 / 06 · 创作技能</div><div id=\"opf-meta\"></div></div></div><div class=\"opf-hero-tools\"><button type=\"button\" class=\"opf-btn\" id=\"opf-btn-save\" title=\"导出 .preset.json\"><span>导出 .preset.json</span></button><button type=\"button\" class=\"opf-btn\" id=\"opf-btn-copy\" title=\"复制当前预设 JSON\"><span>复制预设 JSON</span></button></div></header><div class=\"opf-track\" id=\"opf-track\"><button type=\"button\" class=\"opf-node\" data-phase=\"skill\"><span class=\"opf-node-k\">01</span><span class=\"opf-node-v\">技能</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"equip\"><span class=\"opf-node-k\">02</span><span class=\"opf-node-v\">装备</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"item\"><span class=\"opf-node-k\">03</span><span class=\"opf-node-v\">道具</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"asset\"><span class=\"opf-node-k\">04</span><span class=\"opf-node-v\">资产</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"background\"><span class=\"opf-node-k\">05</span><span class=\"opf-node-v\">背景</span></button><button type=\"button\" class=\"opf-node\" data-phase=\"final\"><span class=\"opf-node-k\">06</span><span class=\"opf-node-v\">汇总</span></button></div><details class=\"opf-cassette\" id=\"opf-cassette\"><summary><span class=\"opf-cassette-title\"><span class=\"opf-cassette-arrow\">▶</span> 高阶设定与守卫规则</span><span class=\"opf-chips\" id=\"opf-cassette-chips\"></span></summary><div class=\"opf-cassette-body\" id=\"opf-cassette-body\"><section class=\"opf-card opf-card-qs\" id=\"opf-qs-card\"></section><section class=\"opf-card\" id=\"opf-story-card\"></section><section class=\"opf-card\" id=\"opf-import-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">01</span><span class=\"opf-card-t\">导入与注入</span><span class=\"opf-card-sub\">角色卡 · 世界书 · 注入上限 · 名称</span></div><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-card\"> 带角色卡</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-world\"> 带世界书</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-const\"> 仅常驻</label><label class=\"opf-opt\">注入上限<input type=\"number\" id=\"opf-cap\" class=\"opf-num\" min=\"2000\" max=\"200000\" step=\"1000\"></label><label class=\"opf-opt\">名称<input id=\"opf-pname\" value=\"【自定义开局】\" title=\"开局预设名称（导出 name 字段与文件名）\"></label></div></section><section class=\"opf-card\" id=\"opf-option-card\"><div class=\"opf-card-hd\"><span class=\"opf-card-no\">02</span><span class=\"opf-card-t\">生成选项</span><span class=\"opf-card-sub\">快出 · 导出 · 世界书来源</span></div><div class=\"opf-opts\"><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-quick\"> 快出模式(单次)</label><label class=\"opf-opt\"><input type=\"checkbox\" id=\"opf-ck-meta\"> 导出含文件元数据</label><button class=\"opf-step-act\" id=\"opf-wload\" type=\"button\">导入世界书文件</button><button class=\"opf-step-act\" id=\"opf-wclear\" type=\"button\">清世界书</button></div></section><section class=\"opf-card\" id=\"opf-inject-card\"></section></div></details><div class=\"opf-asymmetric\"><div class=\"opf-sheet\" id=\"opf-worksheet\"><div class=\"opf-ribbon\" id=\"opf-step-ribbon\">STEP 01 // 技能</div><div class=\"opf-ribbon-meta\" id=\"opf-step-meta\">创作技能 · 单段精修</div><textarea id=\"opf-demand\" class=\"opf-textarea\" placeholder=\"例如：给一位从迷雾森林走出、想在瓦伦蒂亚城谋生的流浪剑士配齐开局（1级、偏好近战、带一只契约伙伴……）\"></textarea><div id=\"opf-actions\" class=\"opf-actions\"><button class=\"opf-cta\" id=\"opf-btn-run\" type=\"button\">▶ 生成初稿</button><button class=\"opf-btn\" id=\"opf-btn-quick\" type=\"button\"><span>⚡ 快速初稿</span></button></div><div id=\"opf-steps\" class=\"opf-steps\"></div></div><div class=\"opf-sheet is-secondary\" id=\"opf-json-sheet\"><div class=\"opf-ribbon\">LIVE // 预设 JSON</div><div class=\"opf-ribbon-meta\">READONLY · 实时同步</div><pre id=\"opf-json-out\" class=\"opf-code\">尚未生成</pre></div></div></div>";
 
-// v2.0-B1：样式已全部迁到 src/styles/*.css（无层拼接），旧 style 注入退役；保留空实现兼容 99-boot 的调用。
-function injectStyle(){ /* no-op：v2.0 样式走 src/styles 静态文件 */ }
+// v2.0-B1：样式已全部迁到 src/styles/*.css（无层拼接），由 40-shell 的 opfInjectStyles() 统一注入。
+// 注意：启动阶段（99-boot:17）就要调用它——✦ 悬浮入口挂在 #opf-shell 之外，如果等建壳才注入 CSS，
+// 用户看到的是一个没有 position:fixed 的裸 ✦ 文本，等于「唤起按钮消失」。所以这里必须转调而不是空实现。
+function injectStyle(){
+  try {
+    if (typeof opfInjectStyles === "function") opfInjectStyles();
+    else opfErr("injectStyle", new Error("opfInjectStyles 未定义"));
+  } catch (err) { opfErr("injectStyle", err); }
+}
 function launcher(){
   if (!getEl("opf-launcher")) {
     var b = document.createElement("div");
@@ -6954,11 +6962,24 @@ function opfEl(tag, cls, text) {
 // 统一注入外置 CSS（构建期由 src/styles/*.css 生成 OPF_STYLES_CSS；单测/旧包没有就跳过）
 function opfInjectStyles() {
   var id = NS + "_css_v2";
-  if (getEl(id)) return;
   var css = "";
   try { if (typeof OPF_STYLES_CSS === "string") css = OPF_STYLES_CSS; } catch (e) { css = ""; }
-  if (!css) return;
-  try { var st = document.createElement("style"); st.id = id; st.textContent = css; document.head.appendChild(st); } catch (e) { opfErr("shell styles", e); }
+  if (!css) return false;
+  var old = getEl(id);
+  if (old) {
+    // 已有节点但是空壳（老构建/被宿主清过）→ 重新灌内容，不要直接 return
+    if (!old.textContent) old.textContent = css;
+    return true;
+  }
+  try {
+    var st = document.createElement("style"); st.id = id; st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+    return true;
+  } catch (e) { opfErr("shell styles", e); return false; }
+}
+// 样式是否已就位（✦ 入口的可见性依赖它，99-boot 用它决定要不要重试）
+function opfStylesReady() {
+  try { var n = getEl(NS + "_css_v2"); return !!(n && n.textContent); } catch (e) { return false; }
 }
 
 // ---------------- 主题 / 字号 ----------------
@@ -16687,7 +16708,10 @@ function boot(){
   return bootAsync();
 }
 async function bootAsync(){
-  injectStyle();
+  // 样式必须先于 ✦ 入口：入口在 #opf-shell 之外，靠 #opf-launcher 的 position:fixed 才看得见。
+  // 注入失败（<head> 还没就绪等）就延后重试，绝不能让入口变成裸文本。
+  try { injectStyle(); } catch (e) { opfErr("injectStyle", e); }
+  if (!opfStylesReady()) setTimeout(function () { try { injectStyle(); } catch (e) { opfErr("injectStyle retry", e); } }, 800);
   try { await opfStoreInit(); } catch (e) { opfErr("opfStoreInit", e); }
   // P1-⑤ Commit ③：启动即结算旧版 atelierdraft_v1_store——逐条比对，缺的补进数据库、
   // 只有镜像每条都能在库里找到且一致才删旧键；冲突/失败都保留旧键。不阻塞建壳。

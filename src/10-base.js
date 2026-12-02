@@ -125,6 +125,7 @@ function opfLog() {
 function opfErr() {
   var args = Array.prototype.slice.call(arguments);
   args.unshift('[' + NS + ']');
+  args.unshift('[OPF]');   // 固定前缀，方便在酒馆控制台一眼过滤
   try { console.error.apply(console, args); } catch (e) {}
 }
 function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }

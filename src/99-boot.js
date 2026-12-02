@@ -14,7 +14,10 @@ function boot(){
   return bootAsync();
 }
 async function bootAsync(){
-  injectStyle();
+  // 样式必须先于 ✦ 入口：入口在 #opf-shell 之外，靠 #opf-launcher 的 position:fixed 才看得见。
+  // 注入失败（<head> 还没就绪等）就延后重试，绝不能让入口变成裸文本。
+  try { injectStyle(); } catch (e) { opfErr("injectStyle", e); }
+  if (!opfStylesReady()) setTimeout(function () { try { injectStyle(); } catch (e) { opfErr("injectStyle retry", e); } }, 800);
   try { await opfStoreInit(); } catch (e) { opfErr("opfStoreInit", e); }
   // P1-⑤ Commit ③：启动即结算旧版 atelierdraft_v1_store——逐条比对，缺的补进数据库、
   // 只有镜像每条都能在库里找到且一致才删旧键；冲突/失败都保留旧键。不阻塞建壳。

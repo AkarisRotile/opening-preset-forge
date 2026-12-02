@@ -102,11 +102,24 @@ function opfEl(tag, cls, text) {
 // 统一注入外置 CSS（构建期由 src/styles/*.css 生成 OPF_STYLES_CSS；单测/旧包没有就跳过）
 function opfInjectStyles() {
   var id = NS + "_css_v2";
-  if (getEl(id)) return;
   var css = "";
   try { if (typeof OPF_STYLES_CSS === "string") css = OPF_STYLES_CSS; } catch (e) { css = ""; }
-  if (!css) return;
-  try { var st = document.createElement("style"); st.id = id; st.textContent = css; document.head.appendChild(st); } catch (e) { opfErr("shell styles", e); }
+  if (!css) return false;
+  var old = getEl(id);
+  if (old) {
+    // 已有节点但是空壳（老构建/被宿主清过）→ 重新灌内容，不要直接 return
+    if (!old.textContent) old.textContent = css;
+    return true;
+  }
+  try {
+    var st = document.createElement("style"); st.id = id; st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+    return true;
+  } catch (e) { opfErr("shell styles", e); return false; }
+}
+// 样式是否已就位（✦ 入口的可见性依赖它，99-boot 用它决定要不要重试）
+function opfStylesReady() {
+  try { var n = getEl(NS + "_css_v2"); return !!(n && n.textContent); } catch (e) { return false; }
 }
 
 // ---------------- 主题 / 字号 ----------------
