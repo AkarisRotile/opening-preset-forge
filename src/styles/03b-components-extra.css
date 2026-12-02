@@ -442,3 +442,14 @@
   border-color: var(--opf-danger);
   color: var(--opf-danger);
 }
+
+/* v2.0-B1：cassette 的纵向排版变体。
+   默认 .opf-cassette-body 是 auto-fit 网格（用来并排几块短说明）；
+   设置面板 / 世界书列表这类整列内容需要单列流式排列，否则会被压进 190px 的格子里。 */
+#opf-shell .opf-cassette-body.is-plain {
+  display: block;
+}
+
+#opf-shell .opf-cassette-body.is-plain > * + * {
+  margin-top: 12px;
+}

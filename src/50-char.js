@@ -62,7 +62,49 @@ var CHAR_MODULES = [
     prompt: "追加【成长弧线】：写角色在故事中可能或应然的转变方向。",
     yamlField: "  成长弧线: .." }
 ];
-var CHAR_HTML = "<div class=\"opf-char-wrap opf-2col\"><div class=\"opf-col opf-col-a\"><div class=\"opf-sec-label\">✦ 二创角色工坊 · 分段式生成（产出世界书 DLC 角色条目）</div><div class=\"opf-dim\">分段写角色设定，产出世界书 DLC 条目。</div><textarea id=\"opf-char-demand\" class=\"opf-char-input\" placeholder=\"写谁？给出大致设定与需求（例：一位出身瓦伦蒂亚贫民区、靠街头格斗活下来的少女，性格倔强护短……）\"></textarea><textarea id=\"opf-char-ref\" class=\"opf-char-input\" placeholder=\"（可选）参考文本：已有设定/原型描述/世界书片段，将作为参考注入\"></textarea><div class=\"opf-sec\"><div class=\"opf-sec-label\">结构维度（可选）</div><div class=\"opf-dim\">勾选想要的结构维度，生成时写进对应分段、并作为最终 YAML 的额外字段。</div><div class=\"opf-mod-wrap\" id=\"opf-char-mods\"></div></div><div class=\"opf-char-tools\"><button type=\"button\" class=\"opf-btn primary\" id=\"opf-char-run\">▶ 分段初稿</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-link\">⚔ 交火梳理</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-final\">🎁 最终封装</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-new\">🗑 新角色</button><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-undo\" disabled>↩ 撤销上次改动</button></div></div><div class=\"opf-col opf-col-b\"><div id=\"opf-char-steps\"></div><div class=\"opf-sec\"><div class=\"opf-sec-label\">交火梳理报告</div><pre id=\"opf-char-report\" class=\"opf-box opf-char-report\">尚未梳理</pre></div><div class=\"opf-out\"><div class=\"opf-sec-label\">最终稿件（YAML 规范输出，可直接粘进世界书 DLC 条目）</div><div class=\"opf-dim\" id=\"opf-char-outnote\"></div><pre id=\"opf-char-out\" class=\"opf-box\">尚未封装</pre><div class=\"opf-char-copyrow\"><button type=\"button\" class=\"opf-btn ghost\" id=\"opf-char-copy\">⧉ 复制最终稿件</button></div></div></div></div>";
+// v2.0-B1：本页骨架走 v2.0 组件类名（opf-hero / opf-asymmetric / opf-sheet / opf-seg / opf-cta），
+// 与 30-preset-ui.js 的 OPF_HTML 同一套写法：静态骨架用类名，动态列表由工厂函数造节点。
+var CHAR_HTML = '<header class="opf-hero" data-opf="hero">'
+  + '<div class="opf-hero-title-wrap"><span class="opf-hero-num">03</span><div>'
+  + '<h1 class="opf-hero-title">二创角色工坊</h1>'
+  + '<div class="opf-hero-sub"><span id="opf-char-metastat">分段创作 · 产出世界书 DLC 角色条目</span></div>'
+  + '</div></div>'
+  + '<div class="opf-hero-tools">'
+  + '<button type="button" class="opf-btn" id="opf-char-new" title="清空当前角色，从头开始"><span>🗑 新角色</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-char-undo" title="退回上一次改动之前" disabled><span>↩ 撤销上次改动</span></button>'
+  + '</div></header>'
+  + '<div class="opf-asymmetric" id="opf-char-wrap">'
+  + '<div class="opf-sheet" data-opf="sheet">'
+  + '<div class="opf-ribbon">二创角色 · 分段创作</div><div class="opf-ribbon-meta">6 段</div>'
+  + '<div class="opf-field"><label class="opf-field-label" for="opf-char-demand">写谁？</label>'
+  + '<textarea id="opf-char-demand" class="opf-textarea" placeholder="写谁？给出大致设定与需求（例：一位出身瓦伦蒂亚贫民区、靠街头格斗活下来的少女，性格倔强护短……）"></textarea></div>'
+  + '<div class="opf-field"><label class="opf-field-label" for="opf-char-ref">（可选）参考文本</label>'
+  + '<textarea id="opf-char-ref" class="opf-textarea" placeholder="（可选）参考文本：已有设定 / 原型描述 / 世界书片段，将作为参考注入"></textarea></div>'
+  + '<div class="opf-field"><div class="opf-field-label">结构维度（可选）</div>'
+  + '<div class="opf-dim">勾选想要的结构维度，生成时写进对应分段，并作为最终 YAML 的额外字段。</div>'
+  + '<div class="opf-chips opf-char-mods" id="opf-char-mods"></div></div>'
+  + '<div class="opf-actions">'
+  + '<button type="button" class="opf-cta" id="opf-char-run"><span>▶ 分段初稿</span></button>'
+  + '<button type="button" class="opf-cta" id="opf-char-final"><span>🎁 最终封装</span></button>'
+  + '</div>'
+  + '<div class="opf-actions">'
+  + '<button type="button" class="opf-btn" id="opf-char-link"><span>⚔ 交火梳理</span></button>'
+  + '</div>'
+  + '</div>'
+  + '<div>'
+  + '<div class="opf-seg-list" id="opf-char-steps"></div>'
+  + '<div class="opf-sheet is-secondary" data-opf="sheet">'
+  + '<div class="opf-ribbon">梳理与成品</div><div class="opf-ribbon-meta">只读</div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">交火梳理报告</div>'
+  + '<pre id="opf-char-report" class="opf-code">尚未梳理</pre></div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">最终稿件（YAML 规范输出，可直接粘进世界书 DLC 条目）</div>'
+  + '<div class="opf-dim" id="opf-char-outnote">尚未封装</div>'
+  + '<pre id="opf-char-out" class="opf-code">尚未封装</pre>'
+  + '<div class="opf-actions">'
+  + '<button type="button" class="opf-btn" id="opf-char-copy"><span>⧉ 复制最终稿件</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-char-download"><span>⤓ 下载 .yaml</span></button>'
+  + '</div></div>'
+  + '</div></div></div>';
 
 function charInit(){ ST.char = ST.char || { demand: "", ref: "", segs: {}, status: {}, report: "", out: "", outNote: [], name: "", _inited: false }; ST.char.outNote = ST.char.outNote || []; if (ST.char.resume === undefined) ST.char.resume = null; ST.charEls = ST.charEls || {}; }
 function charModulesOn() { return getSettings().charModules || []; }
@@ -112,6 +154,7 @@ function bindCharPage(){
   getEl("opf-char-final").addEventListener("click", function(){ finalizeChar(); });
   getEl("opf-char-new").addEventListener("click", function(){ clearChar(); });
   getEl("opf-char-copy").addEventListener("click", function(){ copyCharOut(); });
+  var dl = getEl("opf-char-download"); if (dl) dl.addEventListener("click", function(){ downloadCharOut(); });
   var undo = getEl("opf-char-undo"); if (undo) undo.addEventListener("click", function(){ undoCharChange(); });
   getEl("opf-char-demand").addEventListener("input", function(){ ST.char.demand = this.value; charDraftCacheSave(); });
   getEl("opf-char-ref").addEventListener("input", function(){ ST.char.ref = this.value; charDraftCacheSave(); });
@@ -141,52 +184,73 @@ function charSetSeg(pid, st){ ST.char.status[pid] = st; charSetSegUi(pid, st); c
 function charSetSegUi(pid, st){
   var row = getEl("opf-cph-" + pid); if (!row) return;
   row.setAttribute("data-st", st);
-  var dot = row.querySelector(".opf-dot");
-  if (dot) dot.textContent = st === "run" ? "◌" : (st === "ok" ? "✓" : (st === "err" ? "✕" : "·"));
   var has = !!ST.char.segs[pid];
+  if (has) row.classList.add("is-filled"); else row.classList.remove("is-filled");
+  var cap = row.querySelector(".opf-seg-ctrl .opf-tag");
+  if (cap) {
+    cap.textContent = st === "run" ? "生成中" : (st === "ok" ? "已就绪" : (st === "err" ? "出错" : (has ? "已就绪" : "待生成")));
+    cap.className = "opf-tag" + (st === "err" ? " is-danger" : (st === "run" ? " is-warn" : ""));
+  }
   var inp = row.querySelector(".opf-ref-input"); var b1 = row.querySelector(".opf-ref-do"); var b2 = row.querySelector(".opf-ref-sug");
   if (inp) inp.disabled = !has || !!ST.running;
   if (b1) b1.disabled = !has || !!ST.running;
   if (b2) b2.disabled = !has || !!ST.running;
   var tag = row.querySelector(".opf-ref-tag");
   if (tag) tag.textContent = has ? "可定点修改（其它分段冻结）" : "先跑出本段后可精修";
+  charUpdateMeta();
+}
+// 页眉副标：已生成段数 / 阶段
+function charUpdateMeta(){
+  var el = getEl("opf-char-metastat"); if (!el) return;
+  var done = CHAR_SEGS.filter(function (s) { return ST.char.segs[s.id]; }).length;
+  var stage = done === 0 ? "尚未开始" : (done < CHAR_SEGS.length ? "起草中" : (ST.char.out ? "已封装" : "可封装"));
+  el.textContent = "分段 " + done + "/" + CHAR_SEGS.length + " 已生成 · " + stage;
 }
 function renderCharSegOut(pid){ var pre = ST.charEls && ST.charEls[pid]; if (pre) pre.textContent = ST.char.segs[pid] || "（本段内容显示在这里，点击标题展开/收起）"; }
+// 分段手风琴：与 60-destiny.js 的 renderDestSteps 同构，工厂出 details.opf-seg
 function renderCharSteps(){
   var box = getEl("opf-char-steps"); if (!box) return;
+  charInit();
   box.textContent = "";
   CHAR_SEGS.forEach(function (s, i) {
-    var row = document.createElement("div"); row.className = "opf-step"; row.setAttribute("data-st", ST.char.status[s.id] || "wait"); row.id = "opf-cph-" + s.id;
-    var head = document.createElement("div"); head.className = "opf-step-head";
-    var idx = document.createElement("span"); idx.className = "opf-idx"; idx.textContent = String(i + 1);
-    var dot = document.createElement("span"); dot.className = "opf-dot"; dot.textContent = "·";
-    var ttl = document.createElement("span"); ttl.className = "opf-step-title"; ttl.textContent = s.title;
-    var sub = document.createElement("span"); sub.className = "opf-step-sub"; sub.textContent = s.short;
-    var btn = document.createElement("button"); btn.className = "opf-step-act"; btn.type = "button"; btn.textContent = "重跑本段及后续"; btn.title = "从本段重新生成到结尾（覆盖本段及后续内容）";
-    btn.addEventListener("click", function (ev) { ev.stopPropagation(); runCharFrom(s.id); });
-    head.appendChild(idx); head.appendChild(dot); head.appendChild(ttl); head.appendChild(sub); head.appendChild(btn);
-    head.addEventListener("click", function () { row.classList.toggle("open"); });
-    row.appendChild(head);
-    var body = document.createElement("div"); body.className = "opf-step-body";
-    var pre = document.createElement("pre"); pre.textContent = "（本段内容显示在这里，点击标题展开/收起）";
-    body.appendChild(pre);
+    var st = ST.char.status[s.id] || "wait";
+    var has = !!ST.char.segs[s.id];
+    var pre = document.createElement("pre");
+    pre.className = "opf-code";
+    pre.textContent = ST.char.segs[s.id] || "（本段内容显示在这里，点标题展开 / 收起）";
     ST.charEls[s.id] = pre;
-    row.appendChild(body);
-    var ref = document.createElement("div"); ref.className = "opf-step-ref";
-    var tag = document.createElement("span"); tag.className = "opf-ref-tag"; tag.id = "opf-ref-tag-c" + s.id; tag.textContent = "先跑出本段后可精修";
+    var tag = document.createElement("span"); tag.className = "opf-ref-tag"; tag.id = "opf-ref-tag-c" + s.id;
+    tag.textContent = has ? "可定点修改（其它分段冻结）" : "先跑出本段后可精修";
     var chips = document.createElement("div"); chips.id = "opf-ref-chips-c" + s.id;
-    var r1 = document.createElement("div"); r1.className = "opf-step-ref-row";
-    var inp = document.createElement("input"); inp.type = "text"; inp.className = "opf-ref-input"; inp.placeholder = "定点修改指令（只改这一段）…"; inp.disabled = true;
-    var doB = document.createElement("button"); doB.type = "button"; doB.className = "opf-step-act opf-ref-do"; doB.textContent = "定点修改本段"; doB.disabled = true;
-    var sug = document.createElement("button"); sug.type = "button"; sug.className = "opf-step-act opf-ref-sug"; sug.textContent = "该段建议"; sug.disabled = true;
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.className = "opf-ref-input"; inp.placeholder = "定点修改指令（只改这一段）…"; inp.disabled = !has || !!ST.running;
+    var doB = document.createElement("button");
+    doB.type = "button"; doB.className = "opf-btn opf-ref-do"; doB.disabled = !has || !!ST.running;
+    doB.appendChild(opfUiEl("span", "", "定点修改本段"));
+    var sug = document.createElement("button");
+    sug.type = "button"; sug.className = "opf-btn opf-ref-sug"; sug.disabled = !has || !!ST.running;
+    sug.appendChild(opfUiEl("span", "", "该段建议"));
     doB.addEventListener("click", function (ev) { ev.stopPropagation(); refineCharSeg(s.id, inp.value); });
     sug.addEventListener("click", function (ev) { ev.stopPropagation(); suggestCharDir(s.id); });
-    r1.appendChild(inp); r1.appendChild(doB); r1.appendChild(sug);
-    ref.appendChild(tag); ref.appendChild(chips); ref.appendChild(r1);
-    row.appendChild(ref);
-    box.appendChild(row);
-    if (ST.char.segs[s.id]) { renderCharSegOut(s.id); charSetSegUi(s.id, ST.char.status[s.id] || "ok"); }
+    var refine = document.createElement("div"); refine.className = "opf-seg-refine";
+    refine.appendChild(inp); refine.appendChild(doB); refine.appendChild(sug);
+    var seg = opfUiSegment({
+      id: "opf-cph-" + s.id,
+      idx: i + 1,
+      title: s.title,
+      hint: s.short,
+      tag: st === "run" ? "生成中" : (st === "err" ? "出错" : (has ? "已就绪" : "待生成")),
+      tagTone: st === "err" ? "danger" : (st === "run" ? "warn" : ""),
+      filled: has,
+      open: st === "run",
+      action: { label: "重跑本段及后续", title: "从本段重新生成到结尾（覆盖本段及后续内容）", onClick: function () { runCharFrom(s.id); } },
+      body: [pre, tag, chips, refine]
+    });
+    box.appendChild(seg);
+    seg.setAttribute("data-st", st);
+    if (has) { renderCharSegOut(s.id); }
   });
+  charUpdateMeta();
 }
 function renderCharPage(){
   charInit();
@@ -538,6 +602,20 @@ function copyCharOut(){
   if (!txt) { toast("还没有最终稿件，请先「最终封装」", "warning"); return; }
   function fallback(){ var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("已复制到剪贴板"); } catch (e) { toast("复制失败，请手动复制"); } ta.remove(); }
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { toast("已复制到剪贴板"); }, fallback); } else fallback();
+}
+function downloadCharOut(){
+  var txt = ST.char.out || "";
+  if (!txt) { toast("还没有最终稿件，请先「最终封装」", "warning"); return; }
+  var name = (charNameGuess() || "角色卡").replace(/[\\/:*?"<>|\s]+/g, "_");
+  try {
+    var blob = new Blob([txt], { type: "text/yaml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name + ".yaml";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast("已导出 " + name + ".yaml");
+  } catch (e) { toast("下载失败：" + (e && e.message ? e.message : e), "error"); }
 }
 function charDraftCacheSave(){
   if (charDraftCacheSave._t) clearTimeout(charDraftCacheSave._t);

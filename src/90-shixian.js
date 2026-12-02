@@ -238,9 +238,12 @@ function shxBuildSystem(query) {
   var L = [];
   L.push('[本次对话的{{user}}] ' + (String(cfg.userName || '').trim() || '旅人') + '（这是本面板专属称呼，与其它板块无关）');
   L.push('[当前世界书] ' + (SHX_WB.books.length ? SHX_WB.books.join('、') + '（本面板独立选择的 ' + SHX_WB.entries.length + ' 条）' : '（本面板尚未载入世界书）'));
-  var wbText = shxWbText(query, cfg.injectCap);
+  var wb = shxWbPick(query, cfg.injectCap);
+  var wbText = wb.picked.length ? wb.picked.map(function (p) { return p.text; }).join('\n\n') : '';
   if (wbText) L.push('[馆藏摘录（按关键词命中，可引用）]\n' + wbText);
-  return { task: L.join('\n\n'), system: L.join('\n\n'), wbText: wbText };
+  // 命中条目留给气泡脚注显示（只带标题与命中理由，不带正文）
+  var wbTags = wb.picked.map(function (p) { return String(p.entry.comment || '未命名条目').slice(0, 24) + '（' + p.why + '）'; });
+  return { task: L.join('\n\n'), system: L.join('\n\n'), wbText: wbText, wbTags: wbTags };
 }
 async function shxBuildMemoryBlock(query) {
   var cfg = shxCfg();
@@ -267,9 +270,10 @@ function shxRenderMsgs() {
     var isUser = m.role === 'user';
     var who = (isUser ? (String(shxCfg().userName || '').trim() || '旅人') : shxCfg().herName)
       + '　' + new Date(m.ts || Date.now()).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-    var foot = null;
+    var foot = [];
+    if (m.wb && m.wb.length) foot.push('↳ 馆藏命中 ' + m.wb.length + ' 条：' + m.wb.join(' / '));
     if (m.hits && m.hits.length) {
-      foot = ['↳ 本轮引用回忆 ' + m.hits.length + ' 条：' + m.hits.map(function (x) { return x.score.toFixed(2); }).join(' / ')];
+      foot.push('↳ 本轮引用回忆 ' + m.hits.length + ' 条：' + m.hits.map(function (x) { return x.score.toFixed(2); }).join(' / '));
     }
     box.appendChild(opfUiDialogue({ user: isUser, speaker: who, text: m.text, foot: foot }));
   });
@@ -295,7 +299,9 @@ async function shxSend() {
     var mem = await shxBuildMemoryBlock(text);
     var sys = shxBuildSystem(text);
     userMsg.hits = mem.hits;
+    userMsg.wb = sys.wbTags || [];
     ST.shx.lastHits = mem.hits;
+    ST.shx.lastBooks = userMsg.wb;
     // 头部四段照原预设顺序：人设（含本面板专用段）→ 馆藏 → sx_kanshu → sx_hubian；
     // 之后是本页任务（含按关键词命中的世界书摘录与回忆片段），最后才是聊天历史。
     var msgs = sxHead(sys.wbText, SHX_PAGE_VOICE);
@@ -359,9 +365,12 @@ async function shxRenderMem() {
     box.textContent = '记忆条目 ' + mems.length + ' 条 ｜ 原文 ' + msgs.length + ' 条（其中已归档 ' + archived + '）｜ 本地向量 ' + vecs.length + ' 个'
       + (mems.length ? '\n' + mems.slice(-3).map(function (m) { return '· ' + String(m.text).split('\n')[0]; }).join('\n') : '');
     shxSetHeroStat('记忆 ' + mems.length + ' 条 ｜ 向量 ' + vecs.length + ' 个 ｜ 检索 ' + (shxCfg().model ? '就绪' : '未配置'));
+    shxSetChip('opf-shx-chip-mem', '记忆 ' + mems.length + ' 条');
+    shxSetChip('opf-shx-chip-channel', shxCfg().model ? ('通道 ' + shxCfg().model) : '通道未配置');
   } catch (e) {
     box.textContent = '读取本地记忆失败：' + (e && e.message ? e.message : e);
     shxSetHeroStat('记忆库读取失败');
+    shxSetChip('opf-shx-chip-mem', '记忆读取失败');
   }
 }
 async function shxLoadHistory() {
@@ -390,24 +399,27 @@ async function shxClearAll() {
   } catch (e) { toast('清空失败：' + (e && e.message ? e.message : e), 'error'); }
 }
 // ---------- 页面 ----------
+// v2.0-B1：母版 D（聊天页）。hero 只放高频动作，配置 / 世界书 / 记忆收进顶部折叠 cassette，
+// 主体留给对话舞台 + 固定输入条，与 30-preset-ui.js 的静态骨架写法一致。
 var SHX_HTML = '<header class="opf-hero" data-opf="hero">'
-  + '<div class="opf-hero-title-wrap"><span class="opf-hero-num">06</span><div><h1 class="opf-hero-title">与始弦对谈</h1>'
-  + '<div class="opf-hero-sub"><span id="opf-shx-herostat">记忆 · 向量：读取中…</span></div></div></div>'
+  + '<div class="opf-hero-title-wrap"><span class="opf-hero-num">06</span><div>'
+  + '<h1 class="opf-hero-title">与始弦对谈</h1>'
+  + '<div class="opf-hero-sub"><span id="opf-shx-herostat">记忆 · 向量：读取中…</span></div>'
+  + '</div></div>'
   + '<div class="opf-hero-tools">'
-  + '<button type="button" class="opf-btn" id="opf-shx-wbfile"><span>📚 导入世界书文件</span></button>'
-  + '<button type="button" class="opf-btn" id="opf-shx-wbactive"><span>🔗 快照酒馆激活书</span></button>'
-  + '<button type="button" class="opf-btn" id="opf-shx-wbclear"><span>🗑 清空本面板书目</span></button>'
-  + '<button type="button" class="opf-btn" id="opf-shx-compress"><span>🧠 压缩为记忆条目</span></button>'
-  + '<button type="button" class="opf-btn" id="opf-shx-export"><span>⧉ 导出记忆</span></button>'
-  + '<button type="button" class="opf-btn is-danger" id="opf-shx-clear"><span>🗑 清空对话与记忆</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-export"><span>⧉ 导出对话</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-compress"><span>🧠 手动压缩记忆</span></button>'
+  + '<button type="button" class="opf-btn is-danger" id="opf-shx-clear"><span>🗑 清空对话</span></button>'
   + '</div></header>'
-  + '<section class="opf-chat-stage" id="opf-shx-log" aria-live="polite"></section>'
-  + '<div class="opf-composer"><textarea id="opf-shx-input" class="opf-textarea" placeholder="对她说点什么（Enter 发送 / Shift+Enter 换行）"></textarea>'
-  + '<button type="button" class="opf-cta" id="opf-shx-send">▶ 发送</button></div>'
-  + '<div class="opf-dim" id="opf-shx-status">就绪</div>'
-  + '<section class="opf-sheet" data-opf="sheet">'
-  + '<div class="opf-ribbon">对谈设置</div><div class="opf-ribbon-meta">本面板独立 · 存本机</div>'
-  + '<div class="opf-dim">本面板完全独立：自有称呼、自有世界书选择、自有存储（消息/记忆/向量存在本机 IndexedDB），不写酒馆聊天记录、不触及其它板块。</div>'
+  + '<details class="opf-cassette" data-opf="cassette">'
+  + '<summary><span class="opf-cassette-title"><span class="opf-cassette-arrow">▶</span> 对谈设置 · 世界书与记忆</span>'
+  + '<span class="opf-chips">'
+  + '<span class="opf-chip" id="opf-shx-chip-channel"><span>通道未配置</span></span>'
+  + '<span class="opf-chip" id="opf-shx-chip-mem"><span>记忆 0 条</span></span>'
+  + '<span class="opf-chip" id="opf-shx-chip-books"><span>世界书 0 本</span></span>'
+  + '</span></summary>'
+  + '<div class="opf-cassette-body is-plain">'
+  + '<div class="opf-dim">本面板完全独立：自有称呼、自有世界书选择、自有存储（消息 / 记忆 / 向量存在本机 IndexedDB），不写酒馆聊天记录、不触及其它板块。</div>'
   + '<div class="opf-form-grid">'
   + '<label class="opf-field"><span class="opf-field-label">你的名字</span><input id="opf-shx-user" class="opf-input" placeholder="本面板专属称呼"></label>'
   + '<label class="opf-field"><span class="opf-field-label">她的自称</span><input id="opf-shx-her" class="opf-input" placeholder="始弦"></label>'
@@ -415,21 +427,32 @@ var SHX_HTML = '<header class="opf-hero" data-opf="hero">'
   + '<label class="opf-field"><span class="opf-field-label">注入上限（字符）</span><input id="opf-shx-cap" class="opf-input" type="number" min="2000" max="60000" step="1000"></label>'
   + '<label class="opf-field"><span class="opf-field-label">向量接口</span><input id="opf-shx-base" class="opf-input" placeholder="https://api.example.com/v1"></label>'
   + '<label class="opf-field"><span class="opf-field-label">密钥</span><input id="opf-shx-key" class="opf-input" type="password" placeholder="只存在本机设置里"></label>'
-  + '<div class="opf-field"><span class="opf-field-label">向量模型</span><select id="opf-shx-model" class="opf-select"><option value="">（未选择）</option></select><button type="button" class="opf-btn" id="opf-shx-models"><span>🔌 读取模型列表</span></button></div>'
+  + '<div class="opf-field"><span class="opf-field-label">向量模型</span><select id="opf-shx-model" class="opf-select"><option value="">（未选择）</option></select>'
+  + '<button type="button" class="opf-btn" id="opf-shx-models"><span>🔌 读取模型列表</span></button></div>'
   + '<label class="opf-field"><span class="opf-field-label">检索条数</span><input id="opf-shx-topk" class="opf-input" type="number" min="1" max="20" step="1"></label>'
   + '<label class="opf-field"><span class="opf-field-label">相似度阈值</span><input id="opf-shx-thr" class="opf-input" type="number" min="0" max="1" step="0.05"></label>'
   + '<label class="opf-field"><span class="opf-field-label">窗口轮数</span><input id="opf-shx-win" class="opf-input" type="number" min="2" max="40" step="1"></label>'
-  + '</div></section>'
-  + '<details class="opf-cassette" data-opf="cassette">'
-  + '<summary><span class="opf-cassette-title"><span class="opf-cassette-arrow">▶</span> 本面板世界书</span><span class="opf-chips"><span class="opf-chip"><span>独立选择</span></span></span></summary>'
-  + '<div class="opf-cassette-body">'
+  + '</div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">本面板世界书</div>'
+  + '<div class="opf-actions">'
+  + '<button type="button" class="opf-btn" id="opf-shx-wbfile"><span>📚 导入世界书文件</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-wbactive"><span>🔗 快照酒馆激活书</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-wbclear"><span>🗑 清空本面板书目</span></button>'
+  + '</div>'
   + '<div class="opf-dim" id="opf-shx-books">尚未载入</div>'
   + '<input id="opf-shx-wbfilter" class="opf-search" type="search" placeholder="搜索条目…" aria-label="搜索世界书条目">'
-  + '<div class="opf-list" id="opf-shx-wblist"></div>'
+  + '<div class="opf-list" id="opf-shx-wblist"></div></div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">本地记忆</div>'
+  + '<pre id="opf-shx-mem" class="opf-code">读取中…</pre></div>'
   + '</div></details>'
-  + '<details class="opf-cassette" data-opf="cassette">'
-  + '<summary><span class="opf-cassette-title"><span class="opf-cassette-arrow">▶</span> 本地记忆</span></summary>'
-  + '<div class="opf-cassette-body"><pre id="opf-shx-mem" class="opf-code">读取中…</pre></div></details>';
+  + '<section class="opf-chat-stage" id="opf-shx-log" aria-live="polite"></section>'
+  + '<div class="opf-composer">'
+  + '<textarea id="opf-shx-input" class="opf-textarea" placeholder="对她说点什么（Enter 发送 / Shift+Enter 换行）"></textarea>'
+  + '<div class="opf-actions">'
+  + '<button type="button" class="opf-cta" id="opf-shx-send"><span>▶ 发送</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-stop" title="停止本轮生成"><span>■ 停止</span></button>'
+  + '</div></div>'
+  + '<div class="opf-dim" id="opf-shx-status">就绪</div>';
 function renderShxWb() {
   var box = getEl('opf-shx-wblist'); if (!box) return;
   var filt = String((getEl('opf-shx-wbfilter') || {}).value || '').trim().toLowerCase();
@@ -452,7 +475,11 @@ function renderShxWb() {
 function shxRenderBooks() {
   var b = getEl('opf-shx-books');
   if (b) b.textContent = SHX_WB.entries.length ? ('已载入 ' + SHX_WB.books.join('、') + '：' + SHX_WB.entries.length + ' 条｜勾选 ' + SHX_WB.entries.filter(function (e) { return e.sel; }).length + ' 条将「总是注入」（★=常驻）；未勾选的不做常驻，但仍可被「全馆藏检索」按关键词召回') : '尚未载入';
+  var chip = getEl('opf-shx-chip-books');
+  if (chip) chip.textContent = '世界书 ' + (SHX_WB.entries.length ? (SHX_WB.books.length + ' 本 / ' + SHX_WB.entries.length + ' 条') : '未载入');
 }
+// 顶部 cassette 摘要胶囊：通道 / 记忆 / 世界书，实况反映当前配置
+function shxSetChip(id, text) { var el = getEl(id); if (el) el.textContent = text; }
 function shxSyncCfgFromUi() {
   var g = function (id) { var el = getEl(id); return el ? el.value : ''; };
   shxSaveCfg({
@@ -461,6 +488,7 @@ function shxSyncCfgFromUi() {
     baseUrl: g('opf-shx-base'), apiKey: g('opf-shx-key'), model: g('opf-shx-model'),
     topK: Number(g('opf-shx-topk')) || 5, threshold: Number(g('opf-shx-thr')) || 0.2, windowTurns: Number(g('opf-shx-win')) || 8
   });
+  shxSetChip('opf-shx-chip-channel', g('opf-shx-model') ? ('通道 ' + g('opf-shx-model')) : '通道未配置');
 }
 function shxLoadCfgToUi() {
   var cfg = shxCfg(), set = function (id, v) { var el = getEl(id); if (el && v !== undefined && v !== null) el.value = v; };
@@ -473,11 +501,15 @@ function shxLoadCfgToUi() {
     if (!has) { var o = document.createElement('option'); o.value = cfg.model; o.textContent = cfg.model; sel.appendChild(o); }
     sel.value = cfg.model;
   }
+  shxSetChip('opf-shx-chip-channel', cfg.model ? ('通道 ' + cfg.model) : '通道未配置');
 }
 function bindShxPage() {
   shxInit();
   var s = getEl('opf-shx-send'); if (!s || s._b) return; s._b = true;
   s.addEventListener('click', function () { if (ST.running) { stopGeneration(); return; } shxSend(); });
+  var stopB = getEl('opf-shx-stop'); if (stopB) stopB.addEventListener('click', function () {
+    if (ST.running) stopGeneration(); else toast('当前没有正在进行的生成', 'warning');
+  });
   getEl('opf-shx-wbfile').addEventListener('click', function () { shxPickFile(); });
   getEl('opf-shx-wbactive').addEventListener('click', function () { shxWbUseActive(); });
   getEl('opf-shx-wbclear').addEventListener('click', function () { shxWbReset(); renderShxWb(); shxRenderBooks(); toast('已清空本面板书目（其它板块不受影响）'); });

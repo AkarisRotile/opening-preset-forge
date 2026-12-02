@@ -343,10 +343,16 @@ var DEST_HTML = '<header class="opf-hero">'
   + '<div class="opf-sheet is-secondary">'
   + '<div class="opf-ribbon">OUTPUT // 产出</div>'
   + '<div class="opf-ribbon-meta">READONLY · 脚本拼装</div>'
-  + '<div class="opf-sec"><div class="opf-sec-label">最终稿件（YAML 框架 + 条目正文）</div><div class="opf-dim" id="opf-dest-outnote"></div><pre id="opf-dest-out" class="opf-code">尚未封装</pre><div class="opf-actions"><button type="button" class="opf-btn" id="opf-dest-copy"><span>⧉ 复制条目正文</span></button><button type="button" class="opf-btn" id="opf-dest-metacopy"><span>⧉ 复制完整 YAML</span></button></div></div>'
-  + '<div class="opf-sec"><div class="opf-sec-label">AI 检查报告（只审校不改写：修改一律回到分段，再由脚本重新拼装）</div><pre id="opf-dest-reviewbox" class="opf-code">尚未检查</pre><div id="opf-dest-review"></div></div>'
-  + '<div class="opf-sec"><div class="opf-sec-label">交火梳理报告</div><pre id="opf-dest-report" class="opf-code">尚未梳理</pre></div>'
-  + '<div class="opf-sec"><div class="opf-sec-label">附：可选扩展（命运抽卡等——属于独立条目，不并入正文）</div><pre id="opf-dest-extras" class="opf-code" style="display:none">（空）</pre><div class="opf-actions"><button type="button" class="opf-btn" id="opf-dest-extracopy"><span>⧉ 复制可选扩展</span></button></div></div>'
+  + '<div class="opf-subtabs" id="opf-dest-outtabs">'
+  + '<button type="button" class="opf-subtab is-active" data-id="draft"><span>最终稿件</span></button>'
+  + '<button type="button" class="opf-subtab" data-id="check"><span>AI 检查</span></button>'
+  + '<button type="button" class="opf-subtab" data-id="link"><span>交火梳理</span></button>'
+  + '<button type="button" class="opf-subtab" data-id="extras"><span>可选扩展</span></button>'
+  + '</div>'
+  + '<div class="opf-view is-active" id="opf-dest-view-draft"><div class="opf-sec"><div class="opf-sec-label">最终稿件（YAML 框架 + 条目正文）</div><div class="opf-dim" id="opf-dest-outnote"></div><pre id="opf-dest-out" class="opf-code">尚未封装</pre><div class="opf-actions"><button type="button" class="opf-btn" id="opf-dest-copy"><span>⧉ 复制条目正文</span></button><button type="button" class="opf-btn" id="opf-dest-metacopy"><span>⧉ 复制完整 YAML</span></button></div></div></div>'
+  + '<div class="opf-view" id="opf-dest-view-check"><div class="opf-sec"><div class="opf-sec-label">AI 检查报告（只审校不改写：修改一律回到分段，再由脚本重新拼装）</div><pre id="opf-dest-reviewbox" class="opf-code">尚未检查</pre><div id="opf-dest-review"></div></div></div>'
+  + '<div class="opf-view" id="opf-dest-view-link"><div class="opf-sec"><div class="opf-sec-label">交火梳理报告</div><pre id="opf-dest-report" class="opf-code">尚未梳理</pre></div></div>'
+  + '<div class="opf-view" id="opf-dest-view-extras"><div class="opf-sec"><div class="opf-sec-label">附：可选扩展（命运抽卡等——属于独立条目，不并入正文）</div><pre id="opf-dest-extras" class="opf-code" style="display:none">（空）</pre><div class="opf-actions"><button type="button" class="opf-btn" id="opf-dest-extracopy"><span>⧉ 复制可选扩展</span></button></div></div></div>'
   + '</div>'
   + '</div>'
   + '</div>'
@@ -360,13 +366,42 @@ function destInit(){
   ST.dest.outNote = ST.dest.outNote || [];
   ST.destEls = ST.destEls || {};
 }
+// 右栏产出分页：稿件 / AI 检查 / 交火梳理 / 可选扩展（四个区块始终在 DOM 里，只切显示）
+function destOutView(id){
+  var tabs = getEl('opf-dest-outtabs'); if (!tabs) return;
+  var btns = tabs.children || [];
+  for (var i = 0; i < btns.length; i++) {
+    var b = btns[i];
+    if (!b.getAttribute) continue;
+    if (b.getAttribute('data-id') === id) b.classList.add('is-active'); else b.classList.remove('is-active');
+  }
+  ['draft', 'check', 'link', 'extras'].forEach(function (k) {
+    var v = getEl('opf-dest-view-' + k); if (!v) return;
+    if (k === id) v.classList.add('is-active'); else v.classList.remove('is-active');
+  });
+}
 function bindDestinyPage(){
   destInit();
+  var tabs = getEl('opf-dest-outtabs');
+  if (tabs && !tabs._b) {
+    tabs._b = true;
+    tabs.addEventListener('click', function (ev) {
+      var n = ev && ev.target;
+      while (n && n !== tabs && n.tagName !== 'BUTTON') n = n.parentNode;
+      if (!n || n === tabs) return;
+      destOutView(n.getAttribute('data-id'));
+    });
+  }
   var run = getEl('opf-dest-run'); if (!run || run._b) return; run._b = true;
   run.addEventListener('click', function(){ if (ST.running) { stopGeneration(); return; } runDestDraft(); });
   getEl('opf-dest-link').addEventListener('click', function(){ runDestLinkage(); });
   getEl('opf-dest-final').addEventListener('click', function(){ destFinalizeScript(false); });
   getEl('opf-dest-reviewbtn').addEventListener('click', function(){ destAiReview(); });
+  // 产出区是分页的：点检查/梳理/封装类按钮时先切到对应页，否则结果写在隐藏页里看不见
+  getEl('opf-dest-reviewbtn').addEventListener('click', function(){ destOutView('check'); });
+  getEl('opf-dest-link').addEventListener('click', function(){ destOutView('link'); });
+  getEl('opf-dest-final').addEventListener('click', function(){ destOutView('draft'); });
+  getEl('opf-dest-finalai').addEventListener('click', function(){ destOutView('draft'); });
   getEl('opf-dest-finalai').addEventListener('click', function(){ finalizeDest(); });
   getEl('opf-dest-extracopy').addEventListener('click', function(){ destCopyText((ST.dest.asmInfo && ST.dest.asmInfo.hooks) || '', '「可选扩展」段为空'); });
   getEl('opf-dest-lint').addEventListener('click', function(){ reLintDest(); });
