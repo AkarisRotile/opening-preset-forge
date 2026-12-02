@@ -124,9 +124,12 @@ function opfStylesReady() {
 
 // ---------------- 主题 / 字号 ----------------
 function opfShellApplyTheme() {
+  var t = opfThemeKey();
+  // ✦ 入口挂在 #opf-shell 之外，主题靠它自己的 data-theme 属性（CSS 四套皮肤）。
+  // 注意要在 sh 判空之前同步：入口比壳先建出来。
+  try { var lb = getEl("opf-launcher"); if (lb) lb.setAttribute("data-theme", t); } catch (e) {}
   var sh = getEl("opf-shell");
   if (!sh) return;
-  var t = opfThemeKey();
   OPF_THEMES.forEach(function (x) { sh.classList.toggle("opf-theme-" + x.id, x.id === t); });
   try { sh.setAttribute("data-theme", t); } catch (e) {}
   try { if (typeof opfHudSyncTheme === "function") opfHudSyncTheme(); } catch (e) {}

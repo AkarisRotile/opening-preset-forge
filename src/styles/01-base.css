@@ -117,3 +117,32 @@
 #opf-shell textarea:disabled {
   opacity: 0.62;
 }
+
+/* --------------------------------------------------------------------
+   长文折行兜底：旧页分段正文里的 <pre> 没有类名，吃的是浏览器默认
+   white-space: pre + overflow: visible——一行长了就直接顶出内边框，
+   再被卡片的 overflow: hidden 裁断。这里统一改软换行（保留原有换行
+   与缩进，超宽自动折），并锁住最大宽度不撑破父级。
+   -------------------------------------------------------------------- */
+#opf-shell pre,
+#opf-shell pre code,
+#opf-shell .opf-code,
+#opf-shell textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#opf-shell pre,
+#opf-shell .opf-code {
+  overflow-x: hidden;
+}
+
+/* 长串（URL / 代码 / 无空格长英文）也要能断，别把列宽顶开 */
+#opf-shell .opf-dialogue-text,
+#opf-shell .opf-seg-body {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

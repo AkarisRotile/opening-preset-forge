@@ -192,47 +192,131 @@
 }
 
 /* ------------------------------------------------------------------
-   4. 旧浮动启动按钮：最小可读样式。
-      它在 #opf-shell 之外（挂在 body 上），变量取不到，故带 fallback。
+   4. 浮动启动按钮（✦ 入口）
+      它在 #opf-shell 之外（挂在 body 上），取不到 shell 变量，皮肤按
+      data-theme 硬编码四套。尺寸与定位必须硬锁，详见下方注释。
    ------------------------------------------------------------------ */
+/* 尺寸必须硬锁：JS 拖拽会同时写 top/left，若 bottom 没被清成 auto，
+   top + bottom 一起生效会把按钮从视口顶拉到底，变成一根竖直长条。 */
 #opf-launcher {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 2147480001;
+  right: 22px;
+  bottom: 26px;
+  top: auto;
+  left: auto;
+  z-index: 2147483000;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
-  background: var(--opf-ink, #14080c);
-  color: var(--opf-text, #ffeef1);
-  border: 2px solid var(--opf-accent, #ff4d5e);
-  border-radius: 0;
-  box-shadow: 4px 4px 0 var(--opf-ink, #0b0406);
-  font-family: var(--opf-font-sans, 'Noto Sans SC', 'Microsoft YaHei', sans-serif);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  min-width: 46px;
+  width: fit-content;
+  max-width: 180px;
+  padding: 0 14px;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  background: linear-gradient(180deg, #2e323c 0%, #20232a 100%);
+  color: #f3ead4;
+  border: 1.5px solid #8a7b5c;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.16), 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms cubic-bezier(0.18, 0.92, 0.24, 1), box-shadow 150ms ease, filter 150ms ease;
 }
 
 #opf-launcher:hover {
-  background: var(--opf-accent, #ff4d5e);
-  color: var(--opf-accent-ink, #1a0308);
+  transform: translateY(-2px);
+  filter: brightness(1.08);
 }
 
 #opf-launcher .opf-la-dot {
   width: 7px;
   height: 7px;
-  background: var(--opf-accent, #ff4d5e);
-  box-shadow: 0 0 8px var(--opf-accent, #ff4d5e);
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+  opacity: 0.85;
 }
 
+/* 拖拽中不要跟着 hover 上浮，否则 pointermove 的坐标基准会跳 */
 #opf-launcher.dragging {
   cursor: grabbing;
+  transform: none;
+  filter: none;
 }
+
+/* P3R 影时间 */
+#opf-launcher[data-theme="frost"] {
+  background: linear-gradient(120deg, #062159 0%, #020c24 100%);
+  color: #f2fbff;
+  border: 1.5px solid #00e5ff;
+  border-radius: 0;
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  padding: 0 18px;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.4)) drop-shadow(3px 3px 0 #020817);
+}
+#opf-launcher[data-theme="frost"]:hover {
+  background: #00e5ff;
+  color: #02142b;
+  transform: translateY(-2px);
+}
+#opf-launcher[data-theme="frost"] .opf-la-dot { background: #00e5ff; opacity: 1; }
+#opf-launcher[data-theme="frost"]:hover .opf-la-dot { background: #02142b; }
+
+/* P5R 预告信 */
+#opf-launcher[data-theme="astral"] {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  transform: rotate(-2.5deg) skewX(-8deg);
+  box-shadow: 4px 4px 0 #e60012;
+}
+#opf-launcher[data-theme="astral"]:hover {
+  background: #e60012;
+  color: #ffffff;
+  transform: rotate(-3.5deg) skewX(-8deg) translateY(-2px);
+  box-shadow: 5px 5px 0 #000000;
+}
+#opf-launcher[data-theme="astral"].dragging { transform: rotate(-2.5deg) skewX(-8deg); }
+#opf-launcher[data-theme="astral"] .opf-la-dot { background: #e60012; opacity: 1; }
+#opf-launcher[data-theme="astral"]:hover .opf-la-dot { background: #ffffff; }
+
+/* P4G 深夜电视 */
+#opf-launcher[data-theme="clock"] {
+  background: #080809;
+  color: #f5cc00;
+  border: 2px solid #f5cc00;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #080809, 6px 6px 0 #ff2a85;
+}
+#opf-launcher[data-theme="clock"]:hover {
+  background: #f5cc00;
+  color: #080809;
+  transform: translateY(-2px);
+}
+#opf-launcher[data-theme="clock"] .opf-la-dot { background: #ff2a85; opacity: 1; }
+#opf-launcher[data-theme="clock"]:hover .opf-la-dot { background: #080809; }
+
+/* 简约版 */
+#opf-launcher[data-theme="minimal"] {
+  background: linear-gradient(180deg, #2e323c 0%, #20232a 100%);
+  color: #f3ead4;
+  border: 1px solid #8a7b5c;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.16), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+#opf-launcher[data-theme="minimal"] .opf-la-dot { background: #d0b882; opacity: 1; }
 
 /* ------------------------------------------------------------------
    5. #opf-root / #opf-lside 的 static 归一
@@ -1006,7 +1090,6 @@
   #opf-launcher {
     right: 12px;
     bottom: 12px;
-    padding: 11px 14px;
   }
 }
 
@@ -1098,4 +1181,39 @@
   background-color: var(--opf-accent);
   border-color: var(--opf-accent);
   color: var(--opf-accent-ink);
+}
+
+/* ------------------------------------------------------------------
+   11. 未翻新页的长文折行与容器收缩兜底（2026-12）
+       二创角色 / 命定核心等旧页的分段正文用裸 <pre>（无类名），
+       吃浏览器默认 white-space: pre + overflow: visible：一行长了
+       直接顶出 .opf-step-body 的边框，再被卡片 overflow 裁掉半截。
+    ------------------------------------------------------------------ */
+
+/* 11.1 旧页所有 pre（含无类名的分段正文、报告框、输出框）一律软换行 */
+#opf-shell .opf-page pre,
+#opf-shell .opf-page .opf-step-body > pre,
+#opf-shell .opf-page .opf-out > pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* 11.2 双栏 / 卡片容器锁死收缩下限，长 token 顶不宽列 */
+#opf-shell .opf-page .opf-char-wrap,
+#opf-shell .opf-page .opf-char-wrap > .opf-col,
+#opf-shell .opf-page .opf-step,
+#opf-shell .opf-page .opf-step-body,
+#opf-shell .opf-page .opf-step-ref,
+#opf-shell .opf-page .opf-out,
+#opf-shell .opf-page .opf-sec,
+#opf-shell .opf-page .opf-card,
+#opf-shell .opf-page .opf-box {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }

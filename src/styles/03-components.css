@@ -531,3 +531,26 @@
 #opf-shell .opf-composer .opf-textarea { min-height: 76px; }
 #opf-shell .opf-view { display: none; flex-direction: column; gap: 22px; }
 #opf-shell .opf-view.is-active { display: flex; }
+
+/* --------------------------------------------------------------------
+   收缩下限：grid / flex 子项的 min-width 默认是 auto，里面一个长 token
+   （长 URL、密排代码）就能把整列顶宽，撑爆纸面边框。承载正文的容器
+   统一补 min-width: 0。按钮与单行标题不在此列（它们保持 nowrap）。
+   -------------------------------------------------------------------- */
+#opf-shell .opf-canvas > *,
+#opf-shell .opf-asymmetric > *,
+#opf-shell .opf-sheet,
+#opf-shell .opf-seg,
+#opf-shell .opf-seg-body,
+#opf-shell .opf-seg-list,
+#opf-shell .opf-dialogue-text {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* 立牌本身保留 84% 上限，只补收缩下限 */
+#opf-shell .opf-dialogue {
+  min-width: 0;
+  box-sizing: border-box;
+}

@@ -24,6 +24,9 @@ function launcher(){
     dot.className = "opf-la-dot";
     b.appendChild(document.createTextNode("✦"));
     b.appendChild(dot);
+    // 皮肤跟着主题走。入口在 #opf-shell 之外，拿不到 shell 的 .opf-theme-* 类，
+    // 只能把主题值写到自己的 data-theme 上（CSS 里有四套 [data-theme] 皮肤）。
+    try { b.setAttribute("data-theme", (typeof opfThemeKey === "function") ? opfThemeKey() : "frost"); } catch (err) {}
     document.body.appendChild(b);
     try { makeLauncherDraggable(b); } catch (err) { opfErr("launcher draggable", err); }
   }
@@ -35,9 +38,19 @@ function makeLauncherDraggable(b){
   var s = getSettings();
   if (typeof s.lx === "number" && typeof s.ly === "number") {
     var vw0 = window.innerWidth || 800, vh0 = window.innerHeight || 600;
-    b.style.right = "auto";
-    b.style.left = clamp(s.lx, 0, Math.max(0, vw0 - (b.offsetWidth || 38))) + "px";
-    b.style.top = clamp(s.ly, 0, Math.max(0, vh0 - (b.offsetHeight || 38))) + "px";
+    var w0 = b.offsetWidth || 92, h0 = b.offsetHeight || 42;
+    var inX = s.lx >= 0 && s.lx <= Math.max(0, vw0 - w0);
+    var inY = s.ly >= 0 && s.ly <= Math.max(0, vh0 - h0);
+    if (inX && inY) {
+      b.style.right = "auto";
+      b.style.bottom = "auto";   // 不清 bottom，top+bottom 同时生效会从视口顶拉到视口底
+      b.style.left = Math.round(s.lx) + "px";
+      b.style.top = Math.round(s.ly) + "px";
+    } else {
+      // 存档坐标已经越出视口（换过屏幕/缩放过窗口）→ 丢弃，回退默认右下角
+      s.lx = null; s.ly = null;
+      try { saveSettings(); } catch (err) {}
+    }
   }
   var sx = 0, sy = 0, ox = 0, oy = 0, drag = false, moved = false;
   b.addEventListener("pointerdown", function (e) {
@@ -47,6 +60,7 @@ function makeLauncherDraggable(b){
     var r = b.getBoundingClientRect();
     ox = r.left; oy = r.top;
     b.style.right = "auto";               // 从 right 定位切到 left 定位
+    b.style.bottom = "auto";              // bottom 必须一起清，否则 top 与 bottom 同时对拉
     b.style.left = Math.round(r.left) + "px";
     b.style.top = Math.round(r.top) + "px";
     b.classList.add("dragging");
