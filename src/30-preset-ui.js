@@ -27,13 +27,16 @@ function launcher(){
     // 皮肤跟着主题走。入口在 #opf-shell 之外，拿不到 shell 的 .opf-theme-* 类，
     // 只能把主题值写到自己的 data-theme 上（CSS 里有四套 [data-theme] 皮肤）。
     try { b.setAttribute("data-theme", (typeof opfThemeKey === "function") ? opfThemeKey() : "frost"); } catch (err) {}
-    document.body.appendChild(b);
+    // 兜底：DOMContentLoaded 之前 body 可能还不存在，退到 documentElement，别让入口整颗丢掉
+    (document.body || document.documentElement).appendChild(b);
     try { makeLauncherDraggable(b); } catch (err) { opfErr("launcher draggable", err); }
+    opfLog("launcher mounted");
   }
   return getEl("opf-launcher");
 }
-// 让侧边 ✦ 悬浮入口可拖动（拖动后记住位置；纯点击仍用于开关面板）
-function makeLauncherDraggable(b){
+// 把「上次拖到的位置」应用到入口上。单独成函数是因为入口现在可能在 ctx/store 就绪前就挂上，
+// 那时 getSettings() 还是内存默认值，等真实设置可用后要再刷一次坐标。
+function launcherApplySavedPos(b){
   if (!b) return;
   var s = getSettings();
   if (typeof s.lx === "number" && typeof s.ly === "number") {
@@ -52,6 +55,11 @@ function makeLauncherDraggable(b){
       try { saveSettings(); } catch (err) {}
     }
   }
+}
+// 让侧边 ✦ 悬浮入口可拖动（拖动后记住位置；纯点击仍用于开关面板）
+function makeLauncherDraggable(b){
+  if (!b) return;
+  launcherApplySavedPos(b);
   var sx = 0, sy = 0, ox = 0, oy = 0, drag = false, moved = false;
   b.addEventListener("pointerdown", function (e) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -80,6 +88,8 @@ function makeLauncherDraggable(b){
     drag = false;
     b.classList.remove("dragging");
     var r = b.getBoundingClientRect();
+    // 重新取一次：入口可能在 ctx 就绪前就挂上了，闭包里早先拿到的可能还是内存降级对象
+    var s = getSettings();
     s.lx = Math.round(r.left);
     s.ly = Math.round(r.top);
     saveSettings();

@@ -2260,13 +2260,16 @@ function launcher(){
     // 皮肤跟着主题走。入口在 #opf-shell 之外，拿不到 shell 的 .opf-theme-* 类，
     // 只能把主题值写到自己的 data-theme 上（CSS 里有四套 [data-theme] 皮肤）。
     try { b.setAttribute("data-theme", (typeof opfThemeKey === "function") ? opfThemeKey() : "frost"); } catch (err) {}
-    document.body.appendChild(b);
+    // 兜底：DOMContentLoaded 之前 body 可能还不存在，退到 documentElement，别让入口整颗丢掉
+    (document.body || document.documentElement).appendChild(b);
     try { makeLauncherDraggable(b); } catch (err) { opfErr("launcher draggable", err); }
+    opfLog("launcher mounted");
   }
   return getEl("opf-launcher");
 }
-// 让侧边 ✦ 悬浮入口可拖动（拖动后记住位置；纯点击仍用于开关面板）
-function makeLauncherDraggable(b){
+// 把「上次拖到的位置」应用到入口上。单独成函数是因为入口现在可能在 ctx/store 就绪前就挂上，
+// 那时 getSettings() 还是内存默认值，等真实设置可用后要再刷一次坐标。
+function launcherApplySavedPos(b){
   if (!b) return;
   var s = getSettings();
   if (typeof s.lx === "number" && typeof s.ly === "number") {
@@ -2285,6 +2288,11 @@ function makeLauncherDraggable(b){
       try { saveSettings(); } catch (err) {}
     }
   }
+}
+// 让侧边 ✦ 悬浮入口可拖动（拖动后记住位置；纯点击仍用于开关面板）
+function makeLauncherDraggable(b){
+  if (!b) return;
+  launcherApplySavedPos(b);
   var sx = 0, sy = 0, ox = 0, oy = 0, drag = false, moved = false;
   b.addEventListener("pointerdown", function (e) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -2313,6 +2321,8 @@ function makeLauncherDraggable(b){
     drag = false;
     b.classList.remove("dragging");
     var r = b.getBoundingClientRect();
+    // 重新取一次：入口可能在 ctx 就绪前就挂上了，闭包里早先拿到的可能还是内存降级对象
+    var s = getSettings();
     s.lx = Math.round(r.left);
     s.ly = Math.round(r.top);
     saveSettings();
@@ -16894,12 +16904,18 @@ async function bootAsync(){
   // 注入失败（<head> 还没就绪等）就延后重试，绝不能让入口变成裸文本。
   try { injectStyle(); } catch (e) { opfErr("injectStyle", e); }
   if (!opfStylesReady()) setTimeout(function () { try { injectStyle(); } catch (e) { opfErr("injectStyle retry", e); } }, 800);
+  // ✦ 入口很轻（一个悬浮按钮 + 一点拖拽样式），且不依赖 store/IDB——必须最先挂上。
+  // 早先它排在 opfStoreInit 之后：数据库迁移大键慢（几秒到几十秒）、或 IDB 卡住时，
+  // 用户整段时间看不到任何入口，看起来就像「插件没初始化」。
+  try { launcher(); } catch (e) { opfErr("launcher", e); }
   try { await opfStoreInit(); } catch (e) { opfErr("opfStoreInit", e); }
+  // 入口挂得早，那时 getSettings() 还是内存默认值；真实设置到手后把上次拖拽的位置补上
+  try { launcherApplySavedPos(getEl("opf-launcher")); } catch (e) { opfErr("launcher pos", e); }
+  // 同理，皮肤：入口创建时读到的主题可能还是默认值，真实设置到位后补一次
+  try { opfShellApplyTheme(); } catch (e) { opfErr("launcher theme", e); }
   // P1-⑤ Commit ③：启动即结算旧版 atelierdraft_v1_store——逐条比对，缺的补进数据库、
   // 只有镜像每条都能在库里找到且一致才删旧键；冲突/失败都保留旧键。不阻塞建壳。
   try { atlMirrorSettle(); } catch (e) { opfErr("atlMirrorSettle", e); }
-  // ✦ 入口很轻（一个悬浮按钮 + 一点拖拽样式），先挂上，用户才有点开的地方
-  try { launcher(); } catch (e) { opfErr("launcher", e); }
   // 上次是开着面板关的页面 → 这次启动就把壳补回来（否则等首次点 ✦）
   var wantOpen = false;
   try { wantOpen = !!getSettings().visible; } catch (e) { wantOpen = false; }
@@ -16941,7 +16957,10 @@ function tryBoot(tryCount){
     } catch (e) { opfErr("boot error", e); }
     return;
   }
-  if ((tryCount || 0) > 60) { opfLog("SillyTavern context not ready after wait"); return; }
+  // ctx 还没就绪：入口本身不依赖 ctx，先挂出来，别让用户在等 ctx 的那半分钟里啥也看不见。
+  // 挂完继续轮询；ctx 一到就 boot()（launcher/injectStyle 都是幂等的）。
+  try { if (!getEl("opf-launcher")) { injectStyle(); launcher(); } } catch (e) { opfErr("launcher early", e); }
+  if ((tryCount || 0) > 60) { opfLog("SillyTavern context not ready after wait（仅入口已挂，面板暂不可用）"); return; }
   setTimeout(function(){ tryBoot((tryCount || 0) + 1); }, 500);
 }
 
