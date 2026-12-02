@@ -41,11 +41,17 @@ var CREATE_TYPES = [
   { id: "destiny", label: "命定系统" }
 ];
 function isCreateType(id) { for (var i = 0; i < CREATE_TYPES.length; i++) if (CREATE_TYPES[i].id === id) return true; return false; }
-// 导航「领域」：**只有命定系统**需要页内一层子标签——
-// 它下面挂着两个服务它的工具（核心精修 = 改已有核心、正则工坊 = 美化核心对话样式）。
+// 导航「领域」：**只有命定系统**需要 rail 里的父子层级——
+// 父项「04 命定系统」+ 子项「04.1/04.2/04.3」收进紧随父项的 .opf-submenu。
+// collapseKey 记该领域 submenu 的折叠态（DEFAULT_SETTINGS 缺键时 getSettings 自动补 false）。
 var DOMAINS = [
-  { nav: "destinyhub", label: "命定系统", remember: "destinyTab", pages: ["destiny", "refine", "regex"],
-    tabs: [{ id: "destiny", label: "命定核心" }, { id: "refine", label: "核心精修" }, { id: "regex", label: "正则工坊" }] }
+  { nav: "destinyhub", label: "命定系统", parentNum: "04", collapseKey: "destinyMenuCollapsed",
+    remember: "destinyTab", pages: ["destiny", "refine", "regex"],
+    tabs: [
+      { id: "destiny", label: "命定核心", num: "04.1" },
+      { id: "refine", label: "核心精修", num: "04.2" },
+      { id: "regex", label: "正则工坊", num: "04.3" }
+    ] }
 ];
 function domainOfPage(id) { for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].pages.indexOf(id) >= 0) return DOMAINS[i]; return null; }
 function domainByNav(id) { for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].nav === id) return DOMAINS[i]; return null; }
@@ -387,6 +393,75 @@ function opfNavButton(id, label, word, num, isSub) {
   b.addEventListener("click", function () { switchPage(id); });
   return b;
 }
+// 领域父项（如「04 命定系统」）：本身不对应页面，点击展开 submenu 并落到默认/上次停留的子页；
+// 右侧 caret 单独负责折叠/展开，stopPropagation 防止连带切页。
+function opfNavParentButton(d) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.id = "opf-tab-" + d.nav;
+  b.className = "opf-cmd is-parent";
+  b.setAttribute("data-view", d.nav);
+  b.setAttribute("data-parent", d.nav);
+  b.setAttribute("aria-expanded", "true");
+  b.title = d.label;
+  b.appendChild(opfEl("span", "opf-cmd-num", d.parentNum || ""));
+  b.appendChild(opfEl("span", "opf-cmd-label", d.label));
+  var caret = opfEl("span", "opf-cmd-caret", "\u25BE"); // ▾
+  caret.setAttribute("aria-hidden", "true");
+  b.appendChild(caret);
+  // 点父项主体：展开 + 切到该领域默认/上次停留的子页（switchPage 内部会做 destinyhub 映射）
+  b.addEventListener("click", function () { switchPage(d.nav); });
+  caret.addEventListener("click", function (ev) {
+    try { ev.stopPropagation(); } catch (e) {}
+    opfToggleSubmenu(d.nav);
+  });
+  return b;
+}
+// 折叠/展开某领域的 .opf-submenu；折叠态写进 settings 的领域自定义键（不新增 10-base 默认项）。
+function opfSetSubmenuCollapsed(navId, collapsed) {
+  var d = domainByNav(navId);
+  if (!d || !d.collapseKey) return;
+  var box = getEl("opf-submenu-" + navId);
+  var parent = getEl("opf-tab-" + navId);
+  var s = getSettings();
+  s[d.collapseKey] = !!collapsed;
+  try { saveSettings(); } catch (e) {}
+  if (box) box.classList.toggle("is-collapsed", !!collapsed);
+  if (parent) {
+    parent.classList.toggle("is-collapsed", !!collapsed);
+    try { parent.setAttribute("aria-expanded", collapsed ? "false" : "true"); } catch (e) {}
+  }
+}
+function opfToggleSubmenu(navId) {
+  var d = domainByNav(navId);
+  if (!d) return;
+  var box = getEl("opf-submenu-" + navId);
+  var nowCollapsed = box ? box.classList.contains("is-collapsed") : !!getSettings()[d.collapseKey];
+  opfSetSubmenuCollapsed(navId, !nowCollapsed);
+}
+// 切页时的 rail 状态：子页只让对应 .is-sub 挂 is-active；父项只挂 is-branch-active，
+// 且进入任一子页必须保证其 submenu 展开。
+function opfSyncNavState(activeId) {
+  var nav = getEl("opf-nav");
+  if (!nav) return;
+  [].forEach.call(nav.children, function (t) {
+    if (!t.id || t.id.indexOf("opf-tab-") !== 0) return;
+    var tid = String(t.id).replace(/^opf-tab-/, "");
+    var dn = domainByNav(tid);
+    if (dn) {
+      var inBranch = dn.pages.indexOf(activeId) >= 0;
+      t.classList.toggle("is-branch-active", inBranch);
+      t.classList.toggle("is-active", false);
+      t.classList.toggle("active", false);
+      if (inBranch) opfSetSubmenuCollapsed(tid, false);
+      return;
+    }
+    var on = t.id === "opf-tab-" + activeId;
+    t.classList.toggle("is-active", on);
+    t.classList.toggle("active", on);
+    t.classList.toggle("is-branch-active", false);
+  });
+}
 // 左侧 rail：桌面竖向滚轮 / 手机横排时把竖向滚轮映射成横向滑动。
 // 只在确实能滚动时 preventDefault，避免把页面滚动锁死在 rail 上。
 function opfBindRailWheel(rail) {
@@ -448,14 +523,22 @@ function buildShell(){
     g.items.forEach(function (id) {
       var d = domainByNav(id);
       var p = byId[id];
-      var label = d ? d.label : (p ? p.label : id);
-      var word = d ? "DESTINY" : (PAGE_WORDS[id] || "");
-      var num = d ? PAGE_NUMS["destiny"] : PAGE_NUMS[id];
-      nav.appendChild(opfNavButton(id, label, word, num, false));
-      // 领域子页也进菜单：11 个页面 id 全都有 #opf-tab-<id>
-      if (d) d.tabs.forEach(function (t) {
-        nav.appendChild(opfNavButton(t.id, t.label, PAGE_WORDS[t.id] || "", PAGE_NUMS[t.id], true));
-      });
+      if (d) {
+        // 领域：父项（04 命定系统）+ 紧随其后的 .opf-submenu 容器包住全部子项
+        nav.appendChild(opfNavParentButton(d));
+        var sub = document.createElement("div");
+        sub.id = "opf-submenu-" + d.nav;
+        sub.className = "opf-submenu";
+        sub.setAttribute("data-parent", d.nav);
+        if (getSettings()[d.collapseKey]) sub.classList.add("is-collapsed");
+        d.tabs.forEach(function (t) {
+          sub.appendChild(opfNavButton(t.id, t.label, PAGE_WORDS[t.id] || "", t.num || PAGE_NUMS[t.id], true));
+        });
+        nav.appendChild(sub);
+        return;
+      }
+      var label = p ? p.label : id;
+      nav.appendChild(opfNavButton(id, label, PAGE_WORDS[id] || "", PAGE_NUMS[id], false));
     });
   });
   rail.appendChild(nav);
@@ -467,10 +550,10 @@ function buildShell(){
   stage.appendChild(rail);
 
   var canvas = opfEl("main", "opf-canvas");
-  // 过渡期：命定系统页内子标签栏（新视觉下由 src/styles 的 #opf-subbar 过渡样式承接）
+  // 命定系统页内横向子标签栏：桌面端由 CSS 隐藏（rail 已有父子 submenu），手机/窄屏保持显示。
+  // 不再写内联 display，可见性全走 .is-visible 类，避免内联样式压过媒体查询。
   var subbar = opfEl("div", "");
   subbar.id = "opf-subbar";
-  subbar.style.display = "none";
   canvas.appendChild(subbar);
   var pages = document.createElement("div");
   pages.id = "opf-pages";
@@ -570,8 +653,9 @@ function renderSubbar(activeId) {
   var sb = getEl("opf-subbar"); if (!sb) return;
   sb.textContent = "";
   var d = domainOfPage(activeId);
-  if (!d) { sb.style.display = "none"; return; }
-  sb.style.display = "";
+  // 可见性交给 CSS：默认（桌面宽屏）隐藏，07-mobile 的两通道强制显示
+  if (!d) { sb.classList.remove("is-visible"); return; }
+  sb.classList.add("is-visible");
   var slabel = document.createElement("span"); slabel.className = "opf-subbar-label"; slabel.textContent = d.label;
   sb.appendChild(slabel);
   d.tabs.forEach(function (t) {
@@ -609,16 +693,9 @@ function switchPage(id, force){
     d.classList.toggle("active", on);
     d.classList.toggle("is-active", on);
   });
-  // 左侧 rail 高亮：领域入口在其任一子页都保持高亮；命定子页各自高亮
-  var nav = getEl("opf-nav");
-  if (nav) [].forEach.call(nav.children, function (t) {
-    if (!t.id || t.id.indexOf("opf-tab-") !== 0) return;
-    var tid = String(t.id).replace(/^opf-tab-/, "");
-    var dn = domainByNav(tid);
-    var on = (t.id === "opf-tab-" + id) || !!(dn && dn.pages.indexOf(id) >= 0);
-    t.classList.toggle("is-active", on);
-    t.classList.toggle("active", on);
-  });
+  // 左侧 rail 高亮：父项只挂 is-branch-active（绝不挂 is-active），子项各自挂 is-active；
+  // 进入领域任一子页时对应 .opf-submenu 自动展开。
+  opfSyncNavState(id);
   renderSubbar(id);
   try { opfHudRefresh(); } catch (e) { opfErr("hud refresh", e); }
   try { renderProjList(); } catch (e) { opfErr("renderProjList", e); }

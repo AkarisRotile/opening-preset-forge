@@ -257,23 +257,21 @@ function shxRenderMsgs() {
   shxInit();
   box.textContent = '';
   if (!ST.shx.msgs.length) {
-    var d = document.createElement('div'); d.className = 'opf-dim';
-    d.textContent = '还没有开始。她是「大图书馆」的司书，此刻与你并肩站在书库外，一起看这个世界——你可以问她任何事，也可以让她去翻某一卷。';
-    box.appendChild(d); return;
+    box.appendChild(opfUiEmpty({
+      title: '还没有开始',
+      desc: '她是「大图书馆」的司书，此刻与你并肩站在书库外，一起看这个世界——你可以问她任何事，也可以让她去翻某一卷。'
+    }));
+    return;
   }
   ST.shx.msgs.forEach(function (m) {
-    var row = document.createElement('div');
-    row.className = 'opf-shx-msg ' + (m.role === 'user' ? 'me' : 'her');
-    var who = document.createElement('div'); who.className = 'opf-shx-who';
-    who.textContent = (m.role === 'user' ? (String(shxCfg().userName || '').trim() || '旅人') : shxCfg().herName) + '　' + new Date(m.ts || Date.now()).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-    var body = document.createElement('div'); body.className = 'opf-shx-text'; body.textContent = m.text;
-    row.appendChild(who); row.appendChild(body);
+    var isUser = m.role === 'user';
+    var who = (isUser ? (String(shxCfg().userName || '').trim() || '旅人') : shxCfg().herName)
+      + '　' + new Date(m.ts || Date.now()).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    var foot = null;
     if (m.hits && m.hits.length) {
-      var h = document.createElement('div'); h.className = 'opf-dim';
-      h.textContent = '↳ 本轮引用回忆 ' + m.hits.length + ' 条：' + m.hits.map(function (x) { return x.score.toFixed(2); }).join(' / ');
-      row.appendChild(h);
+      foot = ['↳ 本轮引用回忆 ' + m.hits.length + ' 条：' + m.hits.map(function (x) { return x.score.toFixed(2); }).join(' / ')];
     }
-    box.appendChild(row);
+    box.appendChild(opfUiDialogue({ user: isUser, speaker: who, text: m.text, foot: foot }));
   });
   box.scrollTop = box.scrollHeight;
 }
@@ -347,6 +345,10 @@ async function shxCompress(silent) {
   } catch (e) { if (!silent) toast('压缩失败：' + (e && e.message ? e.message : e), 'error'); }
   finally { opfFinishTask(task); renderRunButtons(); }
 }
+function shxSetHeroStat(text) {
+  var stat = getEl('opf-shx-herostat');
+  if (stat) stat.textContent = text;
+}
 async function shxRenderMem() {
   var box = getEl('opf-shx-mem'); if (!box) return;
   try {
@@ -356,7 +358,11 @@ async function shxRenderMem() {
     var archived = msgs.filter(function (m) { return m.archived; }).length;
     box.textContent = '记忆条目 ' + mems.length + ' 条 ｜ 原文 ' + msgs.length + ' 条（其中已归档 ' + archived + '）｜ 本地向量 ' + vecs.length + ' 个'
       + (mems.length ? '\n' + mems.slice(-3).map(function (m) { return '· ' + String(m.text).split('\n')[0]; }).join('\n') : '');
-  } catch (e) { box.textContent = '读取本地记忆失败：' + (e && e.message ? e.message : e); }
+    shxSetHeroStat('记忆 ' + mems.length + ' 条 ｜ 向量 ' + vecs.length + ' 个 ｜ 检索 ' + (shxCfg().model ? '就绪' : '未配置'));
+  } catch (e) {
+    box.textContent = '读取本地记忆失败：' + (e && e.message ? e.message : e);
+    shxSetHeroStat('记忆库读取失败');
+  }
 }
 async function shxLoadHistory() {
   shxInit();
@@ -384,42 +390,61 @@ async function shxClearAll() {
   } catch (e) { toast('清空失败：' + (e && e.message ? e.message : e), 'error'); }
 }
 // ---------- 页面 ----------
-var SHX_HTML = '<div class="opf-char-wrap"><div class="opf-sec-label">✦ 与始弦聊天 · 一起旁观世界书</div>'
-  + '<div class="opf-dim">她是你在大图书馆的司书，也是同伴：一起看这部世界书描绘的世界，随时翻书查证。本面板<b>完全独立</b>——自有的称呼、自有的世界书选择、自有存储（消息/记忆/向量存在本机 IndexedDB），不写酒馆聊天记录、不触及其它板块。</div>'
-  + '<div class="opf-shx-cfg">'
-  + '<label class="opf-opt">你的名字<input id="opf-shx-user" class="opf-ref-input" placeholder="本面板专属称呼"></label>'
-  + '<label class="opf-opt">她的自称<input id="opf-shx-her" class="opf-ref-input" placeholder="始弦"></label>'
-  + '<label class="opf-opt">世界书来源<select id="opf-shx-wbmode" class="opf-ref-input"><option value="panel">面板内选书</option><option value="active">酒馆激活书</option></select></label>'
-  + '<label class="opf-opt">注入上限<input id="opf-shx-cap" class="opf-num" type="number" min="2000" max="60000" step="1000"></label>'
-  + '</div>'
-  + '<div class="opf-shx-cfg">'
-  + '<label class="opf-opt">向量接口<input id="opf-shx-base" class="opf-ref-input" placeholder="https://api.example.com/v1"></label>'
-  + '<label class="opf-opt">密钥<input id="opf-shx-key" class="opf-ref-input" type="password" placeholder="只存在本机设置里"></label>'
-  + '<label class="opf-opt">向量模型<select id="opf-shx-model" class="opf-ref-input"><option value="">（未选择）</option></select></label>'
-  + '<button type="button" class="opf-btn ghost" id="opf-shx-models">🔌 读取模型列表</button>'
-  + '<label class="opf-opt">检索条数<input id="opf-shx-topk" class="opf-num" type="number" min="1" max="20" step="1"></label>'
-  + '<label class="opf-opt">相似度阈值<input id="opf-shx-thr" class="opf-num" type="number" min="0" max="1" step="0.05"></label>'
-  + '<label class="opf-opt">窗口轮数<input id="opf-shx-win" class="opf-num" type="number" min="2" max="40" step="1"></label>'
-  + '</div>'
-  + '<div class="opf-char-tools"><button type="button" class="opf-btn ghost" id="opf-shx-wbfile">📚 导入世界书文件</button><button type="button" class="opf-btn ghost" id="opf-shx-wbactive">🔗 快照酒馆激活书</button><button type="button" class="opf-btn ghost" id="opf-shx-wbclear">🗑 清空本面板书目</button><button type="button" class="opf-btn ghost" id="opf-shx-compress">🧠 压缩为记忆条目</button><button type="button" class="opf-btn ghost" id="opf-shx-export">⧉ 导出记忆</button><button type="button" class="opf-btn ghost" id="opf-shx-clear">🗑 清空对话与记忆</button></div>'
+var SHX_HTML = '<header class="opf-hero" data-opf="hero">'
+  + '<div class="opf-hero-title-wrap"><span class="opf-hero-num">06</span><div><h1 class="opf-hero-title">与始弦对谈</h1>'
+  + '<div class="opf-hero-sub"><span id="opf-shx-herostat">记忆 · 向量：读取中…</span></div></div></div>'
+  + '<div class="opf-hero-tools">'
+  + '<button type="button" class="opf-btn" id="opf-shx-wbfile"><span>📚 导入世界书文件</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-wbactive"><span>🔗 快照酒馆激活书</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-wbclear"><span>🗑 清空本面板书目</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-compress"><span>🧠 压缩为记忆条目</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-shx-export"><span>⧉ 导出记忆</span></button>'
+  + '<button type="button" class="opf-btn is-danger" id="opf-shx-clear"><span>🗑 清空对话与记忆</span></button>'
+  + '</div></header>'
+  + '<section class="opf-chat-stage" id="opf-shx-log" aria-live="polite"></section>'
+  + '<div class="opf-composer"><textarea id="opf-shx-input" class="opf-textarea" placeholder="对她说点什么（Enter 发送 / Shift+Enter 换行）"></textarea>'
+  + '<button type="button" class="opf-cta" id="opf-shx-send">▶ 发送</button></div>'
   + '<div class="opf-dim" id="opf-shx-status">就绪</div>'
-  + '<div class="opf-shx-log" id="opf-shx-log"></div>'
-  + '<div class="opf-char-tools"><textarea id="opf-shx-input" class="opf-char-input" placeholder="对她说点什么（Enter 发送 / Shift+Enter 换行）"></textarea></div>'
-  + '<div class="opf-char-tools"><button type="button" class="opf-btn primary" id="opf-shx-send">▶ 发送</button></div>'
-  + '<div class="opf-sec"><div class="opf-sec-label">本面板世界书（独立选择，与其它板块无关）</div><div class="opf-dim" id="opf-shx-books">尚未载入</div><input id="opf-shx-wbfilter" class="opf-ref-input" placeholder="搜索条目…"><div class="opf-shx-wblist" id="opf-shx-wblist"></div></div>'
-  + '<div class="opf-sec"><div class="opf-sec-label">本地记忆</div><pre id="opf-shx-mem" class="opf-box opf-char-report">读取中…</pre></div></div>';
+  + '<section class="opf-sheet" data-opf="sheet">'
+  + '<div class="opf-ribbon">对谈设置</div><div class="opf-ribbon-meta">本面板独立 · 存本机</div>'
+  + '<div class="opf-dim">本面板完全独立：自有称呼、自有世界书选择、自有存储（消息/记忆/向量存在本机 IndexedDB），不写酒馆聊天记录、不触及其它板块。</div>'
+  + '<div class="opf-form-grid">'
+  + '<label class="opf-field"><span class="opf-field-label">你的名字</span><input id="opf-shx-user" class="opf-input" placeholder="本面板专属称呼"></label>'
+  + '<label class="opf-field"><span class="opf-field-label">她的自称</span><input id="opf-shx-her" class="opf-input" placeholder="始弦"></label>'
+  + '<label class="opf-field"><span class="opf-field-label">世界书来源</span><select id="opf-shx-wbmode" class="opf-select"><option value="panel">面板内选书</option><option value="active">酒馆激活书</option></select></label>'
+  + '<label class="opf-field"><span class="opf-field-label">注入上限（字符）</span><input id="opf-shx-cap" class="opf-input" type="number" min="2000" max="60000" step="1000"></label>'
+  + '<label class="opf-field"><span class="opf-field-label">向量接口</span><input id="opf-shx-base" class="opf-input" placeholder="https://api.example.com/v1"></label>'
+  + '<label class="opf-field"><span class="opf-field-label">密钥</span><input id="opf-shx-key" class="opf-input" type="password" placeholder="只存在本机设置里"></label>'
+  + '<div class="opf-field"><span class="opf-field-label">向量模型</span><select id="opf-shx-model" class="opf-select"><option value="">（未选择）</option></select><button type="button" class="opf-btn" id="opf-shx-models"><span>🔌 读取模型列表</span></button></div>'
+  + '<label class="opf-field"><span class="opf-field-label">检索条数</span><input id="opf-shx-topk" class="opf-input" type="number" min="1" max="20" step="1"></label>'
+  + '<label class="opf-field"><span class="opf-field-label">相似度阈值</span><input id="opf-shx-thr" class="opf-input" type="number" min="0" max="1" step="0.05"></label>'
+  + '<label class="opf-field"><span class="opf-field-label">窗口轮数</span><input id="opf-shx-win" class="opf-input" type="number" min="2" max="40" step="1"></label>'
+  + '</div></section>'
+  + '<details class="opf-cassette" data-opf="cassette">'
+  + '<summary><span class="opf-cassette-title"><span class="opf-cassette-arrow">▶</span> 本面板世界书</span><span class="opf-chips"><span class="opf-chip"><span>独立选择</span></span></span></summary>'
+  + '<div class="opf-cassette-body">'
+  + '<div class="opf-dim" id="opf-shx-books">尚未载入</div>'
+  + '<input id="opf-shx-wbfilter" class="opf-search" type="search" placeholder="搜索条目…" aria-label="搜索世界书条目">'
+  + '<div class="opf-list" id="opf-shx-wblist"></div>'
+  + '</div></details>'
+  + '<details class="opf-cassette" data-opf="cassette">'
+  + '<summary><span class="opf-cassette-title"><span class="opf-cassette-arrow">▶</span> 本地记忆</span></summary>'
+  + '<div class="opf-cassette-body"><pre id="opf-shx-mem" class="opf-code">读取中…</pre></div></details>';
 function renderShxWb() {
   var box = getEl('opf-shx-wblist'); if (!box) return;
   var filt = String((getEl('opf-shx-wbfilter') || {}).value || '').trim().toLowerCase();
   box.textContent = '';
   var shown = SHX_WB.entries.filter(function (e) { return !filt || (e.comment + ' ' + e.key).toLowerCase().indexOf(filt) >= 0; }).slice(0, 300);
   shown.forEach(function (e) {
-    var row = document.createElement('label'); row.className = 'opf-wi-row';
+    var row = document.createElement('label'); row.className = 'opf-list-item';
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!e.sel;
     cb.addEventListener('change', function () { e.sel = this.checked; });
-    var t = document.createElement('span'); t.className = 'opf-dim';
-    t.textContent = (e.constant ? '★ ' : '') + (e.comment || e.key || '(无注释)');
-    row.appendChild(cb); row.appendChild(t); box.appendChild(row);
+    var main = document.createElement('div'); main.className = 'opf-list-main';
+    var t = document.createElement('div'); t.className = 'opf-list-title';
+    t.textContent = e.comment || e.key || '(无注释)';
+    main.appendChild(t); row.appendChild(cb); row.appendChild(main);
+    if (e.constant) { var tag = document.createElement('span'); tag.className = 'opf-tag'; tag.textContent = '★ 常驻'; row.appendChild(tag); }
+    box.appendChild(row);
   });
   if (!shown.length) { var d = document.createElement('div'); d.className = 'opf-dim'; d.textContent = SHX_WB.entries.length ? '没有匹配的条目' : '尚未载入世界书：点上方「导入世界书文件」或「快照酒馆激活书」'; box.appendChild(d); }
   else if (SHX_WB.entries.length > 300) { var m = document.createElement('div'); m.className = 'opf-dim'; m.textContent = '（仅显示前 300 条，用搜索缩小范围）'; box.appendChild(m); }

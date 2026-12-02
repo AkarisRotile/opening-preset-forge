@@ -313,7 +313,47 @@ var DEST_KNOWN_CORES = ['梅林核心', '唐吉坷德核心', '奶龙核心', '�
 var DEST_KNOWN_SYSNAMES = ['命定之诗', '铁王冠', '白祷', '银钥之门', '飞鸟之诗', '他者之眼', '命运的舞台监导', '奶人之契', '命定之书', '九十九夜梦', 'user_system'];
 var DEST_KNOWN_TAGS = ['nailong', 'giraffe', 'Foreigner', 'Foreigner_alter', 'lilith', 'xianzu', 'dalian'];
 var DEST_SLOT_ORDER = ['系统名', '系统核心名', '系统核心', 'fp定义', '爆料风格', '登神长阶系统优势', '生命层级成长系统优势', '技能获取系统优势', '经验值获取系统优势', '复活机制'];
-var DEST_HTML = '<div class="opf-char-wrap opf-2col"><div class="opf-col opf-col-a"><div class="opf-sec-label">✦ 命定系统工坊 · 分段式生成（产出世界书「命定系统」核心条目）</div><div class="opf-dim">分段写命定系统核心，产出世界书条目。</div><label id="opf-dest-ejswrap"><input type="checkbox" id="opf-dest-ejs"> 🧬 进阶（可选）：EJS 重型核心 —— 如果你不知道EJS是怎样工作的，且你手头没有其他可用AI工具，不要启用本条目</label><textarea id="opf-dest-demand" class="opf-char-input" placeholder="写谁的核心？例：以《Fate/Grand Order》的梅林为原型做一版二创核心；或：围绕“赌徒的骰子”做一个原创命定系统，赌注越大 FP 越多……"></textarea><textarea id="opf-dest-ref" class="opf-char-input" placeholder="（可选）参考文本：原型描述 / 已有核心片段（可作为骨架改造对象）/ 世界书片段，将作为参考注入"></textarea><input id="opf-dest-author" class="opf-char-input" placeholder="署名（写进条目注释名，例如：北游 / H一串 / 你的ID；留空则写“未署名”）"><div class="opf-char-tools"><button type="button" class="opf-btn primary" id="opf-dest-run">▶ 分段初稿</button><button type="button" class="opf-btn ghost" id="opf-dest-link">⚔ 交火梳理</button><button type="button" class="opf-btn primary" id="opf-dest-final">🎁 脚本封装</button><button type="button" class="opf-btn ghost" id="opf-dest-reviewbtn">🔎 AI 检查</button><button type="button" class="opf-btn ghost" id="opf-dest-finalai">🧠 AI 整合（备用）</button><button type="button" class="opf-btn ghost" id="opf-dest-lint">🔎 重新自检</button><button type="button" class="opf-btn ghost" id="opf-dest-clean">🧹 去装饰</button><button type="button" class="opf-btn ghost" id="opf-dest-std">📐 标准速查</button><button type="button" class="opf-btn ghost" id="opf-dest-ejsstd">🧬 EJS 速查</button><button type="button" class="opf-btn ghost" id="opf-dest-new">🗑 新核心</button><button type="button" class="opf-btn ghost" id="opf-dest-undo" disabled>↩ 撤销上次改动</button></div></div><div class="opf-col opf-col-b"><pre id="opf-dest-standard" class="opf-box opf-char-report" style="display:none">尚未展开</pre><pre id="opf-dest-ejsstandard" class="opf-box opf-char-report" style="display:none">尚未展开</pre><div id="opf-dest-steps"></div><div class="opf-sec"><div class="opf-sec-label">AI 检查报告（只审校不改写：修改一律回到分段，再由脚本重新拼装）</div><pre id="opf-dest-reviewbox" class="opf-box opf-char-report">尚未检查</pre><div id="opf-dest-review"></div></div><div class="opf-sec"><div class="opf-sec-label">交火梳理报告</div><pre id="opf-dest-report" class="opf-box opf-char-report">尚未梳理</pre></div><div class="opf-out"><div class="opf-sec-label">最终稿件（YAML 框架 + 条目正文）</div><div class="opf-dim" id="opf-dest-outnote"></div><pre id="opf-dest-out" class="opf-box">尚未封装</pre><div class="opf-char-copyrow"><button type="button" class="opf-btn ghost" id="opf-dest-copy">⧉ 复制条目正文</button><button type="button" class="opf-btn ghost" id="opf-dest-metacopy">⧉ 复制完整 YAML</button></div><div class="opf-sec"><div class="opf-sec-label">附：可选扩展（命运抽卡等——属于独立条目，不并入正文）</div><pre id="opf-dest-extras" class="opf-box opf-char-report" style="display:none">（空）</pre><div class="opf-char-copyrow"><button type="button" class="opf-btn ghost" id="opf-dest-extracopy">⧉ 复制可选扩展</button></div></div></div></div></div>';
+var DEST_HTML = '<header class="opf-hero">'
+  + '<div class="opf-hero-title-wrap"><span class="opf-hero-num">04.1</span><div><h1 class="opf-hero-title">命定核心工坊</h1><div class="opf-hero-sub" id="opf-dest-sub">7 段 · 基础模式 · 待开始</div></div></div>'
+  + '<div class="opf-hero-tools">'
+  + '<button type="button" class="opf-btn" id="opf-dest-std"><span>📐 标准速查</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-ejsstd"><span>🧬 EJS 速查</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-new"><span>🗑 新核心</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-undo" disabled><span>↩ 撤销上次改动</span></button>'
+  + '</div></header>'
+  + '<div class="opf-asymmetric">'
+  + '<div class="opf-sheet">'
+  + '<div class="opf-ribbon">命定核心 · 分段创作</div>'
+  + '<div class="opf-ribbon-meta" id="opf-dest-metastat">基础模式 · 7 段</div>'
+  + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-demand">写谁的核心？</label><textarea id="opf-dest-demand" class="opf-textarea" placeholder="写谁的核心？例：以《Fate/Grand Order》的梅林为原型做一版二创核心；或：围绕“赌徒的骰子”做一个原创命定系统，赌注越大 FP 越多……"></textarea></div>'
+  + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-ref">（可选）参考文本</label><textarea id="opf-dest-ref" class="opf-textarea" placeholder="（可选）参考文本：原型描述 / 已有核心片段（可作为骨架改造对象）/ 世界书片段，将作为参考注入"></textarea></div>'
+  + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-author">署名</label><input id="opf-dest-author" class="opf-input" placeholder="署名（写进条目注释名，例如：北游 / H一串 / 你的ID；留空则写“未署名”）"></div>'
+  + '<div class="opf-field"><label class="opf-switch" id="opf-dest-ejswrap"><input type="checkbox" id="opf-dest-ejs"> 🧬 进阶（可选）：EJS 重型核心</label><div class="opf-dim">不确定 EJS 是怎么工作的、手头又没有其他可用 AI 工具，就别开——直连主 API 的模式不执行世界书 EJS，生成期看不到渲染结果。</div></div>'
+  + '<div class="opf-actions"><button type="button" class="opf-cta" id="opf-dest-run">▶ 分段初稿</button><button type="button" class="opf-cta" id="opf-dest-final">🎁 脚本封装</button></div>'
+  + '<div class="opf-actions">'
+  + '<button type="button" class="opf-btn" id="opf-dest-link"><span>⚔ 交火梳理</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-reviewbtn"><span>🔎 AI 检查</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-lint"><span>🔎 重新自检</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-clean"><span>🧹 去装饰</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-finalai"><span>🧠 AI 整合（备用）</span></button>'
+  + '</div>'
+  + '</div>'
+  + '<div>'
+  + '<div class="opf-seg-list" id="opf-dest-steps"></div>'
+  + '<div class="opf-sheet is-secondary">'
+  + '<div class="opf-ribbon">OUTPUT // 产出</div>'
+  + '<div class="opf-ribbon-meta">READONLY · 脚本拼装</div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">最终稿件（YAML 框架 + 条目正文）</div><div class="opf-dim" id="opf-dest-outnote"></div><pre id="opf-dest-out" class="opf-code">尚未封装</pre><div class="opf-actions"><button type="button" class="opf-btn" id="opf-dest-copy"><span>⧉ 复制条目正文</span></button><button type="button" class="opf-btn" id="opf-dest-metacopy"><span>⧉ 复制完整 YAML</span></button></div></div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">AI 检查报告（只审校不改写：修改一律回到分段，再由脚本重新拼装）</div><pre id="opf-dest-reviewbox" class="opf-code">尚未检查</pre><div id="opf-dest-review"></div></div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">交火梳理报告</div><pre id="opf-dest-report" class="opf-code">尚未梳理</pre></div>'
+  + '<div class="opf-sec"><div class="opf-sec-label">附：可选扩展（命运抽卡等——属于独立条目，不并入正文）</div><pre id="opf-dest-extras" class="opf-code" style="display:none">（空）</pre><div class="opf-actions"><button type="button" class="opf-btn" id="opf-dest-extracopy"><span>⧉ 复制可选扩展</span></button></div></div>'
+  + '</div>'
+  + '</div>'
+  + '</div>'
+  + '<details class="opf-cassette">'
+  + '<summary><span class="opf-cassette-title"><span class="opf-cassette-arrow">▶</span> 速查参考 · 标准骨架 / EJS 规范</span><span class="opf-chips"><span class="opf-chip">STANDARD</span><span class="opf-chip">EJS</span></span></summary>'
+  + '<div class="opf-cassette-body"><pre id="opf-dest-standard" class="opf-code" style="display:none">尚未展开</pre><pre id="opf-dest-ejsstandard" class="opf-code" style="display:none">尚未展开</pre></div>'
+  + '</details>';
 
 function destInit(){
   ST.dest = ST.dest || { demand: '', ref: '', author: '', segs: {}, status: {}, report: '', out: '', body: '', meta: '', outNote: [], ejs: false, _inited: false, asmInfo: null, review: '', reviewIssues: [] };
@@ -360,6 +400,7 @@ function toggleDestEjsStandard(){
   var open = box.style.display !== 'none';
   box.textContent = open ? '尚未展开' : DEST_EJS_STANDARD;
   box.style.display = open ? 'none' : 'block';
+  if (!open && box.closest) { var det = box.closest('details'); if (det) det.open = true; }
 }
 // 任务块（人设与头部四段走 sxHead()，不在这里拼）
 function destSystemContent(){
@@ -386,53 +427,70 @@ function destSetSeg(pid, st){ ST.dest.status[pid] = st; destSetSegUi(pid, st); d
 function destSetSegUi(pid, st){
   var row = getEl('opf-dph-' + pid); if (!row || !ST.dest) return;
   row.setAttribute('data-st', st);
-  var dot = row.querySelector('.opf-dot');
-  if (dot) dot.textContent = st === 'run' ? '◌' : (st === 'ok' ? '✓' : (st === 'err' ? '✕' : '·'));
   var has = !!(ST.dest.segs && ST.dest.segs[pid]);
+  if (has) row.classList.add('is-filled'); else row.classList.remove('is-filled');
+  var tag = row.querySelector('.opf-seg-ctrl .opf-tag');
+  if (tag) {
+    tag.textContent = has ? '已生成' : '未填写';
+    tag.className = 'opf-tag' + (st === 'err' ? ' is-danger' : (has ? ' is-ok' : ' is-warn'));
+  }
   var inp = row.querySelector('.opf-ref-input'); var b1 = row.querySelector('.opf-ref-do'); var b2 = row.querySelector('.opf-ref-sug');
   if (inp) inp.disabled = !has || !!ST.running;
   if (b1) b1.disabled = !has || !!ST.running;
   if (b2) b2.disabled = !has || !!ST.running;
-  var tag = row.querySelector('.opf-ref-tag');
-  if (tag) tag.textContent = has ? '可定点修改（其它分段冻结）' : '先跑出本段后可精修';
+  var refTag = row.querySelector('.opf-ref-tag');
+  if (refTag) refTag.textContent = has ? '可定点修改（其它分段冻结）' : '先跑出本段后可精修';
+  destUpdateMeta();
+}
+function destUpdateMeta(){
+  destInit();
+  var segs = destSegs(), done = 0;
+  segs.forEach(function (s) { if (ST.dest.segs && ST.dest.segs[s.id]) done++; });
+  var phase = ST.running ? '生成中' : (done === 0 ? '待开始' : (done >= segs.length ? '分段完成' : '分段进行中'));
+  var sub = getEl('opf-dest-sub');
+  if (sub) sub.textContent = segs.length + ' 段 · ' + (ST.dest.ejs ? 'EJS 模式' : '基础模式') + ' · ' + done + '/' + segs.length + ' 已生成 · ' + phase;
+  var meta = getEl('opf-dest-metastat');
+  if (meta) meta.textContent = (ST.dest.ejs ? 'EJS 模式' : '基础模式') + ' · ' + done + '/' + segs.length + ' 已生成';
 }
 function renderDestSegOut(pid){ var pre = ST.destEls && ST.destEls[pid]; if (pre) pre.textContent = (ST.dest.segs && ST.dest.segs[pid]) || '（本段内容显示在这里，点击标题展开/收起）'; }
 function renderDestSteps(){
   var box = getEl('opf-dest-steps'); if (!box) return;
   destInit();
   box.textContent = '';
+  ST.destEls = ST.destEls || {};
   destSegs().forEach(function (s, i) {
-    var row = document.createElement('div'); row.className = 'opf-step'; row.setAttribute('data-st', ST.dest.status[s.id] || 'wait'); row.id = 'opf-dph-' + s.id;
-    var head = document.createElement('div'); head.className = 'opf-step-head';
-    var idx = document.createElement('span'); idx.className = 'opf-idx'; idx.textContent = String(i + 1);
-    var dot = document.createElement('span'); dot.className = 'opf-dot'; dot.textContent = '·';
-    var ttl = document.createElement('span'); ttl.className = 'opf-step-title'; ttl.textContent = s.title;
-    var sub = document.createElement('span'); sub.className = 'opf-step-sub'; sub.textContent = s.short;
-    var btn = document.createElement('button'); btn.className = 'opf-step-act'; btn.type = 'button'; btn.textContent = '重跑本段及后续'; btn.title = '从本段重新生成到结尾（覆盖本段及后续内容）';
-    btn.addEventListener('click', function (ev) { ev.stopPropagation(); runDestFrom(s.id); });
-    head.appendChild(idx); head.appendChild(dot); head.appendChild(ttl); head.appendChild(sub); head.appendChild(btn);
-    head.addEventListener('click', function () { row.classList.toggle('open'); });
-    row.appendChild(head);
-    var body = document.createElement('div'); body.className = 'opf-step-body';
-    var pre = document.createElement('pre'); pre.textContent = '（本段内容显示在这里，点击标题展开/收起）';
-    body.appendChild(pre);
+    var filled = !!(ST.dest.segs && ST.dest.segs[s.id]);
+    var st = ST.dest.status[s.id] || (filled ? 'ok' : 'wait');
+    var pre = document.createElement('pre'); pre.className = 'opf-code';
+    pre.textContent = filled ? ST.dest.segs[s.id] : '（本段内容显示在这里，点击标题展开/收起）';
     ST.destEls[s.id] = pre;
-    row.appendChild(body);
-    var ref = document.createElement('div'); ref.className = 'opf-step-ref';
-    var tag = document.createElement('span'); tag.className = 'opf-ref-tag'; tag.textContent = '先跑出本段后可精修';
+    var tag = document.createElement('span'); tag.className = 'opf-ref-tag'; tag.textContent = filled ? '可定点修改（其它分段冻结）' : '先跑出本段后可精修';
     var chips = document.createElement('div'); chips.id = 'opf-ref-chips-d' + s.id;
-    var r1 = document.createElement('div'); r1.className = 'opf-step-ref-row';
-    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'opf-ref-input'; inp.placeholder = '定点修改指令（只改这一段）…'; inp.disabled = true;
-    var doB = document.createElement('button'); doB.type = 'button'; doB.className = 'opf-step-act opf-ref-do'; doB.textContent = '定点修改本段'; doB.disabled = true;
-    var sug = document.createElement('button'); sug.type = 'button'; sug.className = 'opf-step-act opf-ref-sug'; sug.textContent = '该段建议'; sug.disabled = true;
+    var refine = document.createElement('div'); refine.className = 'opf-seg-refine';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'opf-ref-input'; inp.placeholder = '定点修改指令（只改这一段）…'; inp.disabled = !filled;
+    var doB = document.createElement('button'); doB.type = 'button'; doB.className = 'opf-btn opf-ref-do'; var doS = document.createElement('span'); doS.textContent = '定点修改本段'; doB.appendChild(doS); doB.disabled = !filled;
+    var sug = document.createElement('button'); sug.type = 'button'; sug.className = 'opf-btn opf-ref-sug'; var sugS = document.createElement('span'); sugS.textContent = '该段建议'; sug.appendChild(sugS); sug.disabled = !filled;
     doB.addEventListener('click', function (ev) { ev.stopPropagation(); refineDestSeg(s.id, inp.value); });
     sug.addEventListener('click', function (ev) { ev.stopPropagation(); suggestDestDir(s.id); });
-    r1.appendChild(inp); r1.appendChild(doB); r1.appendChild(sug);
-    ref.appendChild(tag); ref.appendChild(chips); ref.appendChild(r1);
-    row.appendChild(ref);
-    box.appendChild(row);
-    if (ST.dest.segs[s.id]) { renderDestSegOut(s.id); destSetSegUi(s.id, ST.dest.status[s.id] || 'ok'); }
+    refine.appendChild(inp); refine.appendChild(doB); refine.appendChild(sug);
+    var seg = opfUiSegment({
+      id: 'opf-dph-' + s.id,
+      idx: String(i + 1),
+      title: s.title,
+      hint: s.short,
+      tag: filled ? '已生成' : '未填写',
+      tagTone: filled ? 'ok' : 'warn',
+      filled: filled,
+      action: { label: '重跑本段及后续', title: '从本段重新生成到结尾（覆盖本段及后续内容）', onClick: function () { runDestFrom(s.id); } },
+      body: [pre, tag, chips, refine],
+      open: st === 'run'
+    });
+    seg.setAttribute('data-st', st);
+    box.appendChild(seg);
+    if (filled) renderDestSegOut(s.id);
+    destSetSegUi(s.id, st);
   });
+  destUpdateMeta();
 }
 function renderDestinyPage(){
   destInit();
@@ -453,6 +511,7 @@ function renderDestinyPage(){
   var ex2 = getEl('opf-dest-extras');
   if (ex2) { var hk = ST.dest.asmInfo && ST.dest.asmInfo.hooks; ex2.textContent = hk || '（本次「可选扩展」段为空或写了「无」）'; ex2.style.display = hk ? 'block' : 'none'; }
   destSegs().forEach(function (s) { renderDestSegOut(s.id); destSetSegUi(s.id, ST.dest.status[s.id] || 'wait'); });
+  destUpdateMeta();
   destUndoState();
 }
 function destNoteText(){
@@ -494,6 +553,7 @@ function toggleDestStandard(){
   var open = box.style.display !== 'none';
   box.textContent = open ? '尚未展开' : DEST_STANDARD;
   box.style.display = open ? 'none' : 'block';
+  if (!open && box.closest) { var det = box.closest('details'); if (det) det.open = true; }
 }
 function destSetAllButtons(){
   var D = ST.dest;

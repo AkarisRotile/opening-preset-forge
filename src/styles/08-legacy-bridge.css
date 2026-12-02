@@ -505,7 +505,9 @@
 #opf-shell .opf-page .opf-step-sub {
   font-size: 11.5px;
   line-height: 1.6;
-  color: var(--opf-accent-ink);
+  /* 标题条是浅色/亮色底，用 stark-ink 而非 accent-ink：
+     P5R 的 accent-ink 是 #ffffff，落在白底标题条上就是白底白字 */
+  color: var(--opf-stark-ink);
   opacity: 0.72;
 }
 
@@ -527,7 +529,7 @@
 
 #opf-shell .opf-page .opf-card-hd .opf-opt,
 #opf-shell .opf-page .opf-step-head .opf-opt {
-  color: var(--opf-accent-ink);
+  color: var(--opf-stark-ink);
 }
 
 /* 旧页标题（.opf-hero 与 2.0 的 hero 同名，这里只补旧 .opf-hero-t） */
@@ -1045,7 +1047,7 @@
   color: var(--opf-text);
 }
 
-/* 10.3 分段卡片标题条：标题/副标题强制高对比反色（accent-ink 即四主题各自的反色） */
+/* 10.3 分段卡片标题条：标题/副标题强制高对比深字（stark-ink 才对得上四主题的浅/亮标题底） */
 #opf-shell .opf-page .opf-card-hd .opf-card-t,
 #opf-shell .opf-page .opf-card-hd .opf-card-sub,
 #opf-shell .opf-page .opf-card-hd .opf-card-no,
@@ -1053,7 +1055,7 @@
 #opf-shell .opf-page .opf-step-head .opf-step-sub,
 #opf-shell .opf-page .opf-step-head .opf-idx,
 #opf-shell .opf-page .opf-step-head .opf-dot {
-  color: var(--opf-accent-ink);
+  color: var(--opf-stark-ink);
 }
 
 /* 10.4 步骤卡片正文：不透明实心底，盖住宿主背景斜线/透字 */
@@ -1075,4 +1077,25 @@
   font-size: 11.5px;
   line-height: 1.6;
   white-space: nowrap;
+}
+
+/* 10.6 分段卡片标题条里的辅助按钮（「重跑本段及后续」等，.opf-step-act 之外也可能出现
+   普通 <button>）：标题条是浅/亮底，按钮一律实心墨底 + 亮字，杜绝白底白字与青底淡字 */
+#opf-shell .opf-page .opf-step-head button,
+#opf-shell .opf-page .opf-card-hd button {
+  background-color: var(--opf-ink);
+  background-image: none;
+  color: var(--opf-stark);
+  border: 1.5px solid var(--opf-ink);
+  text-shadow: none;
+  box-shadow: none;
+}
+
+#opf-shell .opf-page .opf-step-head button:hover,
+#opf-shell .opf-page .opf-card-hd button:hover,
+#opf-shell .opf-page .opf-step-head .opf-step-act:hover,
+#opf-shell .opf-page .opf-card-hd .opf-step-act:hover {
+  background-color: var(--opf-accent);
+  border-color: var(--opf-accent);
+  color: var(--opf-accent-ink);
 }

@@ -256,3 +256,60 @@
   color: #fffef4;
   text-shadow: 0 1px 0 #000000;
 }
+
+/* ==================================================================
+   父子导航（第 2 步）：父项黑底 + 左缘明黄竖条 + 文字提亮；
+   子项选中白底黑字 + 左侧六色彩条（复用 --opf-tv-bars-v）。
+   ================================================================== */
+
+#opf-shell.opf-theme-clock .opf-submenu {
+  border-left-color: rgba(245, 204, 0, 0.45);
+}
+
+/* 父项分支激活：保持黑底卡片，左缘换成明黄实竖条，文字提亮到近白 */
+#opf-shell.opf-theme-clock .opf-cmd.is-parent.is-branch-active {
+  background: #080809;
+  color: #fffef4;
+  border: 2px solid #080809;
+  border-left: 6px solid #f5cc00;
+  box-shadow: 4px 4px 0 rgba(8, 8, 9, 0.45);
+  transform: translateX(6px);
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-parent.is-branch-active .opf-cmd-num { color: #f5cc00; }
+#opf-shell.opf-theme-clock .opf-cmd.is-parent.is-branch-active .opf-cmd-label { color: #fffef4; }
+#opf-shell.opf-theme-clock .opf-cmd-caret { color: #f5cc00; }
+
+/* 子项：比一级紧凑的黑底小卡，编号收小、标签 14px */
+#opf-shell.opf-theme-clock .opf-cmd.is-sub {
+  padding: 7px 12px;
+  border-left-width: 4px;
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-sub .opf-cmd-label {
+  font-size: 14px;
+  font-weight: 800;
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-sub .opf-cmd-num {
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+}
+
+/* 子项选中：白底黑字 + 左侧六色彩条，位移比一级收敛 */
+#opf-shell.opf-theme-clock .opf-cmd.is-sub.is-active {
+  background: #fffef4;
+  color: #080809;
+  border: 2px solid #080809;
+  border-left: 0;
+  padding: 7px 12px 7px 14px;
+  transform: translateX(8px);
+  box-shadow: 4px 4px 0 #080809;
+  z-index: 5;
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-sub.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 7px;
+  background: var(--opf-tv-bars-v);
+}
+#opf-shell.opf-theme-clock .opf-cmd.is-sub.is-active .opf-cmd-num { color: #ff2a85; }
+#opf-shell.opf-theme-clock .opf-cmd.is-sub.is-active .opf-cmd-label { color: #080809; }

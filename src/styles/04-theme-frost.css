@@ -328,3 +328,75 @@
   background: #02142b;
   color: #00e5ff;
 }
+
+/* ==================================================================
+   父子导航（第 2 步）：命定系统父项 / .opf-submenu / .is-sub 子项
+   规则放主题末尾，确保压过前面的通用 .opf-cmd 与旧 nth-of-type 阶梯。
+   ================================================================== */
+
+/* submenu 引导线改用电光青（覆盖通用 border 变量色） */
+#opf-shell.opf-theme-frost .opf-submenu {
+  border-left-color: rgba(0, 229, 255, 0.35);
+}
+
+/* 父项分支激活：纯白字 + 底部极细青线，不弹白底刀锋（绝不使用 .is-active 那套） */
+#opf-shell.opf-theme-frost .opf-cmd.is-parent.is-branch-active {
+  color: #ffffff;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.55);
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-parent.is-branch-active::before,
+#opf-shell.opf-theme-frost .opf-cmd.is-parent.is-branch-active::after {
+  opacity: 0;
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-parent.is-branch-active .opf-cmd-label {
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+}
+#opf-shell.opf-theme-frost .opf-cmd-caret { color: #9fefff; }
+
+/* 子项：小号斜体浮空青字（比一级收一档） */
+#opf-shell.opf-theme-frost .opf-cmd.is-sub {
+  padding: 7px 14px 7px 12px;
+  color: rgba(160, 232, 255, 0.82);
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-sub .opf-cmd-label {
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 800;
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-sub .opf-cmd-num {
+  color: rgba(0, 229, 255, 0.85);
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-sub:hover {
+  color: #ffffff;
+  transform: translateX(5px);
+}
+
+/* 子项选中：窄一圈的纯白主刃 + 电光青双层刀锋（不使用父级的大尺寸 padding/scale） */
+#opf-shell.opf-theme-frost .opf-cmd.is-sub.is-active {
+  color: #02122e;
+  padding: 7px 16px 7px 12px;
+  transform: translateX(6px) scale(1.01);
+  z-index: 5;
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-sub.is-active::before {
+  opacity: 1;
+  background: #ffffff;
+  transform: translateX(0);
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.55));
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-sub.is-active::after {
+  opacity: 1;
+  transform: translateX(0);
+  background: #00e5ff;
+}
+#opf-shell.opf-theme-frost .opf-cmd.is-sub.is-active .opf-cmd-num {
+  color: #0a49d6;
+  opacity: 1;
+}
+
+/* submenu 内部不再吃旧的 nth-of-type 弧线阶梯（旧索引是按平铺按钮算的，层级改造后已错位） */
+#opf-shell.opf-theme-frost .opf-submenu .opf-cmd,
+#opf-shell.opf-theme-frost .opf-submenu .opf-cmd:nth-of-type(n) {
+  margin-left: 0;
+  align-self: stretch;
+}

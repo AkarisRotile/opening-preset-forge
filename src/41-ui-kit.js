@@ -155,6 +155,42 @@ function opfUiSwitch(opts) {
   lab.appendChild(inp); lab.appendChild(document.createTextNode(' ' + (o.label || '')));
   return lab;
 }
+// 分段手风琴：<details class="opf-seg">，summary 里放序号/段名/说明/状态，右侧一个操作按钮
+// opts: { id, idx, title, hint, tag, tagTone, filled, open, action:{label,title,onClick}, body, onToggle }
+function opfUiSegment(opts) {
+  var o = opts || {};
+  var d = opfUiEl('details', 'opf-seg' + (o.filled ? ' is-filled' : ''));
+  d.setAttribute('data-opf', 'segment');
+  if (o.id) d.id = o.id;
+  var sum = opfUiEl('summary');
+  var head = opfUiEl('span', 'opf-seg-head');
+  if (o.idx != null) head.appendChild(opfUiEl('span', 'opf-seg-idx', o.idx));
+  head.appendChild(opfUiEl('span', 'opf-seg-title', o.title || ''));
+  if (o.hint) head.appendChild(opfUiEl('span', 'opf-seg-hint', o.hint));
+  sum.appendChild(head);
+  var ctrl = opfUiEl('span', 'opf-seg-ctrl');
+  if (o.tag) ctrl.appendChild(opfUiEl('span', 'opf-tag' + (o.tagTone ? ' is-' + o.tagTone : ''), o.tag));
+  if (o.action && o.action.label != null) {
+    var b = opfUiEl('button', 'opf-btn'); b.type = 'button'; b.setAttribute('data-opf', 'btn');
+    b.appendChild(opfUiEl('span', '', o.action.label));
+    if (o.action.title) b.title = String(o.action.title);
+    // 顶栏按钮不许连带折叠：吞掉冒泡与默认行为
+    opfUiOn(b, 'click', function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (o.action.onClick) o.action.onClick(ev);
+    });
+    ctrl.appendChild(b);
+  }
+  sum.appendChild(ctrl);
+  d.appendChild(sum);
+  var body = opfUiEl('div', 'opf-seg-body');
+  opfUiAppend(body, o.body);
+  d.appendChild(body);
+  if (o.open) d.open = true;
+  if (o.onToggle) opfUiOn(d, 'toggle', function () { o.onToggle(!!d.open); });
+  return d;
+}
 // 空状态：标题 + 说明 + 可选操作
 function opfUiEmpty(opts) {
   var o = opts || {};

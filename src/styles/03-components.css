@@ -151,6 +151,54 @@
   white-space: nowrap;
 }
 
+/* ---------------- 父子导航：领域 submenu（第 2 步） ---------------- */
+/* 子菜单容器：引导线 + 竖排，折叠时整块收起 */
+#opf-shell .opf-submenu {
+  margin: 2px 0 6px 14px;
+  padding-left: 12px;
+  border-left: 1.5px solid var(--opf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#opf-shell .opf-submenu.is-collapsed { display: none; }
+
+/* 二级命令：比一级紧凑，编号小号等宽、标签小 2~3px */
+#opf-shell .opf-cmd.is-sub {
+  padding: 7px 14px 7px 12px;
+}
+#opf-shell .opf-cmd.is-sub .opf-cmd-num {
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+  font-style: normal;
+  min-width: 30px;
+}
+#opf-shell .opf-cmd.is-sub .opf-cmd-label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* 父项 caret：轻量箭头，折叠态由主题/状态规则旋转 90deg */
+#opf-shell .opf-cmd-caret {
+  margin-left: auto;
+  padding-left: 8px;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.75;
+  transition: transform 180ms var(--opf-ease), opacity 150ms var(--opf-ease);
+  pointer-events: auto;
+}
+#opf-shell .opf-cmd.is-collapsed .opf-cmd-caret {
+  transform: rotate(-90deg);
+  opacity: 0.95;
+}
+
+/* 横向页内子标签栏：桌面端默认隐藏（rail 的父子 submenu 已承载导航），
+   手机/窄屏由 07-mobile.css 两通道强制显示。保留 DOM 与全部监听。 */
+#opf-shell #opf-subbar { display: none; }
+#opf-shell #opf-subbar.is-visible { display: none; }
+
 /* 页眉 */
 #opf-shell .opf-hero {
   display: flex;
@@ -376,9 +424,9 @@
 /* 按钮 */
 #opf-shell .opf-actions {
   display: flex;
-  align-items: center;
-  gap: 14px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   padding-top: 4px;
 }
 
@@ -391,6 +439,9 @@
   font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.06em;
+  /* 窄栏里按钮不许被压成竖排单字 */
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: transform 140ms var(--opf-ease), background-color 140ms var(--opf-ease), color 140ms var(--opf-ease), filter 140ms var(--opf-ease);
 }
@@ -402,6 +453,8 @@
   color: var(--opf-stark);
   font-size: 12.5px;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: transform 130ms var(--opf-ease), background-color 130ms var(--opf-ease), color 130ms var(--opf-ease);
 }

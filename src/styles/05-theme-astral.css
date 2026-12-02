@@ -294,3 +294,73 @@
   color: #ffffff;
   text-shadow: 0 1px 0 #000000;
 }
+
+/* ==================================================================
+   父子导航（第 2 步）：父项保持黑底白字剪纸，不翻白、不挂红星；
+   仅子项 .is-sub.is-active 才翻白底黑字剪纸 + 红星（scale 收在 1.02 内）。
+   ================================================================== */
+
+#opf-shell.opf-theme-astral .opf-submenu {
+  border-left-color: rgba(255, 255, 255, 0.55);
+}
+
+/* 父项常态/分支激活都维持黑底白字：显式压回，绝不走 .is-active 的反白 */
+#opf-shell.opf-theme-astral .opf-cmd.is-parent,
+#opf-shell.opf-theme-astral .opf-cmd.is-parent.is-branch-active {
+  color: #ffffff;
+  background: transparent;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-parent::before {
+  background: #000000;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-parent .opf-cmd-num { color: #e60012; }
+#opf-shell.opf-theme-astral .opf-cmd.is-parent .opf-cmd-label { color: #ffffff; }
+
+/* 展开态：仅右侧小红点 + 亮白硬投影，不改变剪纸底色 */
+#opf-shell.opf-theme-astral .opf-cmd.is-parent.is-branch-active {
+  filter: drop-shadow(5px 5px 0 #ffffff) drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.85));
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-parent.is-branch-active .opf-cmd-caret {
+  color: #ff3b47;
+  text-shadow: 0 0 8px rgba(230, 0, 18, 0.8);
+}
+#opf-shell.opf-theme-astral .opf-cmd-caret { color: rgba(255, 255, 255, 0.85); }
+
+/* submenu 内子项：复位 even/odd 剪纸旋转（容器化后 nth-of-type 语义已变） */
+#opf-shell.opf-theme-astral .opf-submenu .opf-cmd,
+#opf-shell.opf-theme-astral .opf-submenu .opf-cmd:nth-of-type(n) {
+  transform: rotate(-1deg) translateX(0);
+  padding: 7px 12px;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-sub .opf-cmd-label {
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 800;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-sub .opf-cmd-num {
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+}
+
+/* 只有子项选中才翻白底黑字剪纸 + 红星，位移与 scale 都比一级收敛 */
+#opf-shell.opf-theme-astral .opf-cmd.is-sub.is-active {
+  color: #000000;
+  padding: 7px 30px 7px 12px;
+  transform: rotate(-1.4deg) translateX(6px) scale(1.02);
+  filter: drop-shadow(4px 4px 0 #000000);
+  z-index: 6;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-sub.is-active::before {
+  background: #ffffff;
+  clip-path: polygon(0 5%, 100% 0, 95% 100%, 2% 95%);
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-sub.is-active::after {
+  content: '★';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%) rotate(12deg);
+  font-size: 12px;
+  color: #e60012;
+}
+#opf-shell.opf-theme-astral .opf-cmd.is-sub.is-active .opf-cmd-num { color: #e60012; }

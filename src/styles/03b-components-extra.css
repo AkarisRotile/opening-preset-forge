@@ -254,3 +254,191 @@
   #opf-shell .opf-split-list { grid-template-columns: 1fr; }
   #opf-shell .opf-list { max-height: 320px; }
 }
+
+/* =====================================================================
+   分段创作手风琴（命定核心 7/10 段 & 后续二创角色共用）
+   由 41-ui-kit 的 opfUiSegment 产出结构，本页不改一处配色
+   ===================================================================== */
+#opf-shell .opf-seg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#opf-shell .opf-seg {
+  background-color: var(--opf-sheet);
+  border: 1.5px solid var(--opf-border);
+  border-left: 4px solid var(--opf-border);
+  transition: border-color 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-seg.is-filled {
+  border-left-color: var(--opf-accent);
+}
+
+#opf-shell .opf-seg > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background-color: var(--opf-ink);
+  color: var(--opf-stark);
+  cursor: pointer;
+  user-select: none;
+}
+
+#opf-shell .opf-seg > summary::-webkit-details-marker { display: none; }
+
+#opf-shell .opf-seg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+#opf-shell .opf-seg-idx {
+  font-family: var(--opf-font-mono);
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 1px 7px;
+  background-color: var(--opf-accent);
+  color: var(--opf-accent-ink);
+  flex-shrink: 0;
+}
+
+#opf-shell .opf-seg-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--opf-stark);
+  white-space: nowrap;
+}
+
+#opf-shell .opf-seg-hint {
+  font-size: 12px;
+  color: var(--opf-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#opf-shell .opf-seg-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#opf-shell .opf-seg-body {
+  padding: 14px;
+  border-top: 1px solid var(--opf-border);
+  background-color: var(--opf-sheet-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#opf-shell .opf-seg-refine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+#opf-shell.opf-theme-minimal .opf-seg {
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#opf-shell.opf-theme-minimal .opf-seg > summary {
+  background: linear-gradient(180deg, #2d313b 0%, #22252c 100%);
+  color: #f3ead4;
+}
+
+#opf-shell#opf-shell.opf-layout-mobile .opf-seg-refine {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 820px) {
+  #opf-shell#opf-shell .opf-seg-refine { grid-template-columns: 1fr; }
+  #opf-shell#opf-shell .opf-seg-hint { display: none; }
+}
+
+
+/* =====================================================================
+   旧页公共小件（原 30-preset-ui 的 opf-legacy 内联样式迁出）
+   ③④⑤⑦⑧ 等尚未翻新的页面仍在用，统一走 token，不再依赖注入层
+   ===================================================================== */
+#opf-shell .opf-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+
+#opf-shell .opf-dir-chip {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  margin: 3px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--opf-text);
+  background-color: var(--opf-sheet-alt);
+  border: 1px solid var(--opf-border);
+  cursor: pointer;
+  transition: border-color 140ms var(--opf-ease), color 140ms var(--opf-ease);
+}
+
+#opf-shell .opf-dir-chip:hover {
+  color: var(--opf-stark);
+  border-color: var(--opf-accent);
+}
+
+#opf-shell .opf-btn.primary {
+  background-color: var(--opf-accent);
+  border-color: var(--opf-accent);
+  color: var(--opf-accent-ink);
+}
+
+#opf-shell .opf-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+#opf-shell .opf-btn.ghost {
+  background-color: transparent;
+  border-color: var(--opf-border);
+  color: var(--opf-text);
+}
+
+#opf-shell .opf-btn.ghost:hover {
+  color: var(--opf-stark);
+  border-color: var(--opf-accent);
+}
+
+#opf-shell #opf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+  color: var(--opf-text-dim);
+}
+
+#opf-shell #opf-meta .tag {
+  padding: 1px 7px;
+  border: 1px solid var(--opf-border);
+  color: var(--opf-text-dim);
+}
+
+#opf-shell #opf-meta .tag.ok {
+  border-color: var(--opf-ok);
+  color: var(--opf-ok);
+}
+
+#opf-shell #opf-meta .tag.err {
+  border-color: var(--opf-danger);
+  color: var(--opf-danger);
+}

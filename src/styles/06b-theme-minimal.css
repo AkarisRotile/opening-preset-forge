@@ -290,3 +290,47 @@
   border-color: var(--opf-accent);
   box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.14);
 }
+
+/* ==================================================================
+   父子导航（第 2 步）：父项仅提亮香槟白、无重底色块；
+   子项选中淡香槟金渐变底 + 左 3px 香槟金竖条 + 高亮文字。
+   ================================================================== */
+
+#opf-shell.opf-theme-minimal .opf-submenu {
+  border-left-color: rgba(208, 184, 130, 0.32);
+}
+
+/* 父项分支激活：只提亮文字，不加重底色块（与一级 is-active 的实金底明确区分） */
+#opf-shell.opf-theme-minimal .opf-cmd.is-parent.is-branch-active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #f3ead4;
+}
+#opf-shell.opf-theme-minimal .opf-cmd.is-parent.is-branch-active .opf-cmd-num { color: var(--opf-accent); }
+#opf-shell.opf-theme-minimal .opf-cmd.is-parent.is-branch-active .opf-cmd-label { color: #f3ead4; }
+#opf-shell.opf-theme-minimal .opf-cmd-caret { color: var(--opf-accent); }
+
+/* 子项：收窄 padding、14px 标签、11px 等宽编号 */
+#opf-shell.opf-theme-minimal .opf-cmd.is-sub {
+  padding: 7px 12px;
+}
+#opf-shell.opf-theme-minimal .opf-cmd.is-sub .opf-cmd-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+#opf-shell.opf-theme-minimal .opf-cmd.is-sub .opf-cmd-num {
+  font-family: var(--opf-font-mono);
+  font-size: 11px;
+  font-style: normal;
+}
+
+/* 子项选中：淡香槟金渐变 + 左 3px 竖条，比一级实金底更轻 */
+#opf-shell.opf-theme-minimal .opf-cmd.is-sub.is-active {
+  background: linear-gradient(90deg, rgba(227, 205, 151, 0.28) 0%, rgba(208, 184, 130, 0.14) 100%);
+  border: 1px solid rgba(208, 184, 130, 0.45);
+  box-shadow: inset 3px 0 0 var(--opf-accent);
+  color: var(--opf-stark);
+}
+#opf-shell.opf-theme-minimal .opf-cmd.is-sub.is-active .opf-cmd-num { color: var(--opf-accent); }
+#opf-shell.opf-theme-minimal .opf-cmd.is-sub.is-active .opf-cmd-label { color: #f6efdf; }
