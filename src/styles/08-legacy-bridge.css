@@ -205,9 +205,11 @@
 #opf-launcher {
   position: fixed;
   right: 22px;
-  bottom: 26px;
-  top: auto;
+  top: 42vh;
+  top: 42dvh;
+  bottom: auto;
   left: auto;
+  touch-action: none;
   z-index: 2147483000;
   display: inline-flex;
   align-items: center;
@@ -1111,8 +1113,8 @@
   }
 
   #opf-launcher {
-    right: 12px;
-    bottom: 12px;
+    right: 8px;
+    bottom: auto;
   }
 }
 

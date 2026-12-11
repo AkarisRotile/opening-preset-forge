@@ -17,27 +17,42 @@ function injectStyle(){
 // 皮肤颜色只走 CSS 变量（带简约版默认值兜底），换肤仍由 08-legacy-bridge 的主题块接管。
 var OPF_LAUNCHER_CSS = "position:fixed;z-index:2147483000;display:inline-flex;align-items:center;justify-content:center;" +
   "width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;" +
-  "padding:0;margin:0;box-sizing:border-box;line-height:1;font-size:19px;cursor:pointer;user-select:none;top:auto;left:auto;" +
+  "padding:0;margin:0;box-sizing:border-box;line-height:1;font-size:19px;cursor:pointer;user-select:none;top:42vh;top:42dvh;right:8px;bottom:auto;left:auto;touch-action:none;" +
   "background:var(--opf-la-bg,linear-gradient(160deg,#2b2f38 0%,#191b21 100%));" +
   "color:var(--opf-la-fg,#e6d19e);border:var(--opf-la-border,1px solid rgba(208,184,130,0.55));" +
   "border-radius:var(--opf-la-radius,12px);box-shadow:var(--opf-la-shadow,inset 0 1px 0 rgba(255,246,222,0.16),inset 0 0 0 3px rgba(18,19,23,0.72),0 6px 18px rgba(0,0,0,0.48));" +
   "transition:transform 160ms cubic-bezier(0.18,0.92,0.24,1),box-shadow 160ms ease,background 160ms ease,color 160ms ease,border-color 160ms ease;";
-function opfLauncherDefaultOffset(){
-  // 手机视口收窄边距（与 08-legacy-bridge.css 的 @media 块保持一致）；matchMedia 不可用时按宽屏
+// 真实可视视口尺寸：优先 visualViewport（手机上含动态工具栏收缩后的高度），回退 innerWidth/innerHeight。
+// 定位一律基于它算正像素 top——宿主给 <html> 加 transform 后 fixed 的包含块高度会塌成 0，
+// 此时任何 bottom/百分比定位都会被甩到屏外，只有绝对像素 top 安全。
+function opfViewportSize() {
+  var vv = typeof window !== "undefined" ? window.visualViewport : null;
+  var w = (vv && vv.width) || (typeof window !== "undefined" && window.innerWidth) || 800;
+  var h = (vv && vv.height) || (typeof window !== "undefined" && window.innerHeight) || 600;
+  return { w: Math.round(w), h: Math.round(h) };
+}
+// 默认位：right 留窄边距，top 用视口实高算正像素（手机取 42% 高度，桌面取距底 26px）。
+// 全程不写 bottom，避免 0 高度包含块把按钮倒扣成负 top。
+function opfApplyDefaultPos(b) {
+  if (!b) return;
+  var vp = opfViewportSize();
   var mobile = false;
   try {
     var q = (typeof OPF_MOBILE_MEDIA === "string" && OPF_MOBILE_MEDIA) ? OPF_MOBILE_MEDIA : "(max-width:820px)";
     mobile = !!(window.matchMedia && window.matchMedia(q).matches);
-  } catch (e) { mobile = false; }
-  return mobile ? { right: "12px", bottom: "12px" } : { right: "22px", bottom: "26px" };
+  } catch (e) { mobile = vp.w <= 820; }
+  var h = b.offsetHeight || 44;
+  b.style.left = "auto";
+  b.style.bottom = "auto";
+  b.style.right = mobile ? "8px" : "22px";
+  b.style.top = (mobile ? Math.round(vp.h * 0.42) : Math.max(8, vp.h - h - 26)) + "px";
 }
 function launcher(){
   if (!getEl("opf-launcher")) {
     var b = document.createElement("div");
     b.id = "opf-launcher";
     b.title = EXT_TITLE;
-    var off = opfLauncherDefaultOffset();
-    b.style.cssText = OPF_LAUNCHER_CSS + "right:" + off.right + ";bottom:" + off.bottom + ";";
+    b.style.cssText = OPF_LAUNCHER_CSS;
     b.addEventListener("click", function (e) {
       if (b._suppressClick) { b._suppressClick = false; return; }  // 拖动刚结束，吞掉这次误触
       togglePanel();
@@ -52,41 +67,30 @@ function launcher(){
     try { b.setAttribute("data-theme", (typeof opfThemeKey === "function") ? opfThemeKey() : "frost"); } catch (err) {}
     // 兜底：DOMContentLoaded 之前 body 可能还不存在，退到 documentElement，别让入口整颗丢掉
     (document.body || document.documentElement).appendChild(b);
+    // 先给正像素默认位（不依赖外部 CSS 计算），拖拽存档随后由 makeLauncherDraggable 覆盖
+    try { opfApplyDefaultPos(b); } catch (err) { opfErr("launcher default pos", err); }
     try { makeLauncherDraggable(b); } catch (err) { opfErr("launcher draggable", err); }
     try { opfLauncherGuard(); } catch (err) { opfErr("launcher guard", err); }
     opfLog("launcher mounted");
   }
   return getEl("opf-launcher");
 }
-// 回到 CSS 默认位（右下角）：清掉拖拽存档坐标，重算当前视口的边距
-function launcherResetPos(b){
-  if (!b) return;
-  var off = opfLauncherDefaultOffset();
-  b.style.left = "auto"; b.style.top = "auto";
-  b.style.right = off.right; b.style.bottom = off.bottom;
-  try { var s = getSettings(); s.lx = null; s.ly = null; saveSettings(); } catch (e) {}
-}
 // 把「上次拖到的位置」应用到入口上。单独成函数是因为入口现在可能在 ctx/store 就绪前就挂上，
 // 那时 getSettings() 还是内存默认值，等真实设置可用后要再刷一次坐标。
+// 越界只夹紧显示坐标、绝不删档：切窄屏后存档仍在，退回宽屏能恢复原坐标。返回是否命中存档。
 function launcherApplySavedPos(b){
-  if (!b) return;
+  if (!b) return false;
   var s = getSettings();
-  if (typeof s.lx === "number" && typeof s.ly === "number") {
-    var vw0 = window.innerWidth || 800, vh0 = window.innerHeight || 600;
-    var w0 = b.offsetWidth || 92, h0 = b.offsetHeight || 42;
-    var inX = s.lx >= 0 && s.lx <= Math.max(0, vw0 - w0);
-    var inY = s.ly >= 0 && s.ly <= Math.max(0, vh0 - h0);
-    if (inX && inY) {
-      b.style.right = "auto";
-      b.style.bottom = "auto";   // 不清 bottom，top+bottom 同时生效会从视口顶拉到视口底
-      b.style.left = Math.round(s.lx) + "px";
-      b.style.top = Math.round(s.ly) + "px";
-    } else {
-      // 存档坐标已经越出视口（换过屏幕/缩放过窗口）→ 丢弃，回退默认右下角
-      s.lx = null; s.ly = null;
-      try { saveSettings(); } catch (err) {}
-    }
+  if (typeof s.lx === "number" && typeof s.ly === "number" && isFinite(s.lx) && isFinite(s.ly)) {
+    var vp = opfViewportSize();
+    var w0 = b.offsetWidth || 44, h0 = b.offsetHeight || 44;
+    b.style.right = "auto";
+    b.style.bottom = "auto";
+    b.style.left = clamp(Math.round(s.lx), 0, Math.max(0, vp.w - w0)) + "px";
+    b.style.top = clamp(Math.round(s.ly), 0, Math.max(0, vp.h - h0)) + "px";
+    return true;
   }
+  return false;
 }
 // 让侧边 ✦ 悬浮入口可拖动（拖动后记住位置；纯点击仍用于开关面板）
 function makeLauncherDraggable(b){
@@ -110,10 +114,10 @@ function makeLauncherDraggable(b){
     if (!drag) return;
     var dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-    var vw = window.innerWidth || 800, vh = window.innerHeight || 600;
-    var w = b.offsetWidth || 38, h = b.offsetHeight || 38;
-    b.style.left = clamp(ox + dx, 0, Math.max(0, vw - w)) + "px";
-    b.style.top = clamp(oy + dy, 0, Math.max(0, vh - h)) + "px";
+    var vp = opfViewportSize();
+    var w = b.offsetWidth || 44, h = b.offsetHeight || 44;
+    b.style.left = clamp(ox + dx, 0, Math.max(0, vp.w - w)) + "px";
+    b.style.top = clamp(oy + dy, 0, Math.max(0, vp.h - h)) + "px";
   });
   function endDrag() {
     if (!drag) return;
@@ -132,14 +136,15 @@ function makeLauncherDraggable(b){
   }
   b.addEventListener("pointerup", endDrag);
   b.addEventListener("pointercancel", endDrag);
+  // 视口变化（旋转/折叠/手机工具栏伸缩）：先尝试按存档夹紧（窄屏夹紧、宽屏自动恢复原坐标），
+  // 没有存档才回默认位。visualViewport 比 window.resize 更贴近手机真实可视区域，一并监听。
   function clampLauncherOnResize() {
-    if (!b.style.left || b.style.left === "auto") return;
-    var vw = window.innerWidth || 800, vh = window.innerHeight || 600;
-    var w = b.offsetWidth || 38, h = b.offsetHeight || 38;
-    b.style.left = clamp(parseFloat(b.style.left) || 0, 0, Math.max(0, vw - w)) + "px";
-    b.style.top = clamp(parseFloat(b.style.top) || 0, 0, Math.max(0, vh - h)) + "px";
+    var restored = false;
+    try { restored = launcherApplySavedPos(b); } catch (e) { restored = false; }
+    if (!restored) opfApplyDefaultPos(b);
   }
   window.addEventListener("resize", clampLauncherOnResize);
+  try { if (window.visualViewport && window.visualViewport.addEventListener) window.visualViewport.addEventListener("resize", clampLauncherOnResize); } catch (e) {}
 }
 // ✦ 入口运行时自愈守卫。手机端（Termux + 移动浏览器）反复出现「入口整个不见」，
 // 桌面无法复现，静态排查也排除了定位/CSS/语法问题。这里不再赌单一根因，
@@ -169,7 +174,8 @@ function opfLauncherGuardCheck(){
     opfLog("launcher guard: cleared orphan display:none");
   }
   if (b.style && b.style.display === "none") { opfLauncherGuardCheck._badRect = 0; return; }
-  // 4：越界/零尺寸。偶发布局抖动会给出一次零矩形，要求连续两次才动坐标，避免误清存档
+  // 4：越界/零尺寸。偶发布局抖动会给出一次零矩形，要求连续两次才动坐标。
+  // 拉回只动显示坐标：先按存档夹紧，没存档才回默认位，绝不写 null 清掉用户拖拽坐标。
   var r = { width: 0, height: 0, left: 0, top: 0, right: 0, bottom: 0 };
   try { r = b.getBoundingClientRect() || r; } catch (e) {}
   var vw = (typeof window !== "undefined" && window.innerWidth) || 0;
@@ -178,7 +184,9 @@ function opfLauncherGuardCheck(){
   if (bad) {
     opfLauncherGuardCheck._badRect = (opfLauncherGuardCheck._badRect || 0) + 1;
     if (opfLauncherGuardCheck._badRect >= 2) {
-      launcherResetPos(b);
+      var restored = false;
+      try { restored = launcherApplySavedPos(b); } catch (e) { restored = false; }
+      if (!restored) { try { opfApplyDefaultPos(b); } catch (e2) { opfErr("guard default pos", e2); } }
       opfLog("launcher guard: pulled back into viewport", JSON.stringify(r));
       opfLauncherGuardCheck._badRect = 0;
     }
