@@ -6,7 +6,7 @@
  * Upstream card spec attribution: [https://github.com/The-poem-of-destiny/Destined-Poem-Card](https://github.com/The-poem-of-destiny/Destined-Poem-Card)
  */
 // 版本号唯一真源是 manifest.json：构建时把下面这行写成真实版本；源里的值是占位。
-var OPF_VERSION = "1.28.1";
+var OPF_VERSION = "1.28.2";
 //@module 00-header — 文件头与总说明
 
 // ============================================================================
