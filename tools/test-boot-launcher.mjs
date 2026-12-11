@@ -114,7 +114,8 @@ ok(/width:\s*44px/.test(block) && /min-width:\s*44px/.test(block) && /max-width:
   '宽度同为 44px（44x44 徽章，不是宽矩形）');
 ok(/top:\s*auto/.test(block) && /left:\s*auto/.test(block), '默认只吃 right/bottom 定位');
 ok(/\.opf-la-dot[\s\S]{0,160}?position:\s*absolute/.test(css), '状态点绝对定位成角标（不与 ✦ 并排）');
-ok(/background(-color)?:/.test(block) && /color:/.test(block), '有底色与字色');
+ok(/(--opf-la-bg|background(-color)?):/.test(block) && /(--opf-la-fg|color):/.test(block),
+  '有底色与字色（v2.0-B2 起皮肤值走 --opf-la-bg/--opf-la-fg 变量，规则内声明变量即算）');
 ok(!/#opf-shell\s+#opf-launcher/.test(css), '没有被误套 #opf-shell 前缀（入口在壳外）');
 const skinHits = ['frost', 'astral', 'clock', 'minimal'].filter((t) => new RegExp('#opf-launcher\\[data-theme="' + t + '"\\]').test(css));
 ok(skinHits.length === 4, '四套 [data-theme] 皮肤都在 CSS 里', skinHits.join(', ') || '缺');
@@ -130,6 +131,11 @@ await new Promise((r) => setTimeout(r, 50));   // 首次点击只触发建壳，
 ok(byId.get('opf-shell') != null, '点击后 #opf-shell 已建出来（可打开工作台）');
 ok(!!byId.get('opf-shell') && !byId.get('opf-shell').classList.contains('opf-shell-hidden'), '壳处于展开态（无 opf-shell-hidden）');
 ok(la && la.style.display === 'none', '开壳后入口自动隐藏');
+ok(!!la && /position:\s*fixed/.test(String(la.style.cssText || '')), '保命样式内联：position:fixed 不依赖外部样式表');
+ok(!!la && /z-index:\s*2147483000/.test(String(la.style.cssText || '')), '保命样式内联：层级内联');
+ok(!!la && /width:44px/.test(String(la.style.cssText || '')) && /height:44px/.test(String(la.style.cssText || '')),
+  '保命样式内联：44x44 硬锁在元素自身');
+ok(!!la && /var\(--opf-la-bg/.test(String(la.style.cssText || '')), '皮肤走 CSS 变量并带兜底值（样式表缺失时仍有默认外观）');
 ok(!!la && ['frost', 'astral', 'clock', 'minimal'].indexOf(la.getAttribute('data-theme')) >= 0,
   '入口自带 data-theme（皮肤跟着主题走）', la ? String(la.getAttribute('data-theme')) : '');
 

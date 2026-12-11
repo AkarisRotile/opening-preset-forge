@@ -11,17 +11,40 @@ function injectStyle(){
     else opfErr("injectStyle", new Error("opfInjectStyles 未定义"));
   } catch (err) { opfErr("injectStyle", err); }
 }
+// ✦ 入口的「保命样式」：定位/尺寸/层级/显隐全部内联在元素上，不依赖 OPF_STYLES_CSS
+// 是否注入成功。手机端出现过样式表缺失时入口退化成零尺寸裸文本的事故，内联后即使
+// 外部 CSS 完全没挂上，入口依旧是个固定在右下角、44x44、点得开面板的徽章。
+// 皮肤颜色只走 CSS 变量（带简约版默认值兜底），换肤仍由 08-legacy-bridge 的主题块接管。
+var OPF_LAUNCHER_CSS = "position:fixed;z-index:2147483000;display:inline-flex;align-items:center;justify-content:center;" +
+  "width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;" +
+  "padding:0;margin:0;box-sizing:border-box;line-height:1;font-size:19px;cursor:pointer;user-select:none;top:auto;left:auto;" +
+  "background:var(--opf-la-bg,linear-gradient(160deg,#2b2f38 0%,#191b21 100%));" +
+  "color:var(--opf-la-fg,#e6d19e);border:var(--opf-la-border,1px solid rgba(208,184,130,0.55));" +
+  "border-radius:var(--opf-la-radius,12px);box-shadow:var(--opf-la-shadow,inset 0 1px 0 rgba(255,246,222,0.16),inset 0 0 0 3px rgba(18,19,23,0.72),0 6px 18px rgba(0,0,0,0.48));" +
+  "transition:transform 160ms cubic-bezier(0.18,0.92,0.24,1),box-shadow 160ms ease,background 160ms ease,color 160ms ease,border-color 160ms ease;";
+function opfLauncherDefaultOffset(){
+  // 手机视口收窄边距（与 08-legacy-bridge.css 的 @media 块保持一致）；matchMedia 不可用时按宽屏
+  var mobile = false;
+  try {
+    var q = (typeof OPF_MOBILE_MEDIA === "string" && OPF_MOBILE_MEDIA) ? OPF_MOBILE_MEDIA : "(max-width:820px)";
+    mobile = !!(window.matchMedia && window.matchMedia(q).matches);
+  } catch (e) { mobile = false; }
+  return mobile ? { right: "12px", bottom: "12px" } : { right: "22px", bottom: "26px" };
+}
 function launcher(){
   if (!getEl("opf-launcher")) {
     var b = document.createElement("div");
     b.id = "opf-launcher";
     b.title = EXT_TITLE;
+    var off = opfLauncherDefaultOffset();
+    b.style.cssText = OPF_LAUNCHER_CSS + "right:" + off.right + ";bottom:" + off.bottom + ";";
     b.addEventListener("click", function (e) {
       if (b._suppressClick) { b._suppressClick = false; return; }  // 拖动刚结束，吞掉这次误触
       togglePanel();
     });
     var dot = document.createElement("span");
-    dot.className = "opf-la-dot";
+    // 角标同样内联保命定位，颜色留给主题变量
+    dot.style.cssText = "position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;margin:0;pointer-events:none;background:var(--opf-la-dot,#d0b882);box-shadow:0 0 0 1.5px rgba(10,12,16,0.75);";
     b.appendChild(document.createTextNode("✦"));
     b.appendChild(dot);
     // 皮肤跟着主题走。入口在 #opf-shell 之外，拿不到 shell 的 .opf-theme-* 类，
@@ -30,9 +53,18 @@ function launcher(){
     // 兜底：DOMContentLoaded 之前 body 可能还不存在，退到 documentElement，别让入口整颗丢掉
     (document.body || document.documentElement).appendChild(b);
     try { makeLauncherDraggable(b); } catch (err) { opfErr("launcher draggable", err); }
+    try { opfLauncherGuard(); } catch (err) { opfErr("launcher guard", err); }
     opfLog("launcher mounted");
   }
   return getEl("opf-launcher");
+}
+// 回到 CSS 默认位（右下角）：清掉拖拽存档坐标，重算当前视口的边距
+function launcherResetPos(b){
+  if (!b) return;
+  var off = opfLauncherDefaultOffset();
+  b.style.left = "auto"; b.style.top = "auto";
+  b.style.right = off.right; b.style.bottom = off.bottom;
+  try { var s = getSettings(); s.lx = null; s.ly = null; saveSettings(); } catch (e) {}
 }
 // 把「上次拖到的位置」应用到入口上。单独成函数是因为入口现在可能在 ctx/store 就绪前就挂上，
 // 那时 getSettings() 还是内存默认值，等真实设置可用后要再刷一次坐标。
@@ -108,6 +140,61 @@ function makeLauncherDraggable(b){
     b.style.top = clamp(parseFloat(b.style.top) || 0, 0, Math.max(0, vh - h)) + "px";
   }
   window.addEventListener("resize", clampLauncherOnResize);
+}
+// ✦ 入口运行时自愈守卫。手机端（Termux + 移动浏览器）反复出现「入口整个不见」，
+// 桌面无法复现，静态排查也排除了定位/CSS/语法问题。这里不再赌单一根因，
+// 对四种已知失败形态统一兜底，任何一种触发都自行修复并留 [OPF] 日志：
+//   1) 节点不在 DOM 里（挂载失败/被宿主清掉）        → 重新 launcher() 挂回 body
+//   2) v2 样式表缺失或被清空（入口退化成裸文本/零尺寸）→ 重新 injectStyle()
+//   3) 残留 display:none（showPanel 建壳失败后没人恢复）→ 面板确认没开就还原显示
+//   4) 盒子整体跑出视口或零尺寸（小屏上的坐标残留）    → 连续两次确认后拉回 CSS 默认位
+function opfLauncherGuardCheck(){
+  if (typeof document === "undefined") return;
+  // 1+2：样式与节点先行
+  try { if (typeof opfStylesReady === "function" && !opfStylesReady()) { injectStyle(); } } catch (e) { opfErr("guard injectStyle", e); }
+  var b = getEl("opf-launcher");
+  if (!b || !b.parentNode) {
+    try { launcher(); } catch (e) { opfErr("guard remount", e); }
+    b = getEl("opf-launcher");
+    if (b) opfLog("launcher guard: remounted");
+  }
+  if (!b) return;
+  // 3：面板没开却被藏着——正常开壳时 settings.visible=true 且壳无 hidden 类
+  var open = false;
+  try { open = !!getSettings().visible; } catch (e) {}
+  var shell = getEl("opf-shell");
+  var shellOpen = !!(shell && shell.classList && shell.classList.contains("opf-shell-hidden") === false);
+  if (b.style && b.style.display === "none" && !open && !shellOpen) {
+    b.style.display = "";
+    opfLog("launcher guard: cleared orphan display:none");
+  }
+  if (b.style && b.style.display === "none") { opfLauncherGuardCheck._badRect = 0; return; }
+  // 4：越界/零尺寸。偶发布局抖动会给出一次零矩形，要求连续两次才动坐标，避免误清存档
+  var r = { width: 0, height: 0, left: 0, top: 0, right: 0, bottom: 0 };
+  try { r = b.getBoundingClientRect() || r; } catch (e) {}
+  var vw = (typeof window !== "undefined" && window.innerWidth) || 0;
+  var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+  var bad = !!(vw && vh) && (r.width === 0 || r.height === 0 || r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh);
+  if (bad) {
+    opfLauncherGuardCheck._badRect = (opfLauncherGuardCheck._badRect || 0) + 1;
+    if (opfLauncherGuardCheck._badRect >= 2) {
+      launcherResetPos(b);
+      opfLog("launcher guard: pulled back into viewport", JSON.stringify(r));
+      opfLauncherGuardCheck._badRect = 0;
+    }
+  } else { opfLauncherGuardCheck._badRect = 0; }
+}
+function opfLauncherGuard(){
+  if (typeof window === "undefined" || opfLauncherGuard._on) return;
+  opfLauncherGuard._on = true;
+  // 启动后 15 秒内密集巡五轮（覆盖 ctx/store/建壳链的异步失败），之后 30 秒一轮长保。
+  // unref：常驻定时器不能拖住 Node 测例进程退出（浏览器无 unref 时忽略）。
+  [300, 1200, 3000, 8000, 15000].forEach(function (t){
+    var h = setTimeout(function(){ try { opfLauncherGuardCheck(); } catch (e) { opfErr("guard tick", e); } }, t);
+    if (h && typeof h.unref === "function") h.unref();
+  });
+  var iv = setInterval(function (){ try { opfLauncherGuardCheck(); } catch (e) { opfErr("guard interval", e); } }, 30000);
+  if (iv && typeof iv.unref === "function") iv.unref();
 }
 function showPanel(){
   // 惰性启动：壳还没建就先把重活跑掉（建壳/恢复草稿/手机样式），跑完再开

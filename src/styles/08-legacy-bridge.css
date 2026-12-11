@@ -200,6 +200,8 @@
 /* 尺寸必须硬锁：JS 拖拽会同时写 top/left，若 bottom 没被清成 auto，
    top + bottom 一起生效会把按钮从视口顶拉到底，变成一根竖直长条。
    造型是 44x44 居中徽章，状态点收进右上角当角标（不与 ✦ 并排）。 */
+/* 皮肤值全部走 CSS 变量：JS 在元素上内联了 var(--opf-la-*, 兜底值)，
+   这里的主题块只改变量，既能换肤，也让入口在整条样式表缺失时仍有默认外观。 */
 #opf-launcher {
   position: fixed;
   right: 22px;
@@ -223,14 +225,15 @@
   font-size: 19px;
   cursor: pointer;
   user-select: none;
-  background: linear-gradient(160deg, #2b2f38 0%, #191b21 100%);
-  color: #e6d19e;
-  border: 1px solid rgba(208, 184, 130, 0.55);
-  border-radius: 12px;
-  box-shadow:
+  --opf-la-bg: linear-gradient(160deg, #2b2f38 0%, #191b21 100%);
+  --opf-la-fg: #e6d19e;
+  --opf-la-border: 1px solid rgba(208, 184, 130, 0.55);
+  --opf-la-radius: 12px;
+  --opf-la-shadow:
     inset 0 1px 0 rgba(255, 246, 222, 0.16),
     inset 0 0 0 3px rgba(18, 19, 23, 0.72),
     0 6px 18px rgba(0, 0, 0, 0.48);
+  --opf-la-dot: #d0b882;
   transition: transform 160ms cubic-bezier(0.18, 0.92, 0.24, 1), box-shadow 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
@@ -248,7 +251,7 @@
   border-radius: 50%;
   margin: 0;
   pointer-events: none;
-  background: #d0b882;
+  background: var(--opf-la-dot, #d0b882);
   box-shadow: 0 0 0 1.5px rgba(10, 12, 16, 0.75);
 }
 
@@ -259,46 +262,44 @@
 
 /* 1. P3R 影时间：深钴蓝星环圆标 + 电光青光晕 */
 #opf-launcher[data-theme="frost"] {
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #1048a8 0%, #051b4d 58%, #020b22 100%);
-  color: #e8fcff;
-  border: 1.5px solid #00e5ff;
+  --opf-la-radius: 50%;
+  --opf-la-bg: radial-gradient(circle at 32% 28%, #1048a8 0%, #051b4d 58%, #020b22 100%);
+  --opf-la-fg: #e8fcff;
+  --opf-la-border: 1.5px solid #00e5ff;
   transform: none;
-  box-shadow:
+  --opf-la-shadow:
     inset 0 0 10px rgba(0, 229, 255, 0.28),
     0 0 14px rgba(0, 229, 255, 0.38),
     0 6px 16px rgba(2, 8, 23, 0.65);
+  --opf-la-dot: #00e5ff;
 }
 #opf-launcher[data-theme="frost"]:hover {
-  background: radial-gradient(circle at 32% 28%, #00e5ff 0%, #0b6bc2 100%);
-  color: #02142b;
+  --opf-la-bg: radial-gradient(circle at 32% 28%, #00e5ff 0%, #0b6bc2 100%);
+  --opf-la-fg: #02142b;
   transform: translateY(-2px) scale(1.06);
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.65), 0 8px 18px rgba(2, 8, 23, 0.7);
+  --opf-la-shadow: 0 0 20px rgba(0, 229, 255, 0.65), 0 8px 18px rgba(2, 8, 23, 0.7);
 }
 #opf-launcher[data-theme="frost"] .opf-la-dot {
   top: 4px;
   right: 4px;
-  background: #00e5ff;
 }
 
 /* 2. P5R 预告信：倾斜黑底白框剪纸方标 + 正红硬投影 */
 #opf-launcher[data-theme="astral"] {
-  border-radius: 2px;
-  background: #0a0a0c;
-  color: #ffffff;
-  border: 2px solid #ffffff;
+  --opf-la-radius: 2px;
+  --opf-la-bg: #0a0a0c;
+  --opf-la-fg: #ffffff;
+  --opf-la-border: 2px solid #ffffff;
   transform: rotate(-6deg);
-  box-shadow: 4px 4px 0 #e60012, 0 8px 16px rgba(0, 0, 0, 0.55);
+  --opf-la-shadow: 4px 4px 0 #e60012, 0 8px 16px rgba(0, 0, 0, 0.55);
+  --opf-la-dot: #e60012;
 }
 #opf-launcher[data-theme="astral"]:hover {
-  background: #e60012;
-  color: #ffffff;
-  border-color: #ffffff;
+  --opf-la-bg: #e60012;
+  --opf-la-fg: #ffffff;
+  --opf-la-border: 2px solid #ffffff;
   transform: rotate(-9deg) translateY(-2px) scale(1.06);
-  box-shadow: 5px 5px 0 #000000, 0 10px 18px rgba(230, 0, 18, 0.35);
-}
-#opf-launcher[data-theme="astral"] .opf-la-dot {
-  background: #e60012;
+  --opf-la-shadow: 5px 5px 0 #000000, 0 10px 18px rgba(230, 0, 18, 0.35);
 }
 #opf-launcher[data-theme="astral"]:hover .opf-la-dot {
   background: #ffffff;
@@ -306,38 +307,33 @@
 
 /* 3. P4G 深夜电视：炭黑明黄电视方标 + 青粉双色彩条投影 */
 #opf-launcher[data-theme="clock"] {
-  border-radius: 4px;
-  background: #0b0b0e;
-  color: #f5cc00;
-  border: 2px solid #f5cc00;
+  --opf-la-radius: 4px;
+  --opf-la-bg: #0b0b0e;
+  --opf-la-fg: #f5cc00;
+  --opf-la-border: 2px solid #f5cc00;
   transform: none;
-  box-shadow: 3px 3px 0 #00d2ff, 6px 6px 0 #ff2a85, 0 8px 16px rgba(0, 0, 0, 0.5);
+  --opf-la-shadow: 3px 3px 0 #00d2ff, 6px 6px 0 #ff2a85, 0 8px 16px rgba(0, 0, 0, 0.5);
+  --opf-la-dot: #ff2a85;
 }
 #opf-launcher[data-theme="clock"]:hover {
-  background: #f5cc00;
-  color: #080809;
-  border-color: #080809;
+  --opf-la-bg: #f5cc00;
+  --opf-la-fg: #080809;
+  --opf-la-border: 2px solid #080809;
   transform: translateY(-2px) scale(1.05);
-  box-shadow: 3px 3px 0 #ff2a85, 6px 6px 0 #00d2ff;
-}
-#opf-launcher[data-theme="clock"] .opf-la-dot {
-  background: #ff2a85;
+  --opf-la-shadow: 3px 3px 0 #ff2a85, 6px 6px 0 #00d2ff;
 }
 #opf-launcher[data-theme="clock"]:hover .opf-la-dot {
   background: #080809;
 }
 
-/* 4. 简约版：哑光炭灰香槟金双框方印 */
+/* 4. 简约版：哑光炭灰香槟金双框方印（与基础默认同款，显式声明便于后续分化） */
 #opf-launcher[data-theme="minimal"] {
-  border-radius: 12px;
-  background: linear-gradient(160deg, #2b2f38 0%, #191b21 100%);
-  color: #e6d19e;
-  border: 1px solid rgba(208, 184, 130, 0.6);
+  --opf-la-radius: 12px;
+  --opf-la-bg: linear-gradient(160deg, #2b2f38 0%, #191b21 100%);
+  --opf-la-fg: #e6d19e;
+  --opf-la-border: 1px solid rgba(208, 184, 130, 0.6);
   transform: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 246, 222, 0.16),
-    inset 0 0 0 3px rgba(18, 19, 23, 0.72),
-    0 6px 18px rgba(0, 0, 0, 0.48);
+  --opf-la-dot: #d0b882;
 }
 #opf-launcher[data-theme="minimal"]:hover {
   border-color: #e6d19e;
