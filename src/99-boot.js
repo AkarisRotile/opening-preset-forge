@@ -56,6 +56,8 @@ function opfHeavyBoot(){
     try { projAutosaveStart(); } catch (e) { opfErr("projAutosaveStart", e); }
     // 手机端覆盖层：必须在所有样式（含 95 皮肤）注入之后
     try { injectMobileCSS(); } catch (e) { opfErr("injectMobileCSS", e); }
+    // 内置新手引导与分页面复习入口（可跳过，HUD 挂「? 引导」随时复习当前页）
+    try { if (typeof opfGuideInit === "function") opfGuideInit(); } catch (e) { opfErr("opfGuideInit", e); }
     opfLog("heavy boot done.");
     return true;
   })();
