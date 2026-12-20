@@ -24,7 +24,7 @@ var OPF_GUIDE_PAGES = {
     ]
   },
   library: {
-    title: "09 自备开局",
+    title: "02 自备开局",
     sub: "管理个人可复用的技能、装备、道具、资产与伙伴库",
     steps: [
       "点「＋ 新建库」按流派建立自己的素材库，勾选锁定后在「开局预设」生成时会自动注入。",
@@ -37,7 +37,7 @@ var OPF_GUIDE_PAGES = {
     ]
   },
   world: {
-    title: "02 世界书",
+    title: "08 世界书",
     sub: "导入并勾选参考世界书，按优先级整条注入",
     steps: [
       "点「导入文件」载入官方角色卡世界书 JSON 或自制 DLC（支持多本叠加，重复导入同名书自动刷新并保留勾选）。",
@@ -50,7 +50,7 @@ var OPF_GUIDE_PAGES = {
     ]
   },
   stw: {
-    title: "10 酒馆世界书",
+    title: "07 酒馆世界书",
     sub: "直接管理 SillyTavern worlds 目录里的世界书文件",
     steps: [
       "可按关键字筛选世界书，并查看被角色卡/其他世界书引用的标签。",
@@ -122,7 +122,7 @@ var OPF_GUIDE_PAGES = {
     ]
   },
   atelier: {
-    title: "08 造物工坊",
+    title: "05 造物工坊",
     sub: "单件造物 YAML 工作台（技能/装备/道具/资产/种族/地区）",
     steps: [
       "选择造物类别（区分主动/被动技能模板），输入概念概要生成结构化 YAML。",
@@ -133,7 +133,7 @@ var OPF_GUIDE_PAGES = {
     ]
   },
   settings: {
-    title: "11 设置",
+    title: "09 设置",
     sub: "三档生成传输通道 + 四套视觉主题 + 全局字号",
     steps: [
       "选择顺手的生成通道：酒馆主 API、服务端转发（MakerSuite/VertexAI 流式），或浏览器直连（OpenAI/Gemini 协议）。",
@@ -221,9 +221,9 @@ function opfGuideOpen(pageId, isWelcome) {
       ws.textContent = "你可以随时跳过本引导；之后在任意页面点顶部「? 引导」即可单独打开该页教程复习。";
       var ol0 = document.createElement("ol");
       [
-        "前往「11 设置」选择生成通道（推荐服务端转发或直连流式），并可切换四套皮肤与字号。",
-        "前往「02 世界书」导入/勾选参考世界书（多本 DLC 可点「冲突雷达」防撞车）。",
-        "前往「01 开局预设 / 03 二创角色 / 04 命定系统 / 08 造物工坊」开始创作，导出前可点「投稿总检」。"
+        "前往「09 设置」选择生成通道（推荐服务端转发或直连流式），并可切换四套皮肤与字号。",
+        "前往「08 世界书」导入/勾选参考世界书（多本 DLC 可点「冲突雷达」防撞车）。",
+        "前往「01 开局预设 / 03 二创角色 / 04 命定系统 / 05 造物工坊」开始创作，导出前可点「投稿总检」。"
       ].forEach(function (txt) {
         var li = document.createElement("li"); li.textContent = txt; ol0.appendChild(li);
       });

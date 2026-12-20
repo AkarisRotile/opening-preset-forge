@@ -31,8 +31,9 @@ var PAGE_WORDS = {
 };
 // rail 命令编号（纯装饰，取 demo 的数字感觉）
 var PAGE_NUMS = {
-  preset: "01", library: "09", world: "02", stw: "10", char: "03", destiny: "04",
-  regex: "07", shixian: "06", refine: "05", atelier: "08", settings: "11"
+  preset: "01", library: "02", char: "03", destiny: "04",
+  refine: "04.2", regex: "04.3", atelier: "05", shixian: "06",
+  stw: "07", world: "08", settings: "09"
 };
 // 带工程草稿的三条创作流水线（工程列表按它判断"当前页能不能建草稿"）
 var CREATE_TYPES = [
