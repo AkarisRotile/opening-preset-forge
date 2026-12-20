@@ -12,14 +12,14 @@ function dlcKind(c){
     if (k > j) {
       var tok = c.slice(j + 1, k);
       if (tok.indexOf("角色") >= 0) return "角色";
-      if (tok.indexOf("扩展") >= 0) return "DLC扩展";
-      if (tok.indexOf("事件") >= 0) return "DLC事件";
+      if (tok.indexOf("扩展") >= 0 || tok.indexOf("玩法机制") >= 0 || tok.indexOf("美化与优化") >= 0) return "DLC扩展";
+      if (tok.indexOf("事件") >= 0 || tok.indexOf("世界与事件") >= 0) return "DLC事件";
       return "DLC内容";
     }
   }
   if (c.indexOf("角色") >= 0) return "角色";
-  if (c.indexOf("扩展") >= 0) return "DLC扩展";
-  if (c.indexOf("事件") >= 0) return "DLC事件";
+  if (c.indexOf("扩展") >= 0 || c.indexOf("玩法机制") >= 0 || c.indexOf("美化与优化") >= 0) return "DLC扩展";
+  if (c.indexOf("事件") >= 0 || c.indexOf("世界与事件") >= 0) return "DLC事件";
   return "DLC内容";
 }
 function wpkCategory(e){
@@ -410,16 +410,52 @@ function buildWorldSide(){
   var bAll = document.createElement("button"); bAll.type = "button"; bAll.className = "opf-step-act"; bAll.textContent = "全选"; bAll.addEventListener("click", function(){ wpkSetAll(true); });
   var bConst = document.createElement("button"); bConst.type = "button"; bConst.className = "opf-step-act"; bConst.textContent = "仅常驻"; bConst.addEventListener("click", wpkSetConst);
   var bNone = document.createElement("button"); bNone.type = "button"; bNone.className = "opf-step-act"; bNone.textContent = "清空勾选"; bNone.addEventListener("click", function(){ wpkSetAll(false); });
+  var bRadar = document.createElement("button"); bRadar.type = "button"; bRadar.className = "opf-step-act"; bRadar.id = "opf-lside-conflict"; bRadar.textContent = "冲突雷达"; bRadar.title = "扫描已载入的多本世界书：重名系统核心 / 重复系统名 / 重复注释名 / 常驻 order 撞车"; bRadar.addEventListener("click", wpkConflictRadar);
   var filt = document.createElement("input"); filt.type = "text"; filt.id = "opf-lside-filter"; filt.placeholder = "筛选条目…"; filt.addEventListener("input", function(){ renderWorldSide(); });
   var catSel = document.createElement("select"); catSel.id = "opf-lside-cat";
   ["全部","命定系统","规则·系统","导览开关","地区·地理","种族","角色","组织·势力","经济·产业","节庆","DLC扩展","DLC事件","DLC内容","其他"].forEach(function (v){ var o = document.createElement("option"); o.value = v; o.textContent = v; catSel.appendChild(o); });
   catSel.addEventListener("change", function(){ renderWorldSide(); });
-  tools.appendChild(bImport); tools.appendChild(bClear); tools.appendChild(bAll); tools.appendChild(bConst); tools.appendChild(bNone); tools.appendChild(filt); tools.appendChild(catSel); side.appendChild(tools);
+  tools.appendChild(bImport); tools.appendChild(bClear); tools.appendChild(bAll); tools.appendChild(bConst); tools.appendChild(bNone); tools.appendChild(bRadar); tools.appendChild(filt); tools.appendChild(catSel); side.appendChild(tools);
   var cnt = document.createElement("div"); cnt.id = "opf-lside-count"; side.appendChild(cnt);
   var list = document.createElement("div"); list.id = "opf-lside-list"; side.appendChild(list);
   var host = getEl("opf-page-world") || document.body;
   host.appendChild(side);
   renderWorldSide();
+}
+function wpkConflictRadar(){
+  var entries = (ST.wb && ST.wb.entries) || [];
+  if (!entries.length) { toast("尚未载入世界书条目", "warning"); return; }
+  var coreIds = {}, sysNames = {}, comments = {}, constOrders = {};
+  var add = function (map, key, label) {
+    if (!key) return;
+    (map[key] = map[key] || []).push(label);
+  };
+  entries.forEach(function (e) {
+    var lb = String(e.comment || e.key || "(未命名)").slice(0, 32);
+    var txt = String(e.content || "");
+    var mCore = txt.match(/\{\{setvar::系统核心::([^}]+)\}\}/);
+    if (mCore) add(coreIds, mCore[1].trim(), lb);
+    var mSys = txt.match(/\{\{setvar::系统名::([^}]+)\}\}/);
+    if (mSys) add(sysNames, mSys[1].trim(), lb);
+    if (e.comment) add(comments, String(e.comment).trim(), lb);
+    if (e.constant && e.order != null) add(constOrders, String(e.order), lb);
+  });
+  var lines = [];
+  var pushDup = function (title, map) {
+    Object.keys(map).forEach(function (k) {
+      if (map[k].length > 1) lines.push("[" + title + "] " + k + " ×" + map[k].length + " → " + map[k].slice(0, 4).join(" / "));
+    });
+  };
+  pushDup("系统核心撞车", coreIds);
+  pushDup("系统名撞车", sysNames);
+  pushDup("注释名重复", comments);
+  pushDup("常驻order重叠", constOrders);
+  if (!lines.length) {
+    toast("冲突雷达：扫描 " + entries.length + " 条，未发现明显冲突！", "success");
+    return;
+  }
+  toast("冲突雷达发现 " + lines.length + " 组潜在冲突", "warning");
+  try { alert("📡 多 DLC 冲突雷达报告（共 " + entries.length + " 条，发现 " + lines.length + " 组）：\n\n" + lines.slice(0, 20).join("\n") + (lines.length > 20 ? "\n…另有 " + (lines.length - 20) + " 组" : "")); } catch (e) {}
 }
 function openWorldSide(){ try { buildWorldSide(); } catch (e) { opfErr("buildWorldSide", e); return; } try { switchPage("world"); } catch (e) {} }
 function closeWorldSide(){ try { switchPage("preset"); } catch (e) {} }

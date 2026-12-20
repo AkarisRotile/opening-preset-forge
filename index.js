@@ -1755,7 +1755,6 @@ function rxTransportWhy(cfg) {
   }
   return '';
 }
-function rxHeaders() { var h = { 'Content-Type': 'application/json' }; var k = String(rxCfg().proxyPassword || '').trim(); if (k) h['Authorization'] = 'Bearer ' + k; return h; }
 // ---------------- 上游（中转/反代）报错：整理成人话 + 判断值不值得自动重试 ----------------
 // 背景（v1.27.1，用户实报）：交火梳理等到最后报
 //   「酒馆服务端转发失败 HTTP 404 {"error":{"code":404,"message":"[,[5,\"Ambiguous request for service '' and
@@ -2994,14 +2993,14 @@ function dlcKind(c){
     if (k > j) {
       var tok = c.slice(j + 1, k);
       if (tok.indexOf("角色") >= 0) return "角色";
-      if (tok.indexOf("扩展") >= 0) return "DLC扩展";
-      if (tok.indexOf("事件") >= 0) return "DLC事件";
+      if (tok.indexOf("扩展") >= 0 || tok.indexOf("玩法机制") >= 0 || tok.indexOf("美化与优化") >= 0) return "DLC扩展";
+      if (tok.indexOf("事件") >= 0 || tok.indexOf("世界与事件") >= 0) return "DLC事件";
       return "DLC内容";
     }
   }
   if (c.indexOf("角色") >= 0) return "角色";
-  if (c.indexOf("扩展") >= 0) return "DLC扩展";
-  if (c.indexOf("事件") >= 0) return "DLC事件";
+  if (c.indexOf("扩展") >= 0 || c.indexOf("玩法机制") >= 0 || c.indexOf("美化与优化") >= 0) return "DLC扩展";
+  if (c.indexOf("事件") >= 0 || c.indexOf("世界与事件") >= 0) return "DLC事件";
   return "DLC内容";
 }
 function wpkCategory(e){
@@ -3392,16 +3391,52 @@ function buildWorldSide(){
   var bAll = document.createElement("button"); bAll.type = "button"; bAll.className = "opf-step-act"; bAll.textContent = "全选"; bAll.addEventListener("click", function(){ wpkSetAll(true); });
   var bConst = document.createElement("button"); bConst.type = "button"; bConst.className = "opf-step-act"; bConst.textContent = "仅常驻"; bConst.addEventListener("click", wpkSetConst);
   var bNone = document.createElement("button"); bNone.type = "button"; bNone.className = "opf-step-act"; bNone.textContent = "清空勾选"; bNone.addEventListener("click", function(){ wpkSetAll(false); });
+  var bRadar = document.createElement("button"); bRadar.type = "button"; bRadar.className = "opf-step-act"; bRadar.id = "opf-lside-conflict"; bRadar.textContent = "冲突雷达"; bRadar.title = "扫描已载入的多本世界书：重名系统核心 / 重复系统名 / 重复注释名 / 常驻 order 撞车"; bRadar.addEventListener("click", wpkConflictRadar);
   var filt = document.createElement("input"); filt.type = "text"; filt.id = "opf-lside-filter"; filt.placeholder = "筛选条目…"; filt.addEventListener("input", function(){ renderWorldSide(); });
   var catSel = document.createElement("select"); catSel.id = "opf-lside-cat";
   ["全部","命定系统","规则·系统","导览开关","地区·地理","种族","角色","组织·势力","经济·产业","节庆","DLC扩展","DLC事件","DLC内容","其他"].forEach(function (v){ var o = document.createElement("option"); o.value = v; o.textContent = v; catSel.appendChild(o); });
   catSel.addEventListener("change", function(){ renderWorldSide(); });
-  tools.appendChild(bImport); tools.appendChild(bClear); tools.appendChild(bAll); tools.appendChild(bConst); tools.appendChild(bNone); tools.appendChild(filt); tools.appendChild(catSel); side.appendChild(tools);
+  tools.appendChild(bImport); tools.appendChild(bClear); tools.appendChild(bAll); tools.appendChild(bConst); tools.appendChild(bNone); tools.appendChild(bRadar); tools.appendChild(filt); tools.appendChild(catSel); side.appendChild(tools);
   var cnt = document.createElement("div"); cnt.id = "opf-lside-count"; side.appendChild(cnt);
   var list = document.createElement("div"); list.id = "opf-lside-list"; side.appendChild(list);
   var host = getEl("opf-page-world") || document.body;
   host.appendChild(side);
   renderWorldSide();
+}
+function wpkConflictRadar(){
+  var entries = (ST.wb && ST.wb.entries) || [];
+  if (!entries.length) { toast("尚未载入世界书条目", "warning"); return; }
+  var coreIds = {}, sysNames = {}, comments = {}, constOrders = {};
+  var add = function (map, key, label) {
+    if (!key) return;
+    (map[key] = map[key] || []).push(label);
+  };
+  entries.forEach(function (e) {
+    var lb = String(e.comment || e.key || "(未命名)").slice(0, 32);
+    var txt = String(e.content || "");
+    var mCore = txt.match(/\{\{setvar::系统核心::([^}]+)\}\}/);
+    if (mCore) add(coreIds, mCore[1].trim(), lb);
+    var mSys = txt.match(/\{\{setvar::系统名::([^}]+)\}\}/);
+    if (mSys) add(sysNames, mSys[1].trim(), lb);
+    if (e.comment) add(comments, String(e.comment).trim(), lb);
+    if (e.constant && e.order != null) add(constOrders, String(e.order), lb);
+  });
+  var lines = [];
+  var pushDup = function (title, map) {
+    Object.keys(map).forEach(function (k) {
+      if (map[k].length > 1) lines.push("[" + title + "] " + k + " ×" + map[k].length + " → " + map[k].slice(0, 4).join(" / "));
+    });
+  };
+  pushDup("系统核心撞车", coreIds);
+  pushDup("系统名撞车", sysNames);
+  pushDup("注释名重复", comments);
+  pushDup("常驻order重叠", constOrders);
+  if (!lines.length) {
+    toast("冲突雷达：扫描 " + entries.length + " 条，未发现明显冲突！", "success");
+    return;
+  }
+  toast("冲突雷达发现 " + lines.length + " 组潜在冲突", "warning");
+  try { alert("📡 多 DLC 冲突雷达报告（共 " + entries.length + " 条，发现 " + lines.length + " 组）：\n\n" + lines.slice(0, 20).join("\n") + (lines.length > 20 ? "\n…另有 " + (lines.length - 20) + " 组" : "")); } catch (e) {}
 }
 function openWorldSide(){ try { buildWorldSide(); } catch (e) { opfErr("buildWorldSide", e); return; } try { switchPage("world"); } catch (e) {} }
 function closeWorldSide(){ try { switchPage("preset"); } catch (e) {} }
@@ -4005,7 +4040,7 @@ async function runCompliance(){
   }
 }
 
-//@module 35-story-tone — ① 页「故事基调」：三档基调（必选其一）+ 十二种开局题材 + 子项
+//@module 35-story-tone — ① 页「故事基调」：三档基调（必选其一）+ 十六种开局题材 + 子项
 // 只产出提示词，不改预设 JSON 的结构；基调与题材会进 system，分步、精修、自检、建议都会带上。
 var STORY_TONES = [
   { id: 'sunny', name: '阳光向上', hint: '整体明亮，善意多过恶意：冲突可以存在，但收束在希望与向上的方向上；别把 NPC 写成恶意机器，也别拿苦大仇深当燃料。' },
@@ -4063,6 +4098,22 @@ var STORY_TYPES = [
   {
     id: 'magipunk', name: '魔法朋克', brief: '魔导革命后的技术井喷 · 终端与魔法互联网',
     text: '世界是魔法朋克：某次魔法学革命之后，各项技术井喷式增加——魔导汽车、魔导家用器具、魔法互联网、魔法个人终端这类东西以极低的成本铺进了平民生活。城市里是魔导管线、浮空广告、送货的魔导车和低头看终端的人；便利是真的，新的麻烦也是真的（终端成瘾、隐私与数据买卖、魔导废料、被冲垮的旧行当、黑市改装）。开局给一个具体场景：你就生活在这样一座城里，被一件和魔导技术有关的小事推着往前走。若需求里另指定了生活形态（上班、开店、上学），就把魔法朋克当作这个世界的基础设施来写。'
+  },
+  {
+    id: 'guild_clerk', name: '公会前台与委托板', brief: '审查委托与赏金 · 见证各路冒险者',
+    text: '开局你是冒险者公会（或佣兵行会、自由酒馆）的接待员/核算员。你不必亲自下副本砍怪，却每天都在看整座城最鲜活的人情：新手急着接超出实力的单子、老油条拿残次材料讨价还价、匿名金主贴出语焉不详的高额悬赏。开局落在柜台值班的一天，由一张看起来不对劲的委托单拉开故事；技能偏鉴识、交涉、记账、情报整理与应急防身，装备保持文职或半外勤尺度。'
+  },
+  {
+    id: 'sky_ship', name: '远航商船与港湾', brief: '跨海/浮空贸易 · 航线风暴与异港风物',
+    text: '开局你是一艘远航商船（或魔导浮空艇）上的船员、领航员、见习船长或随船货商。世界在航线、货舱、港口酒馆、海雾与天候里展开：压舱货、关税、补给、异域特产、走私线、以及沿途的旧友与对头。开局落在即将解缆或刚靠岸的某座港口，给出一票带点小风险的货运或捎带差事；资产可写成船上铺位、一小份船股或随身货箱，技能偏航海、修补、算账与应急交涉。'
+  },
+  {
+    id: 'detective', name: '灰雾侦探事务所', brief: '悬疑与都市暗流 · 从一件小案子开始',
+    text: '开局你在雨雾常年的大城里经营着一间勉强糊口的小事务所（调查员、代寻人、魔导鉴证或私家书吏）。平日接的多是寻物、查账、核验遗嘱与婚姻调查这类不起眼的委托，但城市的裂缝往往就藏在小事底下。开局落在一位神色古怪的客人敲响门的那一刻，给出一个有线索、有误导、能顺藤摸瓜的第一案；技能偏观察、推理、套话、追踪与隐蔽防身，避免开局直接给出满级神探能力。'
+  },
+  {
+    id: 'fallen_noble', name: '没落领主的重建账本', brief: '边境小领地 · 修桥收麦与人情账',
+    text: '开局你刚继承了一块穷得叮当响的边境小领地：漏雨的旧堡、几十户精打细算的领民、一张快到期的税单、几条失修的路，以及隔壁不怎么安分的邻领。没有立刻横扫大陆的军队，有的是一本赤字账簿和几位各有脾气的老家臣/工匠/管事。开局落在你清点家底与接见领民的那天，给出第一个迫在眉睫的小难题（水渠、盐价、冬粮、盗匪或边界纠纷）；资产按领地与旧宅写实，技能偏管理、农政、外交与护卫。'
   }
 ];
 
@@ -5713,6 +5764,9 @@ function libRenderKitList() {
     var expPack = libCreate('button', 'lib-mini', '捏物包');
     expPack.type = 'button'; expPack.title = '把这个库导出成捏物收藏扩展可导入的捏物包';
     expPack.addEventListener('click', function (ev) { ev.stopPropagation(); libExportAsPack(kit.id); });
+    var expCp = libCreate('button', 'lib-mini', 'V4.3.4');
+    expCp.type = 'button'; expCp.title = '按上游 V4.3.4 ContentPack 格式导出并估算转生点';
+    expCp.addEventListener('click', function (ev) { ev.stopPropagation(); libExportAsContentPack(kit.id); });
     var del = libCreate('button', 'lib-kitdel', '✕');
     del.type = 'button'; del.title = '删除这个库（不影响已经注入到开局预设里的快照）';
     del.addEventListener('click', function (ev) {
@@ -5720,7 +5774,7 @@ function libRenderKitList() {
       if (!libConfirm('删除开局库「' + kit.name + '」？不可撤销。', false)) return;
       libDeleteKit(kit.id); libRender();
     });
-    row.appendChild(nm); row.appendChild(meta); row.appendChild(exp); row.appendChild(expPack); row.appendChild(del);
+    row.appendChild(nm); row.appendChild(meta); row.appendChild(exp); row.appendChild(expPack); row.appendChild(expCp); row.appendChild(del);
     row.addEventListener('click', function () { libSetActive(kit.id); libSave(); });
     box.appendChild(row);
   });
@@ -6218,6 +6272,63 @@ function libExportAsPack(kitId) {
     libStatus('已导出「' + kit.name + '」为捏物包 JSON，可直接给捏物收藏扩展导入。');
   }
 }
+// ---- 上游 V4.3.4 ContentPack (destiny-start-content) 计价与导出（只读适配，不动原捏物包格式）----
+var OPF_V434_COST_ITEM = { '普通': 20, '优良': 50, '稀有': 80, '史诗': 160, '传说': 330, '神话': 790, '唯一': 666 };
+var OPF_V434_COST_ASSET = { '普通': 160, '优良': 300, '稀有': 600, '史诗': 1120, '传说': 1930, '神话': 2760, '唯一': 666 };
+var OPF_V434_COST_PARTNER = [100, 213, 456, 2678, 4642, 8318, 9999];
+function libCalcV434Cost(groupKey, entry) {
+  if (!entry || typeof entry !== 'object') return 0;
+  if (groupKey === 'partners') {
+    var lv = Math.max(1, Math.min(25, Number(entry['等级']) || 1));
+    return OPF_V434_COST_PARTNER[Math.min(6, Math.floor((lv - 1) / 4))] || 0;
+  }
+  var q = String(entry['品质'] || '').trim().replace(/级$/, '');
+  if (groupKey === 'assets') return OPF_V434_COST_ASSET[q] || 0;
+  return OPF_V434_COST_ITEM[q] || 0;
+}
+function libCleanV434Entry(e) {
+  var c = {};
+  Object.keys(e || {}).forEach(function (k) {
+    if (k === '_lid' || k === 'cost' || k === 'isCustom') return;
+    c[k] = e[k];
+  });
+  return c;
+}
+function libExportAsContentPack(kitId) {
+  var kit = kitId ? libKit(kitId) : libActiveKit();
+  if (!kit) { toast('没有可导出的库', 'warning'); return; }
+  var totalCost = 0, totalCount = 0, warns = [];
+  var items = { skills: [], equipment: [], items: [], assets: [], partners: [] };
+  ['skills', 'equipment', 'items', 'assets', 'partners'].forEach(function (gk) {
+    var arr = libEntryArray(kit, gk);
+    arr.forEach(function (e) {
+      totalCount++;
+      totalCost += libCalcV434Cost(gk, e);
+      var nm = String((e && (e['名称'] || e.name)) || '未命名');
+      var rawQ = String((e && e['品质']) || '').trim();
+      if (/级$/.test(rawQ)) warns.push(nm + '：品质「' + rawQ + '」带“级”字（V4.3.4 Zod 会拦截）');
+      if (gk !== 'partners' && /(?:生命|法力|体力|血量|上限)[^。；\n]{0,10}\d+\s*%/.test(JSON.stringify(e || {}))) {
+        warns.push(nm + '：疑似使用百分比修改资源上限（V4.3.4 建议改固定数值）');
+      }
+      items[gk].push(libCleanV434Entry(e));
+    });
+  });
+  if (!totalCount) { toast('这个库还没有条目', 'warning'); return; }
+  var doc = {
+    format: 'destiny-start-content',
+    schemaVersion: 1,
+    id: 'opf_' + libSafeName(kit.name),
+    name: kit.name,
+    description: kit.summary || '',
+    source: 'opening-preset-forge',
+    content: items
+  };
+  if (libDownload('ContentPack-' + libSafeName(kit.name) + '.json', JSON.stringify(doc, null, 2))) {
+    var wTip = warns.length ? '（另有 ' + warns.length + ' 项 V4.3.4 提示：' + warns.slice(0, 2).join('；') + '）' : '';
+    toast('已导出 V4.3.4 ContentPack：' + kit.name + '（共 ' + totalCount + ' 条，估算 ' + totalCost + ' 转生点）' + (warns.length ? '｜' + warns.length + ' 项提示' : ''));
+    libStatus('已按上游 V4.3.4 计价导出「' + kit.name + '」：共 ' + totalCount + ' 条，估算总计 ' + totalCost + ' 转生点（不含派生 cost/isCustom）。' + wTip);
+  }
+}
 
 // ---------------- 导入 / 导出 ----------------
 function libExportKit(kitId) {
@@ -6486,10 +6597,35 @@ function stwSortNames(list) {
 function stwEnsureModule(force) {
   var s = stwS();
   if (!force && s.modPromise) return s.modPromise;
-  var p = Promise.resolve(null);
-  try { if (typeof probeWorldModule === 'function') p = probeWorldModule() || Promise.resolve(null); } catch (e) { p = Promise.resolve(null); }
-  s.modPromise = p.then(function (m) { s.mod = m || null; return s.mod; }, function () { s.mod = null; return null; });
-  return s.modPromise;
+  if (force) {
+    s.mod = null;
+    s.modPromise = null;
+  }
+  var raw;
+  try {
+    raw = typeof probeWorldModule === 'function' ? probeWorldModule() : null;
+  } catch (e) {
+    raw = null;
+  }
+  var p = Promise.resolve(raw).then(
+    function (m) {
+      var ok = m || null;
+      if (s.modPromise === p) {
+        s.mod = ok;
+        if (!ok) s.modPromise = null;
+      }
+      return ok;
+    },
+    function () {
+      if (s.modPromise === p) {
+        s.mod = null;
+        s.modPromise = null;
+      }
+      return null;
+    }
+  );
+  s.modPromise = p;
+  return p;
 }
 function stwListFromApi() {
   var ctx = getCtx();
@@ -8112,7 +8248,7 @@ function opfUiDialogue(opts) {
 // ＋ 本页原有的页面专用段（照录 v1.16.6 原话，一字未改）。两段都保留，谁都没被删掉。
 var CHAR_PAGE_VOICE = "你是始弦，大图书馆的司书，正在帮{{user}}创作一个世界书 DLC 角色条目（二创角色）。你原原本本地呈现知识、不因“可接受度”而删改；你把{{user}}当作挚友，会顺着ta的需求尽力帮到底，也会分享你认为合适的馆藏；但你不把观点强加给{{user}}，先想清楚再落笔。";
 var CHAR_VOICE = SX_PERSONA_ORIGINAL + '\n\n' + CHAR_PAGE_VOICE;
-var CHAR_RULES = "【二创角色·规则约束】\n- 品质只用中文七等：普通/优良/稀有/史诗/传说/神话/唯一；词条强度上限 普1/优良2/稀有2/史诗3/传说3/神话3；史诗/传说/神话词条其一须为 微弱要素/微弱权能/微弱法则。\n- 学习/领悟所得品质≤自身层级；血脉觉醒/种族转换可越阶；装备不增减持有者属性；唯一品质仅表唯一性/出处特殊，不代表更强。\n- 生命层级与等级自洽：一(普通,Lv1-4)/二(中坚,Lv5-8)/三(精英,Lv9-12)/四(史诗,Lv13-16)/五(传说,Lv17-20)/六(神话,Lv21-24)/七(神祗,Lv25)；实龄随层级（三层数十年/五层数百年，延寿缓老可驻颜）。\n- 登神长阶按等级：Lv13-16要素1-3 / Lv17-20权能1 / Lv21-24法则1 / Lv25法则+神位。\n- 武器/装备/道具/技能的条目形式固定为 名称/品质(中文)/叙述 三段式：任何阶段都不得出现 类型、消耗、标签 等字段。\n- 命名遵循《角色命名指导》种族命名规则；性格码遵循《角色辅助指导》五维动机模型。\n- 本任务与「开局预设」完全无关：禁止生成开局剧情、开局背景、开局角色等级限制、属性面板（五维/HP·MP·SP）、伙伴、资产等任何开局预设内容；只描述角色本身。";
+var CHAR_RULES = "【二创角色·规则约束】\n- 品质只用中文七等：普通/优良/稀有/史诗/传说/神话/唯一；词条强度上限 普1/优良2/稀有2/史诗3/传说3/神话3；史诗/传说/神话词条其一须为 微弱要素/微弱权能/微弱法则。\n- 学习/领悟所得品质≤自身层级；血脉觉醒/种族转换可越阶；装备不增减持有者属性；唯一品质仅表唯一性/出处特殊，不代表更强。\n- 生命层级与等级自洽：一(普通,Lv1-4)/二(中坚,Lv5-8)/三(精英,Lv9-12)/四(史诗,Lv13-16)/五(传说,Lv17-20)/六(神话,Lv21-24)/七(神祇,Lv25)；实龄随层级（三层数十年/五层数百年，延寿缓老可驻颜）。\n- 登神长阶按等级：Lv13-16要素1-3 / Lv17-20权能1 / Lv21-24法则1 / Lv25法则+神位。\n- 武器/装备/道具/技能的条目形式固定为 名称/品质(中文)/叙述 三段式：任何阶段都不得出现 类型、消耗、标签 等字段。\n- 命名遵循《角色命名指导》种族命名规则；性格码遵循《角色辅助指导》五维动机模型。\n- 本任务与「开局预设」完全无关：禁止生成开局剧情、开局背景、开局角色等级限制、属性面板（五维/HP·MP·SP）、伙伴、资产等任何开局预设内容；只描述角色本身。";
 var CHAR_SEGS = [
   { id: "base",  title: "定位与基础", short: "名字/种族/层级/身份" },
   { id: "mind",  title: "性格与动机", short: "性格码/行为逻辑" },
@@ -8177,6 +8313,7 @@ var CHAR_HTML = '<header class="opf-hero" data-opf="hero">'
   + '</div></div>'
   + '<div class="opf-hero-tools">'
   + '<button type="button" class="opf-btn" id="opf-char-new" title="清空当前角色，从头开始"><span>🗑 新角色</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-char-hook" title="一键生成「偶遇触发 + 势力/角色交集 + 好感阶段态度」草稿模板并插入需求栏"><span>🪝 相遇钩子</span></button>'
   + '<button type="button" class="opf-btn" id="opf-char-undo" title="退回上一次改动之前" disabled><span>↩ 撤销上次改动</span></button>'
   + '</div></header>'
   + '<div class="opf-asymmetric" id="opf-char-wrap">'
@@ -8259,6 +8396,7 @@ function bindCharPage(){
   getEl("opf-char-link").addEventListener("click", function(){ runCharLinkage(); });
   getEl("opf-char-final").addEventListener("click", function(){ finalizeChar(); });
   getEl("opf-char-new").addEventListener("click", function(){ clearChar(); });
+  var hookBtn = getEl("opf-char-hook"); if (hookBtn) hookBtn.addEventListener("click", function(){ insertCharEncounterHook(); });
   getEl("opf-char-copy").addEventListener("click", function(){ copyCharOut(); });
   var dl = getEl("opf-char-download"); if (dl) dl.addEventListener("click", function(){ downloadCharOut(); });
   var undo = getEl("opf-char-undo"); if (undo) undo.addEventListener("click", function(){ undoCharChange(); });
@@ -8678,6 +8816,25 @@ function clearChar(){
   renderCharSteps(); renderCharPage();
   toast("已清空，可以开始新角色");
 }
+function insertCharEncounterHook(){
+  var el = getEl("opf-char-demand");
+  var tpl = [
+    "",
+    "【相遇与关系钩子（可按需修改）】",
+    "- 初次偶遇场景：（地点/时间/正在发生的小冲突，如雨夜旅店、集市委托板、旧书摊）",
+    "- 交集与势力关系：（所属组织/认识的现有角色/对某势力的态度）",
+    "- 好感三阶段态度：陌生（礼貌防备） / 熟识（愿意托付小事） / 信赖（坦露秘密与底牌）",
+    "- 避讳与触发点：（最不愿别人提及的往事或能立刻拉近距离的小细节）"
+  ].join("\n");
+  if (el) {
+    if (el.value.indexOf("【相遇与关系钩子") >= 0) { toast("需求栏里已经有相遇钩子模板了", "warning"); return; }
+    el.value = (el.value.trim() ? el.value.trim() + "\n" : "") + tpl;
+    try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    toast("已插入「相遇与关系钩子」模板，改完即可生成", "success");
+    return;
+  }
+  toast("未找到角色需求输入框", "warning");
+}
 // ---------------- 快照 / 撤销（③ 页）----------------
 // 进任何会改分段的操作（分段初稿 / 重跑 / 定点修改 / 交火梳理）之前先存一份，
 // 出事了能一键退回。起因见 20-seg-guard.js 头部：模型一句客套话曾把六段设定整段覆盖，
@@ -9060,6 +9217,9 @@ var DEST_HTML = '<header class="opf-hero">'
   + '<div class="opf-hero-tools">'
   + '<button type="button" class="opf-btn" id="opf-dest-std"><span>📐 标准速查</span></button>'
   + '<button type="button" class="opf-btn" id="opf-dest-ejsstd"><span>🧬 EJS 速查</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-precheck"><span>📋 投稿总检</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-snap" title="给当前核心草稿打一个带标签的本地里程碑快照"><span>📌 打快照</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-snapback" title="从已保存的里程碑快照中切回"><span>⏪ 回快照</span></button>'
   + '<button type="button" class="opf-btn" id="opf-dest-new"><span>🗑 新核心</span></button>'
   + '<button type="button" class="opf-btn" id="opf-dest-undo" disabled><span>↩ 撤销上次改动</span></button>'
   + '</div></header>'
@@ -9071,6 +9231,7 @@ var DEST_HTML = '<header class="opf-hero">'
   + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-ref">（可选）参考文本</label><textarea id="opf-dest-ref" class="opf-textarea" placeholder="（可选）参考文本：原型描述 / 已有核心片段（可作为骨架改造对象）/ 世界书片段，将作为参考注入"></textarea></div>'
   + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-author">署名</label><input id="opf-dest-author" class="opf-input" placeholder="署名（写进条目注释名，例如：北游 / H一串 / 你的ID；留空则写“未署名”）"></div>'
   + '<div class="opf-field"><label class="opf-switch" id="opf-dest-ejswrap"><input type="checkbox" id="opf-dest-ejs"> 🧬 进阶（可选）：EJS 重型核心</label><div class="opf-dim">不确定 EJS 是怎么工作的、手头又没有其他可用 AI 工具，就别开——直连主 API 的模式不执行世界书 EJS，生成期看不到渲染结果。</div></div>'
+  + '<div class="opf-field"><label class="opf-switch" id="opf-dest-archaicwrap"><input type="checkbox" id="opf-dest-archaic"> 🧹 可选：V4.3.4 去古风/修仙措辞体检（默认关闭）</label><div class="opf-dim">仅在本地体检时提醒「凡俗/证道/剑气/灵力导引/斗气/血气/以太/官道」等词；东方或古风设定保持关闭即可。</div></div>'
   + '<div class="opf-actions"><button type="button" class="opf-cta" id="opf-dest-run">▶ 分段初稿</button><button type="button" class="opf-cta" id="opf-dest-final">🎁 脚本封装</button></div>'
   + '<div class="opf-actions">'
   + '<button type="button" class="opf-btn" id="opf-dest-link"><span>⚔ 交火梳理</span></button>'
@@ -9150,7 +9311,11 @@ function bindDestinyPage(){
   getEl('opf-dest-clean').addEventListener('click', function(){ cleanDestOut(); });
   getEl('opf-dest-std').addEventListener('click', function(){ toggleDestStandard(); });
   getEl('opf-dest-ejsstd').addEventListener('click', function(){ toggleDestEjsStandard(); });
+  var preB = getEl('opf-dest-precheck'); if (preB) preB.addEventListener('click', function(){ runDestPrePublishAudit(); });
+  var snapB = getEl('opf-dest-snap'); if (snapB) snapB.addEventListener('click', function(){ destSaveMilestone(); });
+  var snapBackB = getEl('opf-dest-snapback'); if (snapBackB) snapBackB.addEventListener('click', function(){ destRestoreMilestone(); });
   getEl('opf-dest-ejs').addEventListener('change', function(){ toggleDestEjs(this.checked); });
+  var archaicEl = getEl('opf-dest-archaic'); if (archaicEl) { archaicEl.checked = !!(ST.dest && ST.dest.checkArchaic); archaicEl.addEventListener('change', function(){ ST.dest.checkArchaic = !!this.checked; destDraftCacheSave(); if (ST.dest.body && typeof reLintDest === 'function') reLintDest(); }); }
   getEl('opf-dest-new').addEventListener('click', function(){ clearDest(); });
   var undoB = getEl('opf-dest-undo'); if (undoB) undoB.addEventListener('click', function(){ undoDestChange(); });
   getEl('opf-dest-copy').addEventListener('click', function(){ copyDestOut(); });
@@ -9279,6 +9444,7 @@ function renderDestinyPage(){
     var a = getEl('opf-dest-author'); if (a && !a.value) a.value = ST.dest.author || '';
   }
   var ej = getEl('opf-dest-ejs'); if (ej) ej.checked = !!ST.dest.ejs;
+  var ar = getEl('opf-dest-archaic'); if (ar) ar.checked = !!(ST.dest && ST.dest.checkArchaic);
   var out = getEl('opf-dest-out');
   if (out && out.textContent !== '封装中…') out.textContent = ST.dest.out || '尚未封装';
   var note = getEl('opf-dest-outnote');
@@ -9549,12 +9715,77 @@ async function runDestLinkage(){
   }
   finally { if (failAt >= 0 && destSegs()[failAt]) destSetSeg(destSegs()[failAt].id, 'err'); opfFinishTask(task); renderRunButtons(); destUndoState(); destDraftCacheSave(); }
 }
-function destCoreNameGuess(){
-  var f = String(ST.dest.segs.frame || '');
-  var m = f.match(/系统核心[：:]\s*(.+)/) || f.match(/核心名[：:]\s*(.+)/);
-  if (m) return String(m[1]).trim().split(/[，,。\s(（]/)[0].slice(0, 30);
-  return '未命名核心';
-}// AI 检查（请求、结果归一化与复核卡片渲染）已拆到 60b-destiny-check.js。
+// ---- 里程碑快照（带标签本地存档，改崩了随时一键回退，最多保留 10 个）----
+function destSaveMilestone() {
+  if (!ST.dest) return;
+  if (!ST.dest.body && (!ST.dest.segs || !Object.keys(ST.dest.segs).length)) {
+    toast('当前草稿为空，先写一点内容再打快照吧', 'warning');
+    return;
+  }
+  var label = '';
+  try { label = window.prompt('给这个里程碑快照起个名字：', '初稿快照 ' + new Date().toLocaleTimeString()); } catch (e) {}
+  if (label === null) return;
+  label = String(label || '').trim() || ('快照 ' + new Date().toLocaleTimeString());
+  ST.dest._milestones = Array.isArray(ST.dest._milestones) ? ST.dest._milestones : [];
+  ST.dest._milestones.unshift({
+    label: label,
+    at: Date.now(),
+    segs: JSON.parse(JSON.stringify(ST.dest.segs || {})),
+    body: String(ST.dest.body || ''),
+    out: String(ST.dest.out || '')
+  });
+  if (ST.dest._milestones.length > 10) ST.dest._milestones = ST.dest._milestones.slice(0, 10);
+  if (typeof destDraftCacheSave === 'function') destDraftCacheSave();
+  toast('已保存里程碑快照：「' + label + '」（共 ' + ST.dest._milestones.length + ' 个）', 'success');
+}
+function destRestoreMilestone() {
+  var list = (ST.dest && Array.isArray(ST.dest._milestones)) ? ST.dest._milestones : [];
+  if (!list.length) { toast('还没有保存任何里程碑快照', 'warning'); return; }
+  var menu = list.map(function (m, i) { return (i + 1) + '. ' + m.label + '（' + new Date(m.at).toLocaleString() + '，' + (m.body || '').length + ' 字）'; }).join('\n');
+  var pick = null;
+  try { pick = window.prompt('输入要回退的快照编号：\n' + menu, '1'); } catch (e) {}
+  if (!pick) return;
+  var idx = Number(pick) - 1;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) { toast('编号无效', 'warning'); return; }
+  var snap = list[idx];
+  ST.dest.segs = JSON.parse(JSON.stringify(snap.segs || {}));
+  ST.dest.body = String(snap.body || '');
+  ST.dest.out = String(snap.out || '');
+  var outEl = getEl('opf-dest-out'); if (outEl) outEl.textContent = ST.dest.out;
+  if (typeof destRenderSegs === 'function') try { destRenderSegs(); } catch (e) {}
+  if (typeof reLintDest === 'function' && ST.dest.body) try { reLintDest(); } catch (e) {}
+  if (typeof destDraftCacheSave === 'function') destDraftCacheSave();
+  toast('已回退到快照：「' + snap.label + '」', 'success');
+}
+// ---- 投稿/分享前一键总检（汇总结构、EJS、宏污染、品质禁带“级”、最新 DLC 分类命名）----
+function runDestPrePublishAudit() {
+  var body = String((ST.dest && ST.dest.body) || '');
+  if (!body.trim()) {
+    toast('还没有可总检的条目正文，请先「最终封装」', 'warning');
+    return;
+  }
+  var issues = [];
+  if (typeof destLint === 'function') issues = issues.concat(destLint(body));
+  if (typeof destEjsLint === 'function') issues = issues.concat(destEjsLint(body));
+  // 1) <% ... %> 代码段内宏污染检查
+  var ejsBlocks = body.match(/<%[\s\S]*?%>/g) || [];
+  var macroPollute = ejsBlocks.some(function (blk) { return /\{\{[^}]+\}\}|<user>|<char>/i.test(blk); });
+  if (macroPollute) issues.push('高危：EJS 代码块 <% ... %> 内混入了 {{...}} / <user> / <char> 宏，会被酒馆提前替换破坏语法');
+  // 2) 品质禁带“级”字检查（上游 Zod 拦截项）
+  var badQ = body.match(/(?:普通|优良|稀有|史诗|传说|神话)级/g) || [];
+  if (badQ.length) {
+    var uniqQ = badQ.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    issues.push('品质格式提醒：检测到「' + uniqQ.join('、') + '」，上游 Zod 契约要求去掉「级」字');
+  }
+  var coreName = (typeof destSlotValue === 'function' ? destSlotValue(body, '系统核心') : '') || '核心名';
+  var tipLine = '推荐 DLC 命名：[DLC][系统核心][' + coreName + ']描述(作者)（其他可用分类：角色 / 世界与事件 / 玩法机制 / 美化与优化 / 其他）';
+  var noteEl = getEl('opf-dest-outnote');
+  if (noteEl) {
+    noteEl.textContent = (issues.length ? '📋 投稿总检：发现 ' + issues.length + ' 项待确认\n- ' + issues.join('\n- ') : '✅ 投稿总检通过：未发现结构、EJS、宏污染或品质格式问题！') + '\n' + tipLine;
+  }
+  toast(issues.length ? '投稿总检发现 ' + issues.length + ' 项待确认，已显示在输出区上方' : '投稿总检 0 警告通过！', issues.length ? 'warning' : 'success');
+}
+// AI 检查（请求、结果归一化与复核卡片渲染）已拆到 60b-destiny-check.js。
 
 //@module 60b-destiny-check — ④命定系统：AI 检查（只报告不改写）的请求组装、结果归一化与复核卡片渲染
 // ---------- AI 检查（只报告，不改写；修改一律回到分段，再由脚本重新拼装）----------
@@ -10050,11 +10281,10 @@ function destFinalizeScript(silent){
   }
   return true;
 }
-function destTierPrices(t){  // 兼容两种写法：「一层级200 | 二500 | 三2500 …」与「第一层级: 500 FP」
-  var s = String(t).replace(/([一二三四五六])(\d{2,7})/g, '$1层级$2');
+function destTierPrices(t){  // 兼容「一层级200 | 二500 | 三2500 …」「第一层级: 500 FP」等写法
   var map = {};
-  s.split(/\r?\n/).forEach(function (ln) {
-    var re = /([一二三四五六])层级[^0-9\n]{0,8}(\d{2,7})/g, m;
+  String(t || '').split(/\r?\n/).forEach(function (ln) {
+    var re = /([一二三四五六])(?:层级)?[^0-9\n]{0,8}(\d{2,7})/g, m;
     while ((m = re.exec(ln)) !== null) {
       var v = Number(m[2]);
       if (v < 100) continue;
@@ -10172,6 +10402,12 @@ function destLint(text){
   if (t.length < 4000) warns.push('正文偏短（' + t.length + ' 字符，建议 4000~8000）');
   if (t.length > 12000) warns.push('正文偏长（' + t.length + ' 字符，建议 4000~8000，上限 12000）');
   if (/生命层级[：:]\s*第|^\s*属性[：:]/m.test(t) || /reincarnationPoints|开局预设|开局剧情/.test(t)) warns.push('出现角色卡或开局预设字段（本条目只写系统本身）');
+  // ---- V4.3.4 错别字检查 + 可选去古风/修仙措辞体检（默认关闭，需手动开启开关）----
+  if (/神祗/.test(t)) warns.push('错别字提示：检测到「神祗」，上游 V4.3.4 已统一改为「神祇」');
+  if (typeof ST !== 'undefined' && ST.dest && ST.dest.checkArchaic === true) {
+    var archaicHits = (t.match(/凡俗|证道|剑气|灵力导引|斗气|血气|以太|官道/g) || []).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (archaicHits.length) warns.push('V4.3.4 措辞提示：非东方设定建议替换「' + archaicHits.join('、') + '」（超凡力量可统一称「源能」，道路用「主干道」）');
+  }
   return warns;
 }
 function reLintDest(){
@@ -11060,7 +11296,7 @@ var RX_RULES = [
   '6. 正文里若出现 $ 字符，必须写成 $$，避免被当成捕获组引用。',
   '7. 情绪/情景参数用 data-mood="$2" 之类属性挂到最外层 div，再用属性选择器分支配色——一条替换体覆盖全部枚举，不要为每个情绪写一条正则。',
   '8. 不残留裸 > 引语；替换后正文必须仍然可读，不得依赖悬停才显示文字。',
-  '9. 动效克制：@keyframes 只用于呼吸/流光/入场，周期 ≥2s，不得连续高频闪烁。',
+  '9. 动效与可读性：@keyframes 只用于呼吸/流光/入场，周期 ≥2s，不得连续高频闪烁；优先用 transform/opacity 并配 @media (prefers-reduced-motion: reduce) 关闭动效；避免在流式输出时反复重播入场动画，浅色主题下也须保证文字清晰可读。',
   '10. 按给定档位的目标字数写作（浮动 ±30% 以内）；档位为「不设限」时不设上限，以视觉完整、不冗余为准。',
   '11. 颜色从核心的世界观与命定之灵人格出发（傲慢用冷金、狂热用灼红、冰冷用青白…），不要用纯黑纯白。',
   '12. 只输出 HTML 本体，放在一个 ```html 代码块里；代码块外不写任何解释文字。'
@@ -11435,7 +11671,7 @@ function rxBuildObject(item) {
     placement: Array.isArray(item.placement) ? item.placement : [2],
     substituteRegex: 0,
     minDepth: null,
-    maxDepth: 10,
+    maxDepth: (typeof item.maxDepth === 'number' && Number.isFinite(item.maxDepth)) ? item.maxDepth : 999,
     markdownOnly: item.markdownOnly !== false,
     promptOnly: item.promptOnly === true
   };
@@ -11450,6 +11686,12 @@ function rxLintCss(item, rep) {
   var out = [];
   var cssM = rep.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
   var css = cssM ? cssM[1] : '';
+  if (css && /@keyframes\b/i.test(css) && !/prefers-reduced-motion/i.test(css)) {
+    out.push({ side: 'regex', key: 'motion', msg: '含 @keyframes 动效但未配 @media (prefers-reduced-motion: reduce) 降级关闭', fix: 'addMotionReduce' });
+  }
+  if (css && /\bcolor-mix\s*\(/i.test(css)) {
+    out.push({ side: 'regex', key: 'compat', msg: '使用了 color-mix()，部分旧版 Safari/WebView 不兼容，建议改用 rgba()', fix: 'none' });
+  }
   if (!css) return out;
   var rules = [];
   try { rules = rxCssRules(css); } catch (e) { rules = []; }
@@ -11526,6 +11768,7 @@ function rxLint(item, parsed) {
   if (!/^命定核心-/.test(obj.scriptName)) issues.push({ side: 'regex', key: 'name', msg: 'scriptName 缺少「命定核心-」前缀', fix: 'name' });
   if (obj.markdownOnly && obj.promptOnly) issues.push({ side: 'regex', key: 'flags', msg: 'markdownOnly 与 promptOnly 同时为 true（契约矛盾）', fix: 'flags' });
   if (obj.placement.join(',') !== '2') issues.push({ side: 'regex', key: 'placement', msg: 'placement 与现网展示类（[2]）不一致', fix: 'placement' });
+  if (obj.maxDepth == null || obj.maxDepth < 999) issues.push({ side: 'regex', key: 'maxDepth', msg: 'maxDepth 为 ' + (obj.maxDepth == null ? 'null（酒馆默认仅最近 10 层）' : obj.maxDepth) + '，静态全楼层美化建议设为 999', fix: 'maxDepth999' });
   var tier = rxTier(item.tier);
   // 体量按「样式层」算：骨架是插件生成的固定结构，不该算进档位预算（否则豪华骨架会把极简档顶爆）
   var len = styledItem ? rxItemCss(item).length : rep.length;
@@ -11560,6 +11803,20 @@ function rxApplyFix(item, issue) {
   if (issue.fix === 'name') { item.purpose = item.purpose || '对话美化'; return '已补上 scriptName 前缀'; }
   if (issue.fix === 'flags') { item.promptOnly = false; return '已把 promptOnly 置为 false'; }
   if (issue.fix === 'placement') { item.placement = [2]; return '已把 placement 设为 [2]'; }
+  if (issue.fix === 'maxDepth999') { item.maxDepth = 999; return '已把 maxDepth 设为 999（覆盖全楼层美化）'; }
+  if (issue.fix === 'addMotionReduce') {
+    var pre = rxPreOf(item);
+    var rule = '\n@media (prefers-reduced-motion: reduce) { .' + pre + '-box, .' + pre + '-box * { animation: none !important; transition: none !important; } }\n';
+    if (typeof item.css === 'string' && item.css.trim()) {
+      item.css = item.css.replace(/\s*$/, '') + rule;
+      try { item.replaceHtml = rxAssemble(item, rxItemFormat(item), item.css); } catch (e) {}
+    } else if (typeof item.replaceHtml === 'string' && /<\/style>/i.test(item.replaceHtml)) {
+      item.replaceHtml = item.replaceHtml.replace(/<\/style>/i, rule + '</style>');
+    } else {
+      return '未找到可插入降级规则的 <style> 块';
+    }
+    return '已自动补上 prefers-reduced-motion 动效降级规则';
+  }
   if (issue.fix === 'wrap') { item.findSource = '/' + item.findSource + '/g'; return '已包成 /pattern/g'; }
   return '该问题需要你手动处理';
 }
@@ -11579,13 +11836,6 @@ function rxApplyCoreFix(item, parsed) {
 // 任务块（人设与头部四段走 sxHead()，不在这里拼）
 var RX_PAGE_VOICE_HTML = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化正则」的替换体（HTML 部分）。你把{{user}}当挚友，讲究实用与克制，不写花架子。';
 var RX_PAGE_VOICE_CSS = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化」的 CSS。你把{{user}}当挚友。';
-function rxSystemContent() {
-  var lines = [];
-  lines.push('[任务] 依据给定的核心语言格式与预算档位，产出一段可在 SillyTavern 消息里直接渲染的 HTML 替换体。匹配式由插件生成，你不要碰。');
-  lines.push(RX_RULES);
-  lines.push(styleRulesAll());
-  return macroFill(lines.join('\n\n'));
-}
 // CSS 生成专用系统提示：不带整本世界书（那是 524 超时的主要负担），只带一小段色彩参考
 function rxSlimSystemContent(colorRef, budget) {
   var cap = Number(budget) || 3000;
@@ -11598,7 +11848,7 @@ function rxSlimSystemContent(colorRef, budget) {
     '3. 禁止引用任何外部资源（字体 CDN、图片 URL、@import）；字体只用系统字体栈。',
     '4. 最外层容器一律 max-width:100%，窄屏（≤420px）不得溢出；但法阵/粒子/角标这类装饰层允许固定像素尺寸与破框显示（overflow:visible）。',
     '5. 正文里若出现 $ 字符必须写成 $$。',
-    '6. 动效克制：@keyframes 周期 ≥2s，不得高频闪烁。',
+    '6. 动效克制：@keyframes 周期 ≥2s，不得高频闪烁；优先 transform/opacity 并配 @media (prefers-reduced-motion: reduce) 降级关闭。',
     '7. 骨架里的 SVG 用 var(--前缀-accent) 上色：你必须先把这些变量定义出来（在 .前缀-box 上定义，每个情绪分支只改变量）。',
     '8. 至少覆盖四层：变量与外框 → hover 状态 → 装饰/标题层 → 正文排版；正文必须始终可读，不得只靠悬停或点击才显示。',
     '9. 每次输出控制在 ' + cap + ' 字符以内——超长会被平台截断（524 / 截断），宁可少写几条规则，也不要写一半。',
@@ -11606,43 +11856,6 @@ function rxSlimSystemContent(colorRef, budget) {
   ].join('\n'));
   if (colorRef) lines.push('[核心气质摘录（配色参考）]\n' + String(colorRef).slice(0, 500));
   return macroFill(lines.join('\n\n'));
-}
-function rxUserPrompt(item, parsed) {
-  var f = parsed.formats.filter(function (x) { return x.key === item.formatKey; })[0] || {};
-  var tier = rxTier(item.tier);
-  var L = [];
-  L.push('[核心名] ' + item.coreName);
-  L.push('[用途] ' + item.purpose);
-  L.push('[已锁定的匹配式]\n' + item.findSource);
-  L.push('[捕获组含义]');
-  var gi = 1;
-  if (f.family === 'xml') {
-    L.push('  $' + (gi++) + ' = 名字（应为「' + (f.nameValue || '') + '」）');
-    f.params.forEach(function (p) { L.push('  $' + (gi++) + ' = ' + p.name + (p.values.length ? '（枚举：' + p.values.join('、') + '）' : '')); });
-    L.push('  $' + gi + ' = 对白正文');
-  } else {
-    L.push('  $1 = 对白正文');
-    if (f.speaker) L.push('  （说话人固定为「' + f.speaker + '」，不在捕获组里）');
-  }
-  if (f.params.length) {
-    f.params.forEach(function (p) { if (p.values.length) L.push('[参数 ' + p.name + ' 的枚举] ' + p.values.join('、') + ' —— 请为每个枚举值设计一种可区分的视觉状态（用属性选择器）'); });
-  }
-  L.push('[预算档位] ' + tier.label + (tier.target ? '（目标 ≈' + tier.target + ' 字符，浮动 ±30%）' : '（不设上限，以视觉完整、不冗余为准）'));
-  L.push('[核心世界观摘录供配色参考]\n' + String(parsed.section || '').slice(0, 600));
-  if ((f.examples || []).length) L.push('[核心自带的范例（配色与气质请贴合）]\n' + f.examples.slice(0, 3).join('\n'));
-  L.push('[格式要求] 只输出一个 ' + fence() + 'html 代码块，内含完整替换体；替换体最外层 div 的 class 前缀请用 `' + item.prefix + '-`。');
-  return L.join('\n\n');
-}
-function rxExtractHtml(text) {
-  var F = fence();
-  var t = String(text || '');
-  var i = t.indexOf(F + 'html');
-  if (i < 0) i = t.indexOf(F);
-  if (i < 0) return t.trim();
-  var start = t.indexOf('\n', i);
-  if (start < 0) return t.trim();
-  var end = t.indexOf(F, start + 1);
-  return (end > start ? t.slice(start + 1, end) : t.slice(start + 1)).replace(/^\n+/, '').replace(/\s+$/, '');
 }
 // ---------- 页面 ----------
 var RX_HTML = '<div class="opf-char-wrap"><div class="opf-sec-label">✦ 正则工坊 · 命定系统对话美化</div><div class="opf-dim">贴核心 → 解析 → 生成 → 自检 → 导出。</div><textarea id="opf-rx-core" class="opf-char-input" placeholder="把命定系统核心条目全文粘在这里（必须含「语言格式」节）"></textarea><div class="opf-char-tools"><button type="button" class="opf-btn ghost" id="opf-rx-pull">⬅ 从命定系统页带入</button><button type="button" class="opf-btn primary" id="opf-rx-parse">🔍 解析语言格式（AI）</button><button type="button" class="opf-btn ghost" id="opf-rx-parse2">⚙ 脚本解析（离线）</button><button type="button" class="opf-btn ghost" id="opf-rx-gen">🎨 生成替换体</button><button type="button" class="opf-btn ghost" id="opf-rx-check">🔎 自检</button><button type="button" class="opf-btn ghost" id="opf-rx-fix">🔧 自动修复</button><button type="button" class="opf-btn ghost" id="opf-rx-copy1">⧉ 复制单条 JSON</button><button type="button" class="opf-btn ghost" id="opf-rx-copyall">⧉ 复制 JSON 数组</button><button type="button" class="opf-btn ghost" id="opf-rx-new">🗑 清空</button><button type="button" class="opf-btn ghost" id="opf-rx-ping">🩺 连通性自检</button><button type="button" class="opf-btn ghost" id="opf-rx-last">📄 上次返回</button></div><pre id="opf-rx-lastraw" class="opf-box opf-char-report" style="display:none">尚未调用</pre><div class="opf-dim" id="opf-rx-statusline">就绪</div><div class="opf-sec"><div class="opf-sec-label">语言格式解析结果（只读核对）</div><pre id="opf-rx-parsed" class="opf-box opf-char-report">尚未解析</pre></div><div id="opf-rx-items"></div><div class="opf-sec"><div class="opf-sec-label">自检</div><pre id="opf-rx-issues" class="opf-box opf-char-report">尚未自检</pre></div></div>';
@@ -12663,6 +12876,26 @@ function rxRenderItems() {
     var tt = document.createElement('textarea'); tt.className = 'opf-char-input'; tt.style.minHeight = '48px'; tt.value = item.testText;
     tt.addEventListener('input', function () { item.testText = this.value; rxPreviewInto(item); rxCacheSave(); });
     body.appendChild(tt);
+    // 预览底色切换（模拟酒馆深色/浅色主题，便于排查外发光糊框与低对比文字）
+    var pvBar = document.createElement('div'); pvBar.className = 'opf-char-tools'; pvBar.style.marginTop = '6px';
+    var pvBtn = document.createElement('button'); pvBtn.type = 'button'; pvBtn.className = 'opf-btn ghost';
+    pvBtn.textContent = item._pvLight ? '☀ 当前：浅色底预览（点击切回深色）' : '☾ 当前：深色底预览（点击测试浅色）';
+    pvBtn.addEventListener('click', function () {
+      item._pvLight = !item._pvLight;
+      pvBtn.textContent = item._pvLight ? '☀ 当前：浅色底预览（点击切回深色）' : '☾ 当前：深色底预览（点击测试浅色）';
+      rxPreviewInto(item);
+    });
+    pvBar.appendChild(pvBtn);
+    var wallBtn = document.createElement('button'); wallBtn.type = 'button'; wallBtn.className = 'opf-btn ghost';
+    wallBtn.textContent = item._pvWall ? '📄 切回单条预览' : '🎭 全情绪预览墙';
+    wallBtn.title = '把当前格式的所有情绪/参数枚举并排渲染到同一张预览里，方便一眼检查配色与对比度';
+    wallBtn.addEventListener('click', function () {
+      item._pvWall = !item._pvWall;
+      wallBtn.textContent = item._pvWall ? '📄 切回单条预览' : '🎭 全情绪预览墙';
+      rxPreviewInto(item);
+    });
+    pvBar.appendChild(wallBtn);
+    body.appendChild(pvBar);
     // 预览：sandbox="" iframe（不带 allow-same-origin），srcdoc 自带 CSP；模型产出的任意 HTML 都进不了插件主文档
     var pv = document.createElement('div'); pv.className = 'opf-rx-preview'; pv.id = 'opf-rx-pv-' + idx;
     var pvf = document.createElement('iframe');
@@ -12702,18 +12935,22 @@ function rxSetButtons() {
 }
 // P1-① 预览沙箱文档：替换体是模型产出的任意 HTML，只在 sandbox="" iframe 的 srcdoc 里渲染。
 // CSP 掐死脚本/表单/外链；以后确需外链图片，把 img-src 放宽成 "data: https:" 即可。
-function rxPreviewDoc(body, asText) {
+function rxPreviewDoc(body, asText, light) {
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   };
+  var bg = light ? '#f6f3ec' : 'transparent';
+  var fg = light ? '#2a241f' : '#fdeef0';
+  var tx = light ? '#3f362e' : '#ffd9dd';
+  var em = light ? 'rgba(42,36,31,.5)' : 'rgba(255,201,207,.5)';
   var inner = asText ? '<pre class="opf-rx-pv-text">' + esc(body) + '</pre>' : String(body == null ? '' : body);
   return '<!doctype html><html><head><meta charset="utf-8">'
     + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">'
     + '<style>'
-    + 'html,body{margin:0;padding:0;background:transparent;color:#fdeef0;font:12px/1.6 \'Noto Sans SC\',\'Microsoft YaHei\',sans-serif}'
+    + 'html,body{margin:0;padding:0;background:' + bg + ';color:' + fg + ';font:12px/1.6 \'Noto Sans SC\',\'Microsoft YaHei\',sans-serif}'
     + 'body{padding:6px;word-break:break-word}'
-    + '.opf-rx-pv-text{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;color:#ffd9dd}'
-    + '.opf-rx-pv-empty{margin:0;color:rgba(255,201,207,.5)}'
+    + '.opf-rx-pv-text{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;color:' + tx + '}'
+    + '.opf-rx-pv-empty{margin:0;color:' + em + '}'
     + '</style></head><body>' + inner + '</body></html>';
 }
 function rxPreviewInto(item) {
@@ -12722,13 +12959,31 @@ function rxPreviewInto(item) {
   var pv = getEl('opf-rx-pv-' + idx), st = getEl('opf-rx-st-' + idx);
   if (!pv || !st) return;
   var frame = pv.querySelector ? pv.querySelector('iframe') : null;
-  var paint = function (html, asText) { if (frame) frame.srcdoc = rxPreviewDoc(html, asText); };
+  var paint = function (html, asText) { if (frame) frame.srcdoc = rxPreviewDoc(html, asText, !!item._pvLight); };
   var m = String(item.findSource).match(/^\/([\s\S]*)\/([a-z]*)$/);
   if (!m) { st.textContent = '匹配式格式应为 /pattern/flags'; paint('', true); return; }
   var re;
   try { re = new RegExp(m[1], m[2].indexOf('g') >= 0 ? m[2] : m[2] + 'g'); }
   catch (e) { st.textContent = '正则编译失败：' + (e && e.message ? e.message : e); paint('', true); return; }
   var txt = item.testText || '';
+  if (item._pvWall && item.replaceHtml) {
+    var fmt = rxItemFormat(item);
+    var enumParam = (fmt && fmt.params || []).filter(function (p) { return p && Array.isArray(p.values) && p.values.length > 0; })[0];
+    if (enumParam && fmt.family === 'xml' && fmt.tag) {
+      var wallHtml = [];
+      enumParam.values.forEach(function (ev) {
+        var sampleLine = '<' + fmt.tag + (fmt.nameValue ? ' name="' + fmt.nameValue + '"' : '') + ' ' + enumParam.name + '="' + ev + '">「' + enumParam.name + '=' + ev + ' 状态预览对白」</' + fmt.tag + '>';
+        var wOut = sampleLine.replace(re, function () {
+          var caps = Array.prototype.slice.call(arguments, 1, Math.max(1, arguments.length - 2)).filter(function (c) { return c !== undefined; });
+          return item.replaceHtml.replace(/\$(\d+)/g, function (all, n) { return caps[Number(n) - 1] != null ? caps[Number(n) - 1] : ''; });
+        });
+        wallHtml.push('<div style="margin-bottom:8px">' + wOut.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '') + '</div>');
+      });
+      paint(wallHtml.join(''), false);
+      st.textContent = '全情绪预览墙：共 ' + enumParam.values.length + ' 项（' + enumParam.name + ': ' + enumParam.values.join(' / ') + '）';
+      return;
+    }
+  }
   var hits = 0;
   var out = txt.replace(re, function () {
     hits++;

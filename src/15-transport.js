@@ -127,7 +127,6 @@ function rxTransportWhy(cfg) {
   }
   return '';
 }
-function rxHeaders() { var h = { 'Content-Type': 'application/json' }; var k = String(rxCfg().proxyPassword || '').trim(); if (k) h['Authorization'] = 'Bearer ' + k; return h; }
 // ---------------- 上游（中转/反代）报错：整理成人话 + 判断值不值得自动重试 ----------------
 // 背景（v1.27.1，用户实报）：交火梳理等到最后报
 //   「酒馆服务端转发失败 HTTP 404 {"error":{"code":404,"message":"[,[5,\"Ambiguous request for service '' and

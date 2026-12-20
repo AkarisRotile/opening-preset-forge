@@ -318,6 +318,9 @@ var DEST_HTML = '<header class="opf-hero">'
   + '<div class="opf-hero-tools">'
   + '<button type="button" class="opf-btn" id="opf-dest-std"><span>📐 标准速查</span></button>'
   + '<button type="button" class="opf-btn" id="opf-dest-ejsstd"><span>🧬 EJS 速查</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-precheck"><span>📋 投稿总检</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-snap" title="给当前核心草稿打一个带标签的本地里程碑快照"><span>📌 打快照</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-dest-snapback" title="从已保存的里程碑快照中切回"><span>⏪ 回快照</span></button>'
   + '<button type="button" class="opf-btn" id="opf-dest-new"><span>🗑 新核心</span></button>'
   + '<button type="button" class="opf-btn" id="opf-dest-undo" disabled><span>↩ 撤销上次改动</span></button>'
   + '</div></header>'
@@ -329,6 +332,7 @@ var DEST_HTML = '<header class="opf-hero">'
   + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-ref">（可选）参考文本</label><textarea id="opf-dest-ref" class="opf-textarea" placeholder="（可选）参考文本：原型描述 / 已有核心片段（可作为骨架改造对象）/ 世界书片段，将作为参考注入"></textarea></div>'
   + '<div class="opf-field"><label class="opf-field-label" for="opf-dest-author">署名</label><input id="opf-dest-author" class="opf-input" placeholder="署名（写进条目注释名，例如：北游 / H一串 / 你的ID；留空则写“未署名”）"></div>'
   + '<div class="opf-field"><label class="opf-switch" id="opf-dest-ejswrap"><input type="checkbox" id="opf-dest-ejs"> 🧬 进阶（可选）：EJS 重型核心</label><div class="opf-dim">不确定 EJS 是怎么工作的、手头又没有其他可用 AI 工具，就别开——直连主 API 的模式不执行世界书 EJS，生成期看不到渲染结果。</div></div>'
+  + '<div class="opf-field"><label class="opf-switch" id="opf-dest-archaicwrap"><input type="checkbox" id="opf-dest-archaic"> 🧹 可选：V4.3.4 去古风/修仙措辞体检（默认关闭）</label><div class="opf-dim">仅在本地体检时提醒「凡俗/证道/剑气/灵力导引/斗气/血气/以太/官道」等词；东方或古风设定保持关闭即可。</div></div>'
   + '<div class="opf-actions"><button type="button" class="opf-cta" id="opf-dest-run">▶ 分段初稿</button><button type="button" class="opf-cta" id="opf-dest-final">🎁 脚本封装</button></div>'
   + '<div class="opf-actions">'
   + '<button type="button" class="opf-btn" id="opf-dest-link"><span>⚔ 交火梳理</span></button>'
@@ -408,7 +412,11 @@ function bindDestinyPage(){
   getEl('opf-dest-clean').addEventListener('click', function(){ cleanDestOut(); });
   getEl('opf-dest-std').addEventListener('click', function(){ toggleDestStandard(); });
   getEl('opf-dest-ejsstd').addEventListener('click', function(){ toggleDestEjsStandard(); });
+  var preB = getEl('opf-dest-precheck'); if (preB) preB.addEventListener('click', function(){ runDestPrePublishAudit(); });
+  var snapB = getEl('opf-dest-snap'); if (snapB) snapB.addEventListener('click', function(){ destSaveMilestone(); });
+  var snapBackB = getEl('opf-dest-snapback'); if (snapBackB) snapBackB.addEventListener('click', function(){ destRestoreMilestone(); });
   getEl('opf-dest-ejs').addEventListener('change', function(){ toggleDestEjs(this.checked); });
+  var archaicEl = getEl('opf-dest-archaic'); if (archaicEl) { archaicEl.checked = !!(ST.dest && ST.dest.checkArchaic); archaicEl.addEventListener('change', function(){ ST.dest.checkArchaic = !!this.checked; destDraftCacheSave(); if (ST.dest.body && typeof reLintDest === 'function') reLintDest(); }); }
   getEl('opf-dest-new').addEventListener('click', function(){ clearDest(); });
   var undoB = getEl('opf-dest-undo'); if (undoB) undoB.addEventListener('click', function(){ undoDestChange(); });
   getEl('opf-dest-copy').addEventListener('click', function(){ copyDestOut(); });
@@ -537,6 +545,7 @@ function renderDestinyPage(){
     var a = getEl('opf-dest-author'); if (a && !a.value) a.value = ST.dest.author || '';
   }
   var ej = getEl('opf-dest-ejs'); if (ej) ej.checked = !!ST.dest.ejs;
+  var ar = getEl('opf-dest-archaic'); if (ar) ar.checked = !!(ST.dest && ST.dest.checkArchaic);
   var out = getEl('opf-dest-out');
   if (out && out.textContent !== '封装中…') out.textContent = ST.dest.out || '尚未封装';
   var note = getEl('opf-dest-outnote');
@@ -807,9 +816,74 @@ async function runDestLinkage(){
   }
   finally { if (failAt >= 0 && destSegs()[failAt]) destSetSeg(destSegs()[failAt].id, 'err'); opfFinishTask(task); renderRunButtons(); destUndoState(); destDraftCacheSave(); }
 }
-function destCoreNameGuess(){
-  var f = String(ST.dest.segs.frame || '');
-  var m = f.match(/系统核心[：:]\s*(.+)/) || f.match(/核心名[：:]\s*(.+)/);
-  if (m) return String(m[1]).trim().split(/[，,。\s(（]/)[0].slice(0, 30);
-  return '未命名核心';
-}// AI 检查（请求、结果归一化与复核卡片渲染）已拆到 60b-destiny-check.js。
+// ---- 里程碑快照（带标签本地存档，改崩了随时一键回退，最多保留 10 个）----
+function destSaveMilestone() {
+  if (!ST.dest) return;
+  if (!ST.dest.body && (!ST.dest.segs || !Object.keys(ST.dest.segs).length)) {
+    toast('当前草稿为空，先写一点内容再打快照吧', 'warning');
+    return;
+  }
+  var label = '';
+  try { label = window.prompt('给这个里程碑快照起个名字：', '初稿快照 ' + new Date().toLocaleTimeString()); } catch (e) {}
+  if (label === null) return;
+  label = String(label || '').trim() || ('快照 ' + new Date().toLocaleTimeString());
+  ST.dest._milestones = Array.isArray(ST.dest._milestones) ? ST.dest._milestones : [];
+  ST.dest._milestones.unshift({
+    label: label,
+    at: Date.now(),
+    segs: JSON.parse(JSON.stringify(ST.dest.segs || {})),
+    body: String(ST.dest.body || ''),
+    out: String(ST.dest.out || '')
+  });
+  if (ST.dest._milestones.length > 10) ST.dest._milestones = ST.dest._milestones.slice(0, 10);
+  if (typeof destDraftCacheSave === 'function') destDraftCacheSave();
+  toast('已保存里程碑快照：「' + label + '」（共 ' + ST.dest._milestones.length + ' 个）', 'success');
+}
+function destRestoreMilestone() {
+  var list = (ST.dest && Array.isArray(ST.dest._milestones)) ? ST.dest._milestones : [];
+  if (!list.length) { toast('还没有保存任何里程碑快照', 'warning'); return; }
+  var menu = list.map(function (m, i) { return (i + 1) + '. ' + m.label + '（' + new Date(m.at).toLocaleString() + '，' + (m.body || '').length + ' 字）'; }).join('\n');
+  var pick = null;
+  try { pick = window.prompt('输入要回退的快照编号：\n' + menu, '1'); } catch (e) {}
+  if (!pick) return;
+  var idx = Number(pick) - 1;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) { toast('编号无效', 'warning'); return; }
+  var snap = list[idx];
+  ST.dest.segs = JSON.parse(JSON.stringify(snap.segs || {}));
+  ST.dest.body = String(snap.body || '');
+  ST.dest.out = String(snap.out || '');
+  var outEl = getEl('opf-dest-out'); if (outEl) outEl.textContent = ST.dest.out;
+  if (typeof destRenderSegs === 'function') try { destRenderSegs(); } catch (e) {}
+  if (typeof reLintDest === 'function' && ST.dest.body) try { reLintDest(); } catch (e) {}
+  if (typeof destDraftCacheSave === 'function') destDraftCacheSave();
+  toast('已回退到快照：「' + snap.label + '」', 'success');
+}
+// ---- 投稿/分享前一键总检（汇总结构、EJS、宏污染、品质禁带“级”、最新 DLC 分类命名）----
+function runDestPrePublishAudit() {
+  var body = String((ST.dest && ST.dest.body) || '');
+  if (!body.trim()) {
+    toast('还没有可总检的条目正文，请先「最终封装」', 'warning');
+    return;
+  }
+  var issues = [];
+  if (typeof destLint === 'function') issues = issues.concat(destLint(body));
+  if (typeof destEjsLint === 'function') issues = issues.concat(destEjsLint(body));
+  // 1) <% ... %> 代码段内宏污染检查
+  var ejsBlocks = body.match(/<%[\s\S]*?%>/g) || [];
+  var macroPollute = ejsBlocks.some(function (blk) { return /\{\{[^}]+\}\}|<user>|<char>/i.test(blk); });
+  if (macroPollute) issues.push('高危：EJS 代码块 <% ... %> 内混入了 {{...}} / <user> / <char> 宏，会被酒馆提前替换破坏语法');
+  // 2) 品质禁带“级”字检查（上游 Zod 拦截项）
+  var badQ = body.match(/(?:普通|优良|稀有|史诗|传说|神话)级/g) || [];
+  if (badQ.length) {
+    var uniqQ = badQ.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    issues.push('品质格式提醒：检测到「' + uniqQ.join('、') + '」，上游 Zod 契约要求去掉「级」字');
+  }
+  var coreName = (typeof destSlotValue === 'function' ? destSlotValue(body, '系统核心') : '') || '核心名';
+  var tipLine = '推荐 DLC 命名：[DLC][系统核心][' + coreName + ']描述(作者)（其他可用分类：角色 / 世界与事件 / 玩法机制 / 美化与优化 / 其他）';
+  var noteEl = getEl('opf-dest-outnote');
+  if (noteEl) {
+    noteEl.textContent = (issues.length ? '📋 投稿总检：发现 ' + issues.length + ' 项待确认\n- ' + issues.join('\n- ') : '✅ 投稿总检通过：未发现结构、EJS、宏污染或品质格式问题！') + '\n' + tipLine;
+  }
+  toast(issues.length ? '投稿总检发现 ' + issues.length + ' 项待确认，已显示在输出区上方' : '投稿总检 0 警告通过！', issues.length ? 'warning' : 'success');
+}
+// AI 检查（请求、结果归一化与复核卡片渲染）已拆到 60b-destiny-check.js。

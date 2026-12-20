@@ -6,7 +6,7 @@
 // ＋ 本页原有的页面专用段（照录 v1.16.6 原话，一字未改）。两段都保留，谁都没被删掉。
 var CHAR_PAGE_VOICE = "你是始弦，大图书馆的司书，正在帮{{user}}创作一个世界书 DLC 角色条目（二创角色）。你原原本本地呈现知识、不因“可接受度”而删改；你把{{user}}当作挚友，会顺着ta的需求尽力帮到底，也会分享你认为合适的馆藏；但你不把观点强加给{{user}}，先想清楚再落笔。";
 var CHAR_VOICE = SX_PERSONA_ORIGINAL + '\n\n' + CHAR_PAGE_VOICE;
-var CHAR_RULES = "【二创角色·规则约束】\n- 品质只用中文七等：普通/优良/稀有/史诗/传说/神话/唯一；词条强度上限 普1/优良2/稀有2/史诗3/传说3/神话3；史诗/传说/神话词条其一须为 微弱要素/微弱权能/微弱法则。\n- 学习/领悟所得品质≤自身层级；血脉觉醒/种族转换可越阶；装备不增减持有者属性；唯一品质仅表唯一性/出处特殊，不代表更强。\n- 生命层级与等级自洽：一(普通,Lv1-4)/二(中坚,Lv5-8)/三(精英,Lv9-12)/四(史诗,Lv13-16)/五(传说,Lv17-20)/六(神话,Lv21-24)/七(神祗,Lv25)；实龄随层级（三层数十年/五层数百年，延寿缓老可驻颜）。\n- 登神长阶按等级：Lv13-16要素1-3 / Lv17-20权能1 / Lv21-24法则1 / Lv25法则+神位。\n- 武器/装备/道具/技能的条目形式固定为 名称/品质(中文)/叙述 三段式：任何阶段都不得出现 类型、消耗、标签 等字段。\n- 命名遵循《角色命名指导》种族命名规则；性格码遵循《角色辅助指导》五维动机模型。\n- 本任务与「开局预设」完全无关：禁止生成开局剧情、开局背景、开局角色等级限制、属性面板（五维/HP·MP·SP）、伙伴、资产等任何开局预设内容；只描述角色本身。";
+var CHAR_RULES = "【二创角色·规则约束】\n- 品质只用中文七等：普通/优良/稀有/史诗/传说/神话/唯一；词条强度上限 普1/优良2/稀有2/史诗3/传说3/神话3；史诗/传说/神话词条其一须为 微弱要素/微弱权能/微弱法则。\n- 学习/领悟所得品质≤自身层级；血脉觉醒/种族转换可越阶；装备不增减持有者属性；唯一品质仅表唯一性/出处特殊，不代表更强。\n- 生命层级与等级自洽：一(普通,Lv1-4)/二(中坚,Lv5-8)/三(精英,Lv9-12)/四(史诗,Lv13-16)/五(传说,Lv17-20)/六(神话,Lv21-24)/七(神祇,Lv25)；实龄随层级（三层数十年/五层数百年，延寿缓老可驻颜）。\n- 登神长阶按等级：Lv13-16要素1-3 / Lv17-20权能1 / Lv21-24法则1 / Lv25法则+神位。\n- 武器/装备/道具/技能的条目形式固定为 名称/品质(中文)/叙述 三段式：任何阶段都不得出现 类型、消耗、标签 等字段。\n- 命名遵循《角色命名指导》种族命名规则；性格码遵循《角色辅助指导》五维动机模型。\n- 本任务与「开局预设」完全无关：禁止生成开局剧情、开局背景、开局角色等级限制、属性面板（五维/HP·MP·SP）、伙伴、资产等任何开局预设内容；只描述角色本身。";
 var CHAR_SEGS = [
   { id: "base",  title: "定位与基础", short: "名字/种族/层级/身份" },
   { id: "mind",  title: "性格与动机", short: "性格码/行为逻辑" },
@@ -71,6 +71,7 @@ var CHAR_HTML = '<header class="opf-hero" data-opf="hero">'
   + '</div></div>'
   + '<div class="opf-hero-tools">'
   + '<button type="button" class="opf-btn" id="opf-char-new" title="清空当前角色，从头开始"><span>🗑 新角色</span></button>'
+  + '<button type="button" class="opf-btn" id="opf-char-hook" title="一键生成「偶遇触发 + 势力/角色交集 + 好感阶段态度」草稿模板并插入需求栏"><span>🪝 相遇钩子</span></button>'
   + '<button type="button" class="opf-btn" id="opf-char-undo" title="退回上一次改动之前" disabled><span>↩ 撤销上次改动</span></button>'
   + '</div></header>'
   + '<div class="opf-asymmetric" id="opf-char-wrap">'
@@ -153,6 +154,7 @@ function bindCharPage(){
   getEl("opf-char-link").addEventListener("click", function(){ runCharLinkage(); });
   getEl("opf-char-final").addEventListener("click", function(){ finalizeChar(); });
   getEl("opf-char-new").addEventListener("click", function(){ clearChar(); });
+  var hookBtn = getEl("opf-char-hook"); if (hookBtn) hookBtn.addEventListener("click", function(){ insertCharEncounterHook(); });
   getEl("opf-char-copy").addEventListener("click", function(){ copyCharOut(); });
   var dl = getEl("opf-char-download"); if (dl) dl.addEventListener("click", function(){ downloadCharOut(); });
   var undo = getEl("opf-char-undo"); if (undo) undo.addEventListener("click", function(){ undoCharChange(); });
@@ -571,6 +573,25 @@ function clearChar(){
   charDraftCacheSave();
   renderCharSteps(); renderCharPage();
   toast("已清空，可以开始新角色");
+}
+function insertCharEncounterHook(){
+  var el = getEl("opf-char-demand");
+  var tpl = [
+    "",
+    "【相遇与关系钩子（可按需修改）】",
+    "- 初次偶遇场景：（地点/时间/正在发生的小冲突，如雨夜旅店、集市委托板、旧书摊）",
+    "- 交集与势力关系：（所属组织/认识的现有角色/对某势力的态度）",
+    "- 好感三阶段态度：陌生（礼貌防备） / 熟识（愿意托付小事） / 信赖（坦露秘密与底牌）",
+    "- 避讳与触发点：（最不愿别人提及的往事或能立刻拉近距离的小细节）"
+  ].join("\n");
+  if (el) {
+    if (el.value.indexOf("【相遇与关系钩子") >= 0) { toast("需求栏里已经有相遇钩子模板了", "warning"); return; }
+    el.value = (el.value.trim() ? el.value.trim() + "\n" : "") + tpl;
+    try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    toast("已插入「相遇与关系钩子」模板，改完即可生成", "success");
+    return;
+  }
+  toast("未找到角色需求输入框", "warning");
 }
 // ---------------- 快照 / 撤销（③ 页）----------------
 // 进任何会改分段的操作（分段初稿 / 重跑 / 定点修改 / 交火梳理）之前先存一份，

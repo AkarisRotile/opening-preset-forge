@@ -280,6 +280,26 @@ function rxRenderItems() {
     var tt = document.createElement('textarea'); tt.className = 'opf-char-input'; tt.style.minHeight = '48px'; tt.value = item.testText;
     tt.addEventListener('input', function () { item.testText = this.value; rxPreviewInto(item); rxCacheSave(); });
     body.appendChild(tt);
+    // 预览底色切换（模拟酒馆深色/浅色主题，便于排查外发光糊框与低对比文字）
+    var pvBar = document.createElement('div'); pvBar.className = 'opf-char-tools'; pvBar.style.marginTop = '6px';
+    var pvBtn = document.createElement('button'); pvBtn.type = 'button'; pvBtn.className = 'opf-btn ghost';
+    pvBtn.textContent = item._pvLight ? '☀ 当前：浅色底预览（点击切回深色）' : '☾ 当前：深色底预览（点击测试浅色）';
+    pvBtn.addEventListener('click', function () {
+      item._pvLight = !item._pvLight;
+      pvBtn.textContent = item._pvLight ? '☀ 当前：浅色底预览（点击切回深色）' : '☾ 当前：深色底预览（点击测试浅色）';
+      rxPreviewInto(item);
+    });
+    pvBar.appendChild(pvBtn);
+    var wallBtn = document.createElement('button'); wallBtn.type = 'button'; wallBtn.className = 'opf-btn ghost';
+    wallBtn.textContent = item._pvWall ? '📄 切回单条预览' : '🎭 全情绪预览墙';
+    wallBtn.title = '把当前格式的所有情绪/参数枚举并排渲染到同一张预览里，方便一眼检查配色与对比度';
+    wallBtn.addEventListener('click', function () {
+      item._pvWall = !item._pvWall;
+      wallBtn.textContent = item._pvWall ? '📄 切回单条预览' : '🎭 全情绪预览墙';
+      rxPreviewInto(item);
+    });
+    pvBar.appendChild(wallBtn);
+    body.appendChild(pvBar);
     // 预览：sandbox="" iframe（不带 allow-same-origin），srcdoc 自带 CSP；模型产出的任意 HTML 都进不了插件主文档
     var pv = document.createElement('div'); pv.className = 'opf-rx-preview'; pv.id = 'opf-rx-pv-' + idx;
     var pvf = document.createElement('iframe');
@@ -319,18 +339,22 @@ function rxSetButtons() {
 }
 // P1-① 预览沙箱文档：替换体是模型产出的任意 HTML，只在 sandbox="" iframe 的 srcdoc 里渲染。
 // CSP 掐死脚本/表单/外链；以后确需外链图片，把 img-src 放宽成 "data: https:" 即可。
-function rxPreviewDoc(body, asText) {
+function rxPreviewDoc(body, asText, light) {
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   };
+  var bg = light ? '#f6f3ec' : 'transparent';
+  var fg = light ? '#2a241f' : '#fdeef0';
+  var tx = light ? '#3f362e' : '#ffd9dd';
+  var em = light ? 'rgba(42,36,31,.5)' : 'rgba(255,201,207,.5)';
   var inner = asText ? '<pre class="opf-rx-pv-text">' + esc(body) + '</pre>' : String(body == null ? '' : body);
   return '<!doctype html><html><head><meta charset="utf-8">'
     + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">'
     + '<style>'
-    + 'html,body{margin:0;padding:0;background:transparent;color:#fdeef0;font:12px/1.6 \'Noto Sans SC\',\'Microsoft YaHei\',sans-serif}'
+    + 'html,body{margin:0;padding:0;background:' + bg + ';color:' + fg + ';font:12px/1.6 \'Noto Sans SC\',\'Microsoft YaHei\',sans-serif}'
     + 'body{padding:6px;word-break:break-word}'
-    + '.opf-rx-pv-text{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;color:#ffd9dd}'
-    + '.opf-rx-pv-empty{margin:0;color:rgba(255,201,207,.5)}'
+    + '.opf-rx-pv-text{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;color:' + tx + '}'
+    + '.opf-rx-pv-empty{margin:0;color:' + em + '}'
     + '</style></head><body>' + inner + '</body></html>';
 }
 function rxPreviewInto(item) {
@@ -339,13 +363,31 @@ function rxPreviewInto(item) {
   var pv = getEl('opf-rx-pv-' + idx), st = getEl('opf-rx-st-' + idx);
   if (!pv || !st) return;
   var frame = pv.querySelector ? pv.querySelector('iframe') : null;
-  var paint = function (html, asText) { if (frame) frame.srcdoc = rxPreviewDoc(html, asText); };
+  var paint = function (html, asText) { if (frame) frame.srcdoc = rxPreviewDoc(html, asText, !!item._pvLight); };
   var m = String(item.findSource).match(/^\/([\s\S]*)\/([a-z]*)$/);
   if (!m) { st.textContent = '匹配式格式应为 /pattern/flags'; paint('', true); return; }
   var re;
   try { re = new RegExp(m[1], m[2].indexOf('g') >= 0 ? m[2] : m[2] + 'g'); }
   catch (e) { st.textContent = '正则编译失败：' + (e && e.message ? e.message : e); paint('', true); return; }
   var txt = item.testText || '';
+  if (item._pvWall && item.replaceHtml) {
+    var fmt = rxItemFormat(item);
+    var enumParam = (fmt && fmt.params || []).filter(function (p) { return p && Array.isArray(p.values) && p.values.length > 0; })[0];
+    if (enumParam && fmt.family === 'xml' && fmt.tag) {
+      var wallHtml = [];
+      enumParam.values.forEach(function (ev) {
+        var sampleLine = '<' + fmt.tag + (fmt.nameValue ? ' name="' + fmt.nameValue + '"' : '') + ' ' + enumParam.name + '="' + ev + '">「' + enumParam.name + '=' + ev + ' 状态预览对白」</' + fmt.tag + '>';
+        var wOut = sampleLine.replace(re, function () {
+          var caps = Array.prototype.slice.call(arguments, 1, Math.max(1, arguments.length - 2)).filter(function (c) { return c !== undefined; });
+          return item.replaceHtml.replace(/\$(\d+)/g, function (all, n) { return caps[Number(n) - 1] != null ? caps[Number(n) - 1] : ''; });
+        });
+        wallHtml.push('<div style="margin-bottom:8px">' + wOut.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '') + '</div>');
+      });
+      paint(wallHtml.join(''), false);
+      st.textContent = '全情绪预览墙：共 ' + enumParam.values.length + ' 项（' + enumParam.name + ': ' + enumParam.values.join(' / ') + '）';
+      return;
+    }
+  }
   var hits = 0;
   var out = txt.replace(re, function () {
     hits++;

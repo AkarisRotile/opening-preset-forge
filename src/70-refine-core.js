@@ -262,11 +262,10 @@ function destFinalizeScript(silent){
   }
   return true;
 }
-function destTierPrices(t){  // 兼容两种写法：「一层级200 | 二500 | 三2500 …」与「第一层级: 500 FP」
-  var s = String(t).replace(/([一二三四五六])(\d{2,7})/g, '$1层级$2');
+function destTierPrices(t){  // 兼容「一层级200 | 二500 | 三2500 …」「第一层级: 500 FP」等写法
   var map = {};
-  s.split(/\r?\n/).forEach(function (ln) {
-    var re = /([一二三四五六])层级[^0-9\n]{0,8}(\d{2,7})/g, m;
+  String(t || '').split(/\r?\n/).forEach(function (ln) {
+    var re = /([一二三四五六])(?:层级)?[^0-9\n]{0,8}(\d{2,7})/g, m;
     while ((m = re.exec(ln)) !== null) {
       var v = Number(m[2]);
       if (v < 100) continue;
@@ -384,6 +383,12 @@ function destLint(text){
   if (t.length < 4000) warns.push('正文偏短（' + t.length + ' 字符，建议 4000~8000）');
   if (t.length > 12000) warns.push('正文偏长（' + t.length + ' 字符，建议 4000~8000，上限 12000）');
   if (/生命层级[：:]\s*第|^\s*属性[：:]/m.test(t) || /reincarnationPoints|开局预设|开局剧情/.test(t)) warns.push('出现角色卡或开局预设字段（本条目只写系统本身）');
+  // ---- V4.3.4 错别字检查 + 可选去古风/修仙措辞体检（默认关闭，需手动开启开关）----
+  if (/神祗/.test(t)) warns.push('错别字提示：检测到「神祗」，上游 V4.3.4 已统一改为「神祇」');
+  if (typeof ST !== 'undefined' && ST.dest && ST.dest.checkArchaic === true) {
+    var archaicHits = (t.match(/凡俗|证道|剑气|灵力导引|斗气|血气|以太|官道/g) || []).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (archaicHits.length) warns.push('V4.3.4 措辞提示：非东方设定建议替换「' + archaicHits.join('、') + '」（超凡力量可统一称「源能」，道路用「主干道」）');
+  }
   return warns;
 }
 function reLintDest(){

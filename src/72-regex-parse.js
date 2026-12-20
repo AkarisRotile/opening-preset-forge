@@ -28,7 +28,7 @@ var RX_RULES = [
   '6. 正文里若出现 $ 字符，必须写成 $$，避免被当成捕获组引用。',
   '7. 情绪/情景参数用 data-mood="$2" 之类属性挂到最外层 div，再用属性选择器分支配色——一条替换体覆盖全部枚举，不要为每个情绪写一条正则。',
   '8. 不残留裸 > 引语；替换后正文必须仍然可读，不得依赖悬停才显示文字。',
-  '9. 动效克制：@keyframes 只用于呼吸/流光/入场，周期 ≥2s，不得连续高频闪烁。',
+  '9. 动效与可读性：@keyframes 只用于呼吸/流光/入场，周期 ≥2s，不得连续高频闪烁；优先用 transform/opacity 并配 @media (prefers-reduced-motion: reduce) 关闭动效；避免在流式输出时反复重播入场动画，浅色主题下也须保证文字清晰可读。',
   '10. 按给定档位的目标字数写作（浮动 ±30% 以内）；档位为「不设限」时不设上限，以视觉完整、不冗余为准。',
   '11. 颜色从核心的世界观与命定之灵人格出发（傲慢用冷金、狂热用灼红、冰冷用青白…），不要用纯黑纯白。',
   '12. 只输出 HTML 本体，放在一个 ```html 代码块里；代码块外不写任何解释文字。'
@@ -403,7 +403,7 @@ function rxBuildObject(item) {
     placement: Array.isArray(item.placement) ? item.placement : [2],
     substituteRegex: 0,
     minDepth: null,
-    maxDepth: 10,
+    maxDepth: (typeof item.maxDepth === 'number' && Number.isFinite(item.maxDepth)) ? item.maxDepth : 999,
     markdownOnly: item.markdownOnly !== false,
     promptOnly: item.promptOnly === true
   };
@@ -418,6 +418,12 @@ function rxLintCss(item, rep) {
   var out = [];
   var cssM = rep.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
   var css = cssM ? cssM[1] : '';
+  if (css && /@keyframes\b/i.test(css) && !/prefers-reduced-motion/i.test(css)) {
+    out.push({ side: 'regex', key: 'motion', msg: '含 @keyframes 动效但未配 @media (prefers-reduced-motion: reduce) 降级关闭', fix: 'addMotionReduce' });
+  }
+  if (css && /\bcolor-mix\s*\(/i.test(css)) {
+    out.push({ side: 'regex', key: 'compat', msg: '使用了 color-mix()，部分旧版 Safari/WebView 不兼容，建议改用 rgba()', fix: 'none' });
+  }
   if (!css) return out;
   var rules = [];
   try { rules = rxCssRules(css); } catch (e) { rules = []; }
@@ -494,6 +500,7 @@ function rxLint(item, parsed) {
   if (!/^命定核心-/.test(obj.scriptName)) issues.push({ side: 'regex', key: 'name', msg: 'scriptName 缺少「命定核心-」前缀', fix: 'name' });
   if (obj.markdownOnly && obj.promptOnly) issues.push({ side: 'regex', key: 'flags', msg: 'markdownOnly 与 promptOnly 同时为 true（契约矛盾）', fix: 'flags' });
   if (obj.placement.join(',') !== '2') issues.push({ side: 'regex', key: 'placement', msg: 'placement 与现网展示类（[2]）不一致', fix: 'placement' });
+  if (obj.maxDepth == null || obj.maxDepth < 999) issues.push({ side: 'regex', key: 'maxDepth', msg: 'maxDepth 为 ' + (obj.maxDepth == null ? 'null（酒馆默认仅最近 10 层）' : obj.maxDepth) + '，静态全楼层美化建议设为 999', fix: 'maxDepth999' });
   var tier = rxTier(item.tier);
   // 体量按「样式层」算：骨架是插件生成的固定结构，不该算进档位预算（否则豪华骨架会把极简档顶爆）
   var len = styledItem ? rxItemCss(item).length : rep.length;
@@ -528,6 +535,20 @@ function rxApplyFix(item, issue) {
   if (issue.fix === 'name') { item.purpose = item.purpose || '对话美化'; return '已补上 scriptName 前缀'; }
   if (issue.fix === 'flags') { item.promptOnly = false; return '已把 promptOnly 置为 false'; }
   if (issue.fix === 'placement') { item.placement = [2]; return '已把 placement 设为 [2]'; }
+  if (issue.fix === 'maxDepth999') { item.maxDepth = 999; return '已把 maxDepth 设为 999（覆盖全楼层美化）'; }
+  if (issue.fix === 'addMotionReduce') {
+    var pre = rxPreOf(item);
+    var rule = '\n@media (prefers-reduced-motion: reduce) { .' + pre + '-box, .' + pre + '-box * { animation: none !important; transition: none !important; } }\n';
+    if (typeof item.css === 'string' && item.css.trim()) {
+      item.css = item.css.replace(/\s*$/, '') + rule;
+      try { item.replaceHtml = rxAssemble(item, rxItemFormat(item), item.css); } catch (e) {}
+    } else if (typeof item.replaceHtml === 'string' && /<\/style>/i.test(item.replaceHtml)) {
+      item.replaceHtml = item.replaceHtml.replace(/<\/style>/i, rule + '</style>');
+    } else {
+      return '未找到可插入降级规则的 <style> 块';
+    }
+    return '已自动补上 prefers-reduced-motion 动效降级规则';
+  }
   if (issue.fix === 'wrap') { item.findSource = '/' + item.findSource + '/g'; return '已包成 /pattern/g'; }
   return '该问题需要你手动处理';
 }
@@ -547,13 +568,6 @@ function rxApplyCoreFix(item, parsed) {
 // 任务块（人设与头部四段走 sxHead()，不在这里拼）
 var RX_PAGE_VOICE_HTML = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化正则」的替换体（HTML 部分）。你把{{user}}当挚友，讲究实用与克制，不写花架子。';
 var RX_PAGE_VOICE_CSS = '你是始弦，大图书馆的司书，正在为一个命定系统核心写「对话美化」的 CSS。你把{{user}}当挚友。';
-function rxSystemContent() {
-  var lines = [];
-  lines.push('[任务] 依据给定的核心语言格式与预算档位，产出一段可在 SillyTavern 消息里直接渲染的 HTML 替换体。匹配式由插件生成，你不要碰。');
-  lines.push(RX_RULES);
-  lines.push(styleRulesAll());
-  return macroFill(lines.join('\n\n'));
-}
 // CSS 生成专用系统提示：不带整本世界书（那是 524 超时的主要负担），只带一小段色彩参考
 function rxSlimSystemContent(colorRef, budget) {
   var cap = Number(budget) || 3000;
@@ -566,7 +580,7 @@ function rxSlimSystemContent(colorRef, budget) {
     '3. 禁止引用任何外部资源（字体 CDN、图片 URL、@import）；字体只用系统字体栈。',
     '4. 最外层容器一律 max-width:100%，窄屏（≤420px）不得溢出；但法阵/粒子/角标这类装饰层允许固定像素尺寸与破框显示（overflow:visible）。',
     '5. 正文里若出现 $ 字符必须写成 $$。',
-    '6. 动效克制：@keyframes 周期 ≥2s，不得高频闪烁。',
+    '6. 动效克制：@keyframes 周期 ≥2s，不得高频闪烁；优先 transform/opacity 并配 @media (prefers-reduced-motion: reduce) 降级关闭。',
     '7. 骨架里的 SVG 用 var(--前缀-accent) 上色：你必须先把这些变量定义出来（在 .前缀-box 上定义，每个情绪分支只改变量）。',
     '8. 至少覆盖四层：变量与外框 → hover 状态 → 装饰/标题层 → 正文排版；正文必须始终可读，不得只靠悬停或点击才显示。',
     '9. 每次输出控制在 ' + cap + ' 字符以内——超长会被平台截断（524 / 截断），宁可少写几条规则，也不要写一半。',
@@ -574,43 +588,6 @@ function rxSlimSystemContent(colorRef, budget) {
   ].join('\n'));
   if (colorRef) lines.push('[核心气质摘录（配色参考）]\n' + String(colorRef).slice(0, 500));
   return macroFill(lines.join('\n\n'));
-}
-function rxUserPrompt(item, parsed) {
-  var f = parsed.formats.filter(function (x) { return x.key === item.formatKey; })[0] || {};
-  var tier = rxTier(item.tier);
-  var L = [];
-  L.push('[核心名] ' + item.coreName);
-  L.push('[用途] ' + item.purpose);
-  L.push('[已锁定的匹配式]\n' + item.findSource);
-  L.push('[捕获组含义]');
-  var gi = 1;
-  if (f.family === 'xml') {
-    L.push('  $' + (gi++) + ' = 名字（应为「' + (f.nameValue || '') + '」）');
-    f.params.forEach(function (p) { L.push('  $' + (gi++) + ' = ' + p.name + (p.values.length ? '（枚举：' + p.values.join('、') + '）' : '')); });
-    L.push('  $' + gi + ' = 对白正文');
-  } else {
-    L.push('  $1 = 对白正文');
-    if (f.speaker) L.push('  （说话人固定为「' + f.speaker + '」，不在捕获组里）');
-  }
-  if (f.params.length) {
-    f.params.forEach(function (p) { if (p.values.length) L.push('[参数 ' + p.name + ' 的枚举] ' + p.values.join('、') + ' —— 请为每个枚举值设计一种可区分的视觉状态（用属性选择器）'); });
-  }
-  L.push('[预算档位] ' + tier.label + (tier.target ? '（目标 ≈' + tier.target + ' 字符，浮动 ±30%）' : '（不设上限，以视觉完整、不冗余为准）'));
-  L.push('[核心世界观摘录供配色参考]\n' + String(parsed.section || '').slice(0, 600));
-  if ((f.examples || []).length) L.push('[核心自带的范例（配色与气质请贴合）]\n' + f.examples.slice(0, 3).join('\n'));
-  L.push('[格式要求] 只输出一个 ' + fence() + 'html 代码块，内含完整替换体；替换体最外层 div 的 class 前缀请用 `' + item.prefix + '-`。');
-  return L.join('\n\n');
-}
-function rxExtractHtml(text) {
-  var F = fence();
-  var t = String(text || '');
-  var i = t.indexOf(F + 'html');
-  if (i < 0) i = t.indexOf(F);
-  if (i < 0) return t.trim();
-  var start = t.indexOf('\n', i);
-  if (start < 0) return t.trim();
-  var end = t.indexOf(F, start + 1);
-  return (end > start ? t.slice(start + 1, end) : t.slice(start + 1)).replace(/^\n+/, '').replace(/\s+$/, '');
 }
 // ---------- 页面 ----------
 var RX_HTML = '<div class="opf-char-wrap"><div class="opf-sec-label">✦ 正则工坊 · 命定系统对话美化</div><div class="opf-dim">贴核心 → 解析 → 生成 → 自检 → 导出。</div><textarea id="opf-rx-core" class="opf-char-input" placeholder="把命定系统核心条目全文粘在这里（必须含「语言格式」节）"></textarea><div class="opf-char-tools"><button type="button" class="opf-btn ghost" id="opf-rx-pull">⬅ 从命定系统页带入</button><button type="button" class="opf-btn primary" id="opf-rx-parse">🔍 解析语言格式（AI）</button><button type="button" class="opf-btn ghost" id="opf-rx-parse2">⚙ 脚本解析（离线）</button><button type="button" class="opf-btn ghost" id="opf-rx-gen">🎨 生成替换体</button><button type="button" class="opf-btn ghost" id="opf-rx-check">🔎 自检</button><button type="button" class="opf-btn ghost" id="opf-rx-fix">🔧 自动修复</button><button type="button" class="opf-btn ghost" id="opf-rx-copy1">⧉ 复制单条 JSON</button><button type="button" class="opf-btn ghost" id="opf-rx-copyall">⧉ 复制 JSON 数组</button><button type="button" class="opf-btn ghost" id="opf-rx-new">🗑 清空</button><button type="button" class="opf-btn ghost" id="opf-rx-ping">🩺 连通性自检</button><button type="button" class="opf-btn ghost" id="opf-rx-last">📄 上次返回</button></div><pre id="opf-rx-lastraw" class="opf-box opf-char-report" style="display:none">尚未调用</pre><div class="opf-dim" id="opf-rx-statusline">就绪</div><div class="opf-sec"><div class="opf-sec-label">语言格式解析结果（只读核对）</div><pre id="opf-rx-parsed" class="opf-box opf-char-report">尚未解析</pre></div><div id="opf-rx-items"></div><div class="opf-sec"><div class="opf-sec-label">自检</div><pre id="opf-rx-issues" class="opf-box opf-char-report">尚未自检</pre></div></div>';

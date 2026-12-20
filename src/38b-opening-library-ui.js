@@ -45,6 +45,9 @@ function libRenderKitList() {
     var expPack = libCreate('button', 'lib-mini', '捏物包');
     expPack.type = 'button'; expPack.title = '把这个库导出成捏物收藏扩展可导入的捏物包';
     expPack.addEventListener('click', function (ev) { ev.stopPropagation(); libExportAsPack(kit.id); });
+    var expCp = libCreate('button', 'lib-mini', 'V4.3.4');
+    expCp.type = 'button'; expCp.title = '按上游 V4.3.4 ContentPack 格式导出并估算转生点';
+    expCp.addEventListener('click', function (ev) { ev.stopPropagation(); libExportAsContentPack(kit.id); });
     var del = libCreate('button', 'lib-kitdel', '✕');
     del.type = 'button'; del.title = '删除这个库（不影响已经注入到开局预设里的快照）';
     del.addEventListener('click', function (ev) {
@@ -52,7 +55,7 @@ function libRenderKitList() {
       if (!libConfirm('删除开局库「' + kit.name + '」？不可撤销。', false)) return;
       libDeleteKit(kit.id); libRender();
     });
-    row.appendChild(nm); row.appendChild(meta); row.appendChild(exp); row.appendChild(expPack); row.appendChild(del);
+    row.appendChild(nm); row.appendChild(meta); row.appendChild(exp); row.appendChild(expPack); row.appendChild(expCp); row.appendChild(del);
     row.addEventListener('click', function () { libSetActive(kit.id); libSave(); });
     box.appendChild(row);
   });
@@ -548,6 +551,63 @@ function libExportAsPack(kitId) {
   if (libDownload('捏物包-' + libSafeName(kit.name) + '.json', JSON.stringify(doc, null, 2))) {
     toast('已导出为捏物包：' + kit.name + (bad.length ? '（有 ' + bad.length + ' 处格式提示）' : ''));
     libStatus('已导出「' + kit.name + '」为捏物包 JSON，可直接给捏物收藏扩展导入。');
+  }
+}
+// ---- 上游 V4.3.4 ContentPack (destiny-start-content) 计价与导出（只读适配，不动原捏物包格式）----
+var OPF_V434_COST_ITEM = { '普通': 20, '优良': 50, '稀有': 80, '史诗': 160, '传说': 330, '神话': 790, '唯一': 666 };
+var OPF_V434_COST_ASSET = { '普通': 160, '优良': 300, '稀有': 600, '史诗': 1120, '传说': 1930, '神话': 2760, '唯一': 666 };
+var OPF_V434_COST_PARTNER = [100, 213, 456, 2678, 4642, 8318, 9999];
+function libCalcV434Cost(groupKey, entry) {
+  if (!entry || typeof entry !== 'object') return 0;
+  if (groupKey === 'partners') {
+    var lv = Math.max(1, Math.min(25, Number(entry['等级']) || 1));
+    return OPF_V434_COST_PARTNER[Math.min(6, Math.floor((lv - 1) / 4))] || 0;
+  }
+  var q = String(entry['品质'] || '').trim().replace(/级$/, '');
+  if (groupKey === 'assets') return OPF_V434_COST_ASSET[q] || 0;
+  return OPF_V434_COST_ITEM[q] || 0;
+}
+function libCleanV434Entry(e) {
+  var c = {};
+  Object.keys(e || {}).forEach(function (k) {
+    if (k === '_lid' || k === 'cost' || k === 'isCustom') return;
+    c[k] = e[k];
+  });
+  return c;
+}
+function libExportAsContentPack(kitId) {
+  var kit = kitId ? libKit(kitId) : libActiveKit();
+  if (!kit) { toast('没有可导出的库', 'warning'); return; }
+  var totalCost = 0, totalCount = 0, warns = [];
+  var items = { skills: [], equipment: [], items: [], assets: [], partners: [] };
+  ['skills', 'equipment', 'items', 'assets', 'partners'].forEach(function (gk) {
+    var arr = libEntryArray(kit, gk);
+    arr.forEach(function (e) {
+      totalCount++;
+      totalCost += libCalcV434Cost(gk, e);
+      var nm = String((e && (e['名称'] || e.name)) || '未命名');
+      var rawQ = String((e && e['品质']) || '').trim();
+      if (/级$/.test(rawQ)) warns.push(nm + '：品质「' + rawQ + '」带“级”字（V4.3.4 Zod 会拦截）');
+      if (gk !== 'partners' && /(?:生命|法力|体力|血量|上限)[^。；\n]{0,10}\d+\s*%/.test(JSON.stringify(e || {}))) {
+        warns.push(nm + '：疑似使用百分比修改资源上限（V4.3.4 建议改固定数值）');
+      }
+      items[gk].push(libCleanV434Entry(e));
+    });
+  });
+  if (!totalCount) { toast('这个库还没有条目', 'warning'); return; }
+  var doc = {
+    format: 'destiny-start-content',
+    schemaVersion: 1,
+    id: 'opf_' + libSafeName(kit.name),
+    name: kit.name,
+    description: kit.summary || '',
+    source: 'opening-preset-forge',
+    content: items
+  };
+  if (libDownload('ContentPack-' + libSafeName(kit.name) + '.json', JSON.stringify(doc, null, 2))) {
+    var wTip = warns.length ? '（另有 ' + warns.length + ' 项 V4.3.4 提示：' + warns.slice(0, 2).join('；') + '）' : '';
+    toast('已导出 V4.3.4 ContentPack：' + kit.name + '（共 ' + totalCount + ' 条，估算 ' + totalCost + ' 转生点）' + (warns.length ? '｜' + warns.length + ' 项提示' : ''));
+    libStatus('已按上游 V4.3.4 计价导出「' + kit.name + '」：共 ' + totalCount + ' 条，估算总计 ' + totalCost + ' 转生点（不含派生 cost/isCustom）。' + wTip);
   }
 }
 

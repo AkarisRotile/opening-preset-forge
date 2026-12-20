@@ -19,10 +19,14 @@ License Restrictions:
    use is strictly prohibited.
 3. No code, prompt templates, workflows, validation rules, regex engines, or UI
    assets may be copied, extracted, referenced, or adapted without the explicit
-   PRIOR written permission of the copyright holder.
+   PRIOR written permission of the copyright holder. Feeding any source code,
+   regex patterns, or prompt templates of this project into an AI/LLM for
+   "simplification," "optimization," "refactoring," "rewriting," or integration
+   into another work is strictly prohibited.
 4. Retroactive ("act first, ask later" / 先斩后奏) authorization requests are
    explicitly rejected. Attribution or credit alone does not constitute
-   permission.
+   permission, and this project MUST NOT be labeled as "open source" or
+   "open-source support" in any credit list or third-party work.
 
 Contact:
 GitHub: https://github.com/AkarisRotile
